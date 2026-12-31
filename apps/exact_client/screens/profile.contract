@@ -1,0 +1,66 @@
+use { Answer, quizzes, resources, quizText, topicsOf, done, percent } from "../shapes.contract"
+use { ProgressBar } from "../ui.contract"
+
+component Profile:
+  inject:
+    username: string
+    answers: Answer[64]
+    openTab: action(string)
+  state reading = false
+  resource clock = exactTime()
+  derive telugu = clock.resolvedLocale == "te"
+  derive finished = quizzes.filter(q => done(q, answers))
+  action show(tab: string):
+    reading = tab == "resources"
+  view:
+    column(position="absolute", inset=0, background-color="neutral.white", color="neutral.ink"):
+      row(justify-content="flex-end", padding="10px 10px 0 10px"):
+        button(appearance="none", press=openTab("settings"), aria-label=t("navigation.tabs.settings"), width=44, height=44, display="flex", align-items="center", justify-content="center", testId="open-settings"):
+          image("symbol:settings", alt="", width=40, height=40, color="neutral.black")
+      scroll(flex=1, min-height=0, width="100%"):
+        column(width="100%", padding-bottom=20):
+          column(align-items="center", margin-top=10, padding="0 20px"):
+            image("symbol:person-fill", alt="", width=170, height=170, color="neutral.black")
+            text(username, role="heading", aria-level=2, color="neutral.black", font-size="max(35px, 2.1875rem)", font-weight=700, margin-top=25, max-width="100%", text-align="center", overflow-wrap="anywhere", testId="profile-username")
+          column(align-items="center", margin="20px 20px 0 20px"):
+            text(t("profile.language.title"), color="neutral.ink", font-size="max(16px, 1rem)", font-weight=600, margin-bottom=12, text-align="center", testId="language-title")
+            button(appearance="none", commandfor="language", command="show-modal", aria-haspopup="dialog", background-color="brand.pink", padding="12px 32px", min-width=150, max-width="100%", box-sizing="border-box", border-radius=25, box-shadow="0 2px 3px #00000026", testId="language-button"):
+              text((telugu ? "తెలుగు" : "English"), font-size="max(16px, 1rem)", font-weight=600, color="neutral.white", text-align="center")
+          row(role="group", margin="20px 24px 0 24px"):
+            button(appearance="none", press=show("quizzes"), aria-pressed=!reading, flex=1, min-width=0, testId="stats-quizzes"):
+              text(t("profile.tabs.quizzes"), font-size="max(24px, 1.5rem)", text-align="center", overflow-wrap="anywhere", color=(reading ? "neutral.black" : "brand.pink"))
+            view(width=2, background-color="gray.n300")
+            button(appearance="none", press=show("resources"), aria-pressed=reading, flex=1, min-width=0, testId="stats-resources"):
+              text(t("profile.tabs.resources"), font-size="max(24px, 1.5rem)", text-align="center", overflow-wrap="anywhere", color=(reading ? "brand.pink" : "neutral.black"))
+          column(margin=20, min-height=300, padding="5px 20px 10px 20px", box-sizing="border-box", border-radius=20, background-color="neutral.divider", box-shadow="0 1px 1px #0000000d"):
+            if reading:
+              // Nothing records what was read, so this counts what there is.
+              text(t("content.articles_available", count=resources.length), color="neutral.black", font-size="max(20px, 1.25rem)", font-weight=700, testId="articles-available")
+            else:
+              ProgressBar(value=percent(finished.length, quizzes.length), track="neutral.white", label=t("profile.tabs.quizzes"))
+              text(t("profile.stats.quizzes_completed", completed=finished.length, total=quizzes.length), color="neutral.black", font-size="max(20px, 1.25rem)", font-weight=700, testId="profile-completed")
+              column(margin-top=3):
+                for topic in topicsOf(quizzes) key=topic.topic:
+                  text(`• ${t("profile.stats.by_topic", topic=quizText(topic, t("content.language")).topic, completed=finished.filter(q => q.topic == topic.topic).length, total=quizzes.filter(q => q.topic == topic.topic).length)}`, color="neutral.black", font-size="max(20px, 1.25rem)", testId=`topic-stat-${topic.topic}`)
+
+// The app draws this at its root. iPhone centers the box in the window but
+// counts from the container that declares it, so under the header it sits too high.
+component LanguageDialog:
+  resource clock = exactTime()
+  derive telugu = clock.resolvedLocale == "te"
+  // The app keeps the chosen language for the next launch.
+  action english:
+    setLocale("en")
+    close("language")
+  action teluguChosen:
+    setLocale("te")
+    close("language")
+  view:
+    dialog(id="language", closedby="any", aria-label=t("profile.language.title"), position="absolute", inset=0, margin="auto", width=280, height="fit-content", box-sizing="border-box", padding=24, border="none", border-radius=16, background-color="neutral.white", color="neutral.ink", box-shadow="0 4px 8px #00000040", testId="language-dialog"):
+      ::backdrop:
+        background-color="scrim.dialog"
+      text(t("profile.language.title"), color="neutral.ink", font-size="max(20px, 1.25rem)", font-weight=700, margin-bottom=16, text-align="center")
+      button(appearance="none", press=english, aria-pressed=!telugu, width="100%", box-sizing="border-box", margin="4px 0", padding="14px 20px", border-radius=8, background-color=(telugu ? "neutral.card" : "brand.pink"), testId="language-en"):
+        text("English", lang="en", font-size="max(16px, 1rem)", font-weight=(telugu ? 500 : 600), text-align="center", color=(telugu ? "neutral.ink" : "neutral.white"))
+      button(appearance="none", press=teluguChosen, aria-pressed=telugu, width="100%", box-sizing="border-box", margin="4px 0", padding="14px 20px", border-radius=8, background-color=(telugu ? "brand.pink" : "neutral.card"), testId="language-te"):
+        text("తెలుగు", lang="te", font-size="max(16px, 1rem)", font-weight=(telugu ? 600 : 500), text-align="center", color=(telugu ? "neutral.white" : "neutral.ink"))

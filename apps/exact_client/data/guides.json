@@ -1,0 +1,693 @@
+[
+  {
+    "id": "file-fir",
+    "title": {
+      "en": "How to file an FIR",
+      "te": "FIR ఎలా నమోదు చేయాలి"
+    },
+    "summary": {
+      "en": "Reporting a crime to the police",
+      "te": "పోలీసులకు నేరం గురించి ఫిర్యాదు చేయడం"
+    },
+    "source": {
+      "en": "India Code (BNSS 2023); Bureau of Police Research and Development; Ministry of Women and Child Development",
+      "te": "ఇండియా కోడ్ (BNSS 2023); బ్యూరో ఆఫ్ పోలీస్ రీసెర్చ్ అండ్ డెవలప్‌మెంట్; మహిళా శిశు అభివృద్ధి మంత్రిత్వ శాఖ"
+    },
+    "checked": "2026-12-30",
+    "reviewed": false,
+    "steps": [
+      {
+        "id": "before",
+        "title": {
+          "en": "Before you go",
+          "te": "వెళ్లే ముందు"
+        },
+        "body": {
+          "en": "An FIR is the police's written record of a serious crime reported to them. You can go to any police station, even if the crime happened somewhere else. This is called a Zero FIR.",
+          "te": "FIR అంటే తీవ్రమైన నేరం గురించి అందిన సమాచారాన్ని పోలీసులు రాతపూర్వకంగా నమోదు చేసే పత్రం. నేరం వేరే చోట జరిగినా, మీరు ఏ పోలీస్ స్టేషన్‌కైనా వెళ్లవచ్చు. దీనిని జీరో FIR అంటారు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://bprd.mha.gov.in/uploads/pdf/SOP_on_Zero_FIR%20&%20eFIR%20-%20NCL%202023.pdf"
+        ]
+      },
+      {
+        "id": "support",
+        "title": {
+          "en": "Get someone to help you",
+          "te": "సహాయం తీసుకోండి"
+        },
+        "body": {
+          "en": "If you are a woman facing violence, a One Stop Centre (Sakhi) can help you file an FIR. It can also help with medical care, legal advice, counselling and a short stay.",
+          "te": "మీరు హింసను ఎదుర్కొంటున్న మహిళ అయితే, వన్ స్టాప్ సెంటర్ (సఖి) FIR నమోదు చేయడంలో మీకు సహాయం చేయగలదు. వైద్యం, న్యాయ సలహా, కౌన్సెలింగ్, తాత్కాలిక బస విషయంలో కూడా సహాయం చేయగలదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://cdnbbsr.s3waas.gov.in/s34c144c47ecba6f8318128703ca9e2601/uploads/2020/10/2020102380-2.pdf",
+          "https://gadwal.telangana.gov.in/sakhi-osc/"
+        ]
+      },
+      {
+        "id": "bring",
+        "title": {
+          "en": "What to bring",
+          "te": "ఏమి తీసుకెళ్లాలి"
+        },
+        "body": {
+          "en": "Bring what you have. Think through what you want to tell the police.",
+          "te": "మీ దగ్గర ఉన్నవి తీసుకెళ్లండి. పోలీసులకు ఏమి చెప్పాలనుకుంటున్నారో ముందుగా ఆలోచించుకోండి."
+        },
+        "checklist": [
+          {
+            "en": "Your name and contact details",
+            "te": "మీ పేరు, సంప్రదించే వివరాలు"
+          },
+          {
+            "en": "What happened, with the date, time and place",
+            "te": "ఏమి జరిగింది, ఏ తేదీన, ఏ సమయంలో, ఎక్కడ"
+          },
+          {
+            "en": "Who did it and who saw it, if you know",
+            "te": "ఎవరు చేశారు, ఎవరు చూశారు (మీకు తెలిస్తే)"
+          },
+          {
+            "en": "Any photos, messages or papers about it",
+            "te": "దానికి సంబంధించిన ఫోటోలు, సందేశాలు లేదా పత్రాలు"
+          }
+        ],
+        "sources": [
+          "https://bprd.mha.gov.in/uploads/pdf/SOP_on_Zero_FIR%20&%20eFIR%20-%20NCL%202023.pdf"
+        ]
+      },
+      {
+        "id": "station",
+        "title": {
+          "en": "At the station",
+          "te": "పోలీస్ స్టేషన్‌లో"
+        },
+        "body": {
+          "en": "You can tell the police what happened in your own words. They must write it down and read it back to you. Then you sign it.",
+          "te": "ఏమి జరిగిందో మీ మాటల్లోనే పోలీసులకు చెప్పవచ్చు. వారు దానిని రాసుకుని, మీకు చదివి వినిపించాలి. తర్వాత మీరు సంతకం చేస్తారు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      },
+      {
+        "id": "online",
+        "title": {
+          "en": "If you report electronically",
+          "te": "ఎలక్ట్రానిక్‌గా ఫిర్యాదు చేస్తే"
+        },
+        "body": {
+          "en": "You can also send the information to the police electronically. You must sign it within three days for the police to record it.",
+          "te": "సమాచారాన్ని ఎలక్ట్రానిక్ పద్ధతిలో కూడా పోలీసులకు పంపవచ్చు. పోలీసులు దానిని నమోదు చేయాలంటే మీరు మూడు రోజులలోపు సంతకం చేయాలి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://bprd.mha.gov.in/uploads/pdf/SOP_on_Zero_FIR%20&%20eFIR%20-%20NCL%202023.pdf"
+        ]
+      },
+      {
+        "id": "woman-officer",
+        "title": {
+          "en": "Your right to a woman officer",
+          "te": "మహిళా అధికారిని కోరే హక్కు"
+        },
+        "body": {
+          "en": "If you are a woman reporting rape, sexual harassment, stalking or an acid attack against you, a woman officer must record it. If the person harmed has a disability, police must record it at home or another place that suits the person reporting, with an interpreter or special educator.",
+          "te": "మీపై జరిగిన అత్యాచారం, లైంగిక వేధింపు, వెంటపడటం లేదా యాసిడ్ దాడి గురించి మీరు ఫిర్యాదు చేస్తుంటే, మహిళా అధికారి దానిని నమోదు చేయాలి. బాధిత వ్యక్తికి వైకల్యం ఉంటే, ఫిర్యాదు చేసే వ్యక్తి ఇంట్లో లేదా వారికి అనుకూలమైన చోట, దుభాషి లేదా ప్రత్యేక విద్యావేత్త సమక్షంలో పోలీసులు నమోదు చేయాలి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      },
+      {
+        "id": "copy",
+        "title": {
+          "en": "Get your free copy",
+          "te": "ఉచిత కాపీ తీసుకోండి"
+        },
+        "body": {
+          "en": "The police must give you a copy of the FIR straight away. It is free.",
+          "te": "పోలీసులు FIR కాపీని మీకు వెంటనే ఇవ్వాలి. ఇది ఉచితం."
+        },
+        "checklist": [
+          {
+            "en": "I have my copy of the FIR",
+            "te": "FIR కాపీ నా దగ్గర ఉంది"
+          }
+        ],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      },
+      {
+        "id": "after",
+        "title": {
+          "en": "What happens next",
+          "te": "తర్వాత ఏమి జరుగుతుంది"
+        },
+        "body": {
+          "en": "For some crimes, the police may first make a short enquiry of up to 14 days, with a senior officer's permission. If they investigate, they must tell you about progress within 90 days.",
+          "te": "కొన్ని నేరాల విషయంలో, పోలీసులు పై అధికారి అనుమతితో ముందుగా 14 రోజుల వరకు ప్రాథమిక విచారణ చేయవచ్చు. దర్యాప్తు చేస్తే, దాని పురోగతిని 90 రోజులలోపు మీకు తెలియజేయాలి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://bprd.mha.gov.in/uploads/pdf/Women,%20Children%20and%20the%20New%20Criminal%20Laws%20(1).pdf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fir-refused",
+    "title": {
+      "en": "If the police refuse your FIR",
+      "te": "పోలీసులు FIR నమోదు చేయకపోతే"
+    },
+    "summary": {
+      "en": "Who to go to next",
+      "te": "తర్వాత ఎవరిని సంప్రదించాలి"
+    },
+    "source": {
+      "en": "India Code (BNSS 2023); Bureau of Police Research and Development; National Legal Services Authority",
+      "te": "ఇండియా కోడ్ (BNSS 2023); బ్యూరో ఆఫ్ పోలీస్ రీసెర్చ్ అండ్ డెవలప్‌మెంట్; జాతీయ న్యాయ సేవల ప్రాధికార సంస్థ"
+    },
+    "checked": "2026-12-30",
+    "reviewed": false,
+    "steps": [
+      {
+        "id": "wrong-area",
+        "title": {
+          "en": "If they say it is not their area",
+          "te": "ఇది మా పరిధి కాదని చెబితే"
+        },
+        "body": {
+          "en": "Ask them to register a Zero FIR. Any police station can take a report of a serious crime, wherever it happened. They then send it to the right station.",
+          "te": "జీరో FIR నమోదు చేయమని అడగండి. తీవ్రమైన నేరం ఎక్కడ జరిగినా, ఏ పోలీస్ స్టేషన్ అయినా ఫిర్యాదు తీసుకోవచ్చు. తర్వాత వారు దానిని సంబంధిత స్టేషన్‌కు పంపుతారు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://bprd.mha.gov.in/uploads/pdf/SOP_on_Zero_FIR%20&%20eFIR%20-%20NCL%202023.pdf"
+        ]
+      },
+      {
+        "id": "write-sp",
+        "title": {
+          "en": "Write to the Superintendent of Police",
+          "te": "పోలీస్ సూపరింటెండెంట్‌కు రాయండి"
+        },
+        "body": {
+          "en": "If the station still refuses, write down what you reported and post it to the Superintendent of Police (SP). If it shows a serious crime, the SP must investigate or order an investigation.",
+          "te": "స్టేషన్ ఇంకా నిరాకరిస్తే, మీరు చెప్పిన విషయాన్ని రాసి పోలీస్ సూపరింటెండెంట్ (SP)కు పోస్టులో పంపండి. అది తీవ్రమైన నేరమని తేలితే, SP స్వయంగా దర్యాప్తు చేయాలి లేదా దర్యాప్తుకు ఆదేశించాలి."
+        },
+        "checklist": [
+          {
+            "en": "I wrote down what I told the police",
+            "te": "పోలీసులకు చెప్పిన విషయం రాశాను"
+          },
+          {
+            "en": "I posted it to the SP",
+            "te": "దానిని SPకి పోస్టులో పంపాను"
+          }
+        ],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      },
+      {
+        "id": "magistrate",
+        "title": {
+          "en": "Go to a Magistrate",
+          "te": "మెజిస్ట్రేట్‌ను ఆశ్రయించండి"
+        },
+        "body": {
+          "en": "If the SP does not act, you can apply to a Magistrate. You need a sworn written statement, called an affidavit. The Magistrate can order the police to investigate.",
+          "te": "SP చర్య తీసుకోకపోతే, మీరు మెజిస్ట్రేట్‌కు దరఖాస్తు చేయవచ్చు. దీనికి ప్రమాణ పత్రం (అఫిడవిట్) కావాలి. దర్యాప్తు చేయమని మెజిస్ట్రేట్ పోలీసులను ఆదేశించవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      },
+      {
+        "id": "legal-aid",
+        "title": {
+          "en": "Get a free lawyer",
+          "te": "ఉచిత న్యాయ సహాయం పొందండి"
+        },
+        "body": {
+          "en": "Women and children can get free legal help, whatever their income. Ask at the legal services office in your taluka or district court. You can ask by speaking or on plain paper.",
+          "te": "ఆదాయంతో సంబంధం లేకుండా మహిళలు, పిల్లలు ఉచిత న్యాయ సహాయం పొందవచ్చు. మీ తాలూకా లేదా జిల్లా కోర్టులోని న్యాయ సేవల కార్యాలయంలో అడగండి. నోటితో చెప్పి లేదా తెల్ల కాగితంపై రాసి అడగవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://nalsa.gov.in/faqs/"
+        ]
+      },
+      {
+        "id": "duty",
+        "title": {
+          "en": "Refusing can be a crime",
+          "te": "నిరాకరించడం నేరం కావచ్చు"
+        },
+        "body": {
+          "en": "For some serious crimes, such as rape, an officer who does not record the report can be punished.",
+          "te": "అత్యాచారం వంటి కొన్ని తీవ్రమైన నేరాల విషయంలో, ఫిర్యాదును నమోదు చేయని అధికారికి శిక్ష పడవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://bprd.mha.gov.in/uploads/pdf/SOP_on_Zero_FIR%20&%20eFIR%20-%20NCL%202023.pdf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "online-abuse",
+    "title": {
+      "en": "Report online abuse",
+      "te": "ఆన్‌లైన్ వేధింపులపై ఫిర్యాదు"
+    },
+    "summary": {
+      "en": "Threats, fake profiles and shared pictures",
+      "te": "బెదిరింపులు, నకిలీ ప్రొఫైళ్లు, మీ ఫోటోలను పంచుకోవడం"
+    },
+    "source": {
+      "en": "CERT-In; National Commission for Protection of Child Rights; Ministry of Information and Broadcasting (IT Rules 2021); Delhi Police; Navi Mumbai Police; India Code (POCSO Act 2012, BNSS 2023)",
+      "te": "CERT-In; జాతీయ బాలల హక్కుల పరిరక్షణ కమిషన్; సమాచార, ప్రసార మంత్రిత్వ శాఖ (IT నియమాలు 2021); ఢిల్లీ పోలీస్; నవీ ముంబై పోలీస్; ఇండియా కోడ్ (పోక్సో చట్టం 2012, BNSS 2023)"
+    },
+    "checked": "2026-12-30",
+    "reviewed": false,
+    "steps": [
+      {
+        "id": "keep",
+        "title": {
+          "en": "Do not reply or delete",
+          "te": "జవాబు ఇవ్వకండి, తొలగించకండి"
+        },
+        "body": {
+          "en": "Try not to reply. Keep the messages, even if they are upsetting. They can help your case.",
+          "te": "జవాబు ఇవ్వకుండా ఉండటానికి ప్రయత్నించండి. బాధ కలిగించినా ఆ సందేశాలను తొలగించకండి. అవి మీ కేసుకు ఉపయోగపడవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://ncpcr.gov.in/public/index.php/viewPdf/16613370496305fdd946c31_being-safe-online.pdf",
+          "https://navimumbaipolice.gov.in/en/citizen/cyber-security"
+        ]
+      },
+      {
+        "id": "under-18",
+        "title": {
+          "en": "If a sexual picture shows a child",
+          "te": "లైంగిక చిత్రంలో పిల్లలు ఉంటే"
+        },
+        "body": {
+          "en": "If the picture shows anyone under 18, do not send it to anyone. Sharing it is a crime. Note the link and the account name, and tell the police.",
+          "te": "ఆ చిత్రంలో 18 ఏళ్లలోపు వారు ఉంటే, దానిని ఎవరికీ పంపకండి. దానిని పంచుకోవడం నేరం. లింక్, ఖాతా పేరు రాసుకుని పోలీసులకు చెప్పండి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "save",
+        "title": {
+          "en": "Save the evidence",
+          "te": "ఆధారాలను భద్రపరచండి"
+        },
+        "body": {
+          "en": "Save proof before you block the person or ask for anything to be removed. On a shared phone, other people may see your screenshots.",
+          "te": "ఆ వ్యక్తిని బ్లాక్ చేసే ముందు, లేదా ఏదైనా తొలగించమని అడిగే ముందు ఆధారాలను భద్రపరచండి. ఇతరులు కూడా వాడే ఫోన్‌లో మీ స్క్రీన్‌షాట్‌లు వారికి కనిపించవచ్చు."
+        },
+        "checklist": [
+          {
+            "en": "Screenshots of the messages or posts",
+            "te": "సందేశాలు లేదా పోస్టుల స్క్రీన్‌షాట్‌లు"
+          },
+          {
+            "en": "A screenshot showing the profile's web address",
+            "te": "ప్రొఫైల్ వెబ్ చిరునామా కనిపించే స్క్రీన్‌షాట్"
+          },
+          {
+            "en": "The chats and emails themselves",
+            "te": "అసలు చాట్‌లు, ఈమెయిళ్లు"
+          }
+        ],
+        "sources": [
+          "https://ncpcr.gov.in/public/index.php/viewPdf/16613370496305fdd946c31_being-safe-online.pdf",
+          "https://cyber.delhipolice.gov.in/socialmediacrimes.html",
+          "https://navimumbaipolice.gov.in/en/citizen/cyber-security"
+        ]
+      },
+      {
+        "id": "remove",
+        "title": {
+          "en": "Ask the app to remove it",
+          "te": "తొలగించమని యాప్‌ను కోరండి"
+        },
+        "body": {
+          "en": "Report it in the app or website. If it shows you nude or in a sexual act, or pretends to be you, the company must act within two hours of your complaint. Someone else can complain for you.",
+          "te": "ఆ యాప్ లేదా వెబ్‌సైట్‌లోనే రిపోర్ట్ చేయండి. అందులో మిమ్మల్ని నగ్నంగా లేదా లైంగిక చర్యలో చూపించినా, మీలా నటించినా, మీరు ఫిర్యాదు చేసిన రెండు గంటలలోపు కంపెనీ చర్య తీసుకోవాలి. మీ తరఫున వేరొకరు కూడా ఫిర్యాదు చేయవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://www.mib.gov.in/sites/default/files/2026-05/it-rules-2021-2.pdf"
+        ]
+      },
+      {
+        "id": "report",
+        "title": {
+          "en": "Report it officially",
+          "te": "అధికారికంగా ఫిర్యాదు చేయండి"
+        },
+        "body": {
+          "en": "Report at cybercrime.gov.in, the government's website for online crime, or at the nearest police station. Bring or attach the evidence you saved.",
+          "te": "ఆన్‌లైన్ నేరాల కోసం ఉన్న ప్రభుత్వ వెబ్‌సైట్ cybercrime.gov.in లో, లేదా దగ్గరలోని పోలీస్ స్టేషన్‌లో ఫిర్యాదు చేయండి. మీరు భద్రపరిచిన ఆధారాలను తీసుకెళ్లండి లేదా జతచేయండి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://www.cert-in.org.in/PDF/Mahila_Suraksha_Booklet25.pdf",
+          "https://cyber.delhipolice.gov.in/socialmediacrimes.html"
+        ]
+      },
+      {
+        "id": "fir",
+        "title": {
+          "en": "Ask for your FIR copy",
+          "te": "FIR కాపీ అడగండి"
+        },
+        "body": {
+          "en": "If the police register an FIR, they must give you a free copy straight away.",
+          "te": "పోలీసులు FIR నమోదు చేస్తే, వెంటనే మీకు ఉచితంగా కాపీ ఇవ్వాలి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "domestic-violence",
+    "title": {
+      "en": "Get protection from violence at home",
+      "te": "ఇంట్లో హింస నుండి రక్షణ పొందండి"
+    },
+    "summary": {
+      "en": "People who can help, and court orders",
+      "te": "సహాయం చేసేవారు, కోర్టు ఆదేశాలు"
+    },
+    "source": {
+      "en": "Protection of Women from Domestic Violence Act 2005 (Meghalaya Police copy); Ministry of Women and Child Development; India Code (BNSS 2023); National Legal Services Authority",
+      "te": "గృహ హింస నుండి మహిళల రక్షణ చట్టం 2005 (మేఘాలయ పోలీస్ ప్రతి); మహిళా శిశు అభివృద్ధి మంత్రిత్వ శాఖ; ఇండియా కోడ్ (BNSS 2023); జాతీయ న్యాయ సేవల ప్రాధికార సంస్థ"
+    },
+    "checked": "2026-12-30",
+    "reviewed": false,
+    "steps": [
+      {
+        "id": "what",
+        "title": {
+          "en": "What counts as violence",
+          "te": "హింస అంటే ఏమిటి"
+        },
+        "body": {
+          "en": "It is not only hitting. It can be sexual abuse, insults and threats, or keeping money from you. The law covers wives, women living with a partner, and women in the family such as mothers, sisters and daughters.",
+          "te": "కొట్టడం మాత్రమే హింస కాదు. లైంగిక హింస, అవమానాలు, బెదిరింపులు, మీకు డబ్బు అందకుండా చేయడం కూడా హింసే. భార్యలు, భాగస్వామితో కలిసి జీవిస్తున్న మహిళలు, తల్లులు, అక్కచెల్లెళ్లు, కుమార్తెలు వంటి కుటుంబంలోని మహిళలకు ఈ చట్టం వర్తిస్తుంది."
+        },
+        "checklist": [],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "who",
+        "title": {
+          "en": "Who you can go to",
+          "te": "ఎవరిని సంప్రదించవచ్చు"
+        },
+        "body": {
+          "en": "Each district has Protection Officers. They can help you apply to court and find a safe shelter, medical care and free legal help. Someone you trust can contact them for you.",
+          "te": "ప్రతి జిల్లాలో రక్షణ అధికారులు ఉంటారు. కోర్టుకు దరఖాస్తు చేయడంలో, సురక్షితమైన ఆశ్రయం, వైద్యం, ఉచిత న్యాయ సహాయం పొందడంలో వారు సహాయం చేస్తారు. మీరు నమ్మే వ్యక్తి మీ తరఫున వారిని సంప్రదించవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "centre",
+        "title": {
+          "en": "Or go to a One Stop Centre",
+          "te": "లేదా వన్ స్టాప్ సెంటర్‌కు వెళ్లండి"
+        },
+        "body": {
+          "en": "A One Stop Centre (Sakhi) helps women facing violence. It can help with medical care, the police, legal advice, counselling and a short stay.",
+          "te": "వన్ స్టాప్ సెంటర్ (సఖి) హింసను ఎదుర్కొంటున్న మహిళలకు సహాయం చేస్తుంది. వైద్యం, పోలీసులు, న్యాయ సలహా, కౌన్సెలింగ్, తాత్కాలిక బస విషయంలో సహాయం చేయగలదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://cdnbbsr.s3waas.gov.in/s34c144c47ecba6f8318128703ca9e2601/uploads/2020/10/2020102380-2.pdf",
+          "https://gadwal.telangana.gov.in/sakhi-osc/"
+        ]
+      },
+      {
+        "id": "apply",
+        "title": {
+          "en": "Ask a Magistrate for protection",
+          "te": "మెజిస్ట్రేట్‌ను రక్షణ కోరండి"
+        },
+        "body": {
+          "en": "You, a Protection Officer or someone else for you can apply. You can apply where you live now, even if it is temporary. The first hearing is normally within three days.",
+          "te": "మీరు, రక్షణ అధికారి, లేదా మీ తరఫున మరొకరు దరఖాస్తు చేయవచ్చు. తాత్కాలికంగా ఉంటున్నా సరే, మీరు ఇప్పుడు నివసిస్తున్న చోటే దరఖాస్తు చేయవచ్చు. సాధారణంగా మొదటి విచారణ మూడు రోజులలోపు జరుగుతుంది."
+        },
+        "checklist": [],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "orders",
+        "title": {
+          "en": "What the court can order",
+          "te": "కోర్టు ఏ ఆదేశాలు ఇవ్వగలదు"
+        },
+        "body": {
+          "en": "The court can order the person to stop the violence and not contact you. It can also give orders about your home, money and temporary care of your children. In some cases it can act before hearing the other person.",
+          "te": "హింసను ఆపమని, మిమ్మల్ని సంప్రదించవద్దని ఆ వ్యక్తిని కోర్టు ఆదేశించగలదు. మీ నివాసం, డబ్బు, పిల్లల తాత్కాలిక సంరక్షణ గురించి కూడా ఆదేశాలు ఇవ్వగలదు. కొన్ని సందర్భాల్లో అవతలి వ్యక్తి వాదన వినకముందే ఆదేశం ఇవ్వగలదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "home",
+        "title": {
+          "en": "Your right to stay at home",
+          "te": "ఇంట్లో ఉండే మీ హక్కు"
+        },
+        "body": {
+          "en": "You have the right to live in the shared home, even if it is not in your name. You cannot be put out except through the legal process.",
+          "te": "ఇల్లు మీ పేరు మీద లేకపోయినా, కలిసి ఉంటున్న ఇంట్లో నివసించే హక్కు మీకు ఉంది. చట్టపరమైన ప్రక్రియ ద్వారా తప్ప మిమ్మల్ని బయటకు పంపకూడదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "broken",
+        "title": {
+          "en": "If the order is broken",
+          "te": "ఆదేశాన్ని ఉల్లంఘిస్తే"
+        },
+        "body": {
+          "en": "The court must give you a free copy of its order. Breaking a protection order is a crime, and you can report it to the police.",
+          "te": "కోర్టు తన ఆదేశం కాపీని మీకు ఉచితంగా ఇవ్వాలి. రక్షణ ఆదేశాన్ని ఉల్లంఘించడం నేరం, దాని గురించి మీరు పోలీసులకు ఫిర్యాదు చేయవచ్చు."
+        },
+        "checklist": [
+          {
+            "en": "I have a copy of the court order",
+            "te": "కోర్టు ఆదేశం కాపీ నా దగ్గర ఉంది"
+          }
+        ],
+        "sources": [
+          "https://megpolice.gov.in/sites/default/files/Proctection_Women_from_Domestic_Violence_ACT2005.pdf"
+        ]
+      },
+      {
+        "id": "police",
+        "title": {
+          "en": "You can also go to the police",
+          "te": "పోలీసుల దగ్గరకు కూడా వెళ్లవచ్చు"
+        },
+        "body": {
+          "en": "Cruelty to a married woman is also a crime that you can report to the police. Women can get free legal help, whatever their income.",
+          "te": "వివాహిత మహిళ పట్ల క్రూరత్వం కూడా నేరమే, దాని గురించి మీరు పోలీసులకు ఫిర్యాదు చేయవచ్చు. ఆదాయంతో సంబంధం లేకుండా మహిళలు ఉచిత న్యాయ సహాయం పొందవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://nalsa.gov.in/faqs/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "child-abuse",
+    "title": {
+      "en": "Report child sexual abuse",
+      "te": "పిల్లలపై లైంగిక వేధింపుల ఫిర్యాదు"
+    },
+    "summary": {
+      "en": "For a child, or an adult helping one",
+      "te": "పిల్లల కోసం, లేదా వారికి సహాయం చేసే పెద్దల కోసం"
+    },
+    "source": {
+      "en": "India Code (POCSO Act 2012, BNSS 2023); National Commission for Protection of Child Rights",
+      "te": "ఇండియా కోడ్ (పోక్సో చట్టం 2012, BNSS 2023); జాతీయ బాలల హక్కుల పరిరక్షణ కమిషన్"
+    },
+    "checked": "2026-12-30",
+    "reviewed": false,
+    "steps": [
+      {
+        "id": "child",
+        "title": {
+          "en": "If this happened to you",
+          "te": "ఇది మీకు జరిగితే"
+        },
+        "body": {
+          "en": "It is not your fault. Tell an adult you trust. You can also tell the police yourself, even if you are under 18.",
+          "te": "ఇది మీ తప్పు కాదు. మీరు నమ్మే పెద్దవారికి చెప్పండి. మీకు 18 ఏళ్లు నిండకపోయినా, మీరే పోలీసులకు కూడా చెప్పవచ్చు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://ncpcr.gov.in/public/viewPdf/17834007756a4c8947aee09_175585670368a83f3faec2c_userhandbook.pdf",
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "adult",
+        "title": {
+          "en": "If a child tells you",
+          "te": "ఒక బిడ్డ మీకు చెబితే"
+        },
+        "body": {
+          "en": "Listen and believe the child. Say it is not their fault. Do not ask them to keep quiet or forget it.",
+          "te": "బిడ్డ చెప్పేది వినండి, నమ్మండి. అది వారి తప్పు కాదని చెప్పండి. మౌనంగా ఉండమని లేదా మరచిపొమ్మని చెప్పకండి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://ncpcr.gov.in/public/viewPdf/17834007756a4c8947aee09_175585670368a83f3faec2c_userhandbook.pdf"
+        ]
+      },
+      {
+        "id": "medical",
+        "title": {
+          "en": "Get medical care",
+          "te": "వైద్య సహాయం పొందండి"
+        },
+        "body": {
+          "en": "If it happened recently, go to a hospital straight away. For serious sexual abuse, any hospital must give first aid or treatment free, and it must tell the police. The medical examination can happen before an FIR.",
+          "te": "ఇది ఇటీవల జరిగి ఉంటే, వెంటనే ఆసుపత్రికి వెళ్లండి. తీవ్రమైన లైంగిక హింస జరిగితే, ఏ ఆసుపత్రి అయినా ప్రథమ చికిత్స లేదా వైద్యం ఉచితంగా అందించాలి, పోలీసులకు కూడా తెలియజేయాలి. FIR కంటే ముందే వైద్య పరీక్ష జరగవచ్చు."
+        },
+        "checklist": [
+          {
+            "en": "Do not wash the child before the examination",
+            "te": "పరీక్షకు ముందు బిడ్డకు స్నానం చేయించకండి"
+          },
+          {
+            "en": "Keep the clothes the child was wearing",
+            "te": "బిడ్డ వేసుకున్న బట్టలను భద్రపరచండి"
+          },
+          {
+            "en": "A parent or trusted person stays with the child",
+            "te": "తల్లి, తండ్రి లేదా నమ్మకమైన వ్యక్తి బిడ్డతో ఉండాలి"
+          },
+          {
+            "en": "A woman doctor examines a girl",
+            "te": "బాలికను మహిళా వైద్యురాలు పరీక్షించాలి"
+          }
+        ],
+        "sources": [
+          "https://ncpcr.gov.in/public/viewPdf/17834007756a4c8947aee09_175585670368a83f3faec2c_userhandbook.pdf",
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content",
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "report",
+        "title": {
+          "en": "Tell the police",
+          "te": "పోలీసులకు చెప్పండి"
+        },
+        "body": {
+          "en": "Report to the local police or the Special Juvenile Police Unit. An adult who knows about the abuse must report it, and not reporting can be punished. A child is not punished for not reporting.",
+          "te": "స్థానిక పోలీసులకు లేదా ప్రత్యేక బాలల పోలీస్ విభాగానికి ఫిర్యాదు చేయండి. వేధింపుల గురించి తెలిసిన పెద్దవారు తప్పనిసరిగా ఫిర్యాదు చేయాలి, చేయకపోతే శిక్ష పడవచ్చు. ఫిర్యాదు చేయనందుకు పిల్లలకు శిక్ష ఉండదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "statement",
+        "title": {
+          "en": "How police must treat the child",
+          "te": "పోలీసులు బిడ్డతో ఎలా ఉండాలి"
+        },
+        "body": {
+          "en": "Police must take the child's statement at home or where the child chooses. The officer must not be in uniform, and should be a woman where possible. A parent or someone the child trusts must be there.",
+          "te": "బిడ్డ ఇంట్లో లేదా బిడ్డ కోరుకున్న చోట పోలీసులు వాంగ్మూలం తీసుకోవాలి. అధికారి యూనిఫాంలో ఉండకూడదు, వీలైనంత వరకు మహిళా అధికారి అయి ఉండాలి. తల్లి, తండ్రి లేదా బిడ్డ నమ్మే వ్యక్తి అక్కడ ఉండాలి."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "safe",
+        "title": {
+          "en": "Keeping the child safe",
+          "te": "బిడ్డను సురక్షితంగా ఉంచడం"
+        },
+        "body": {
+          "en": "Police must keep the child away from the accused person. They must never keep a child at the station overnight.",
+          "te": "పోలీసులు బిడ్డను నిందితుడికి దూరంగా ఉంచాలి. రాత్రిపూట బిడ్డను ఎప్పుడూ పోలీస్ స్టేషన్‌లో ఉంచకూడదు."
+        },
+        "checklist": [],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content"
+        ]
+      },
+      {
+        "id": "after",
+        "title": {
+          "en": "After you report",
+          "te": "ఫిర్యాదు చేసిన తర్వాత"
+        },
+        "body": {
+          "en": "Police must tell the Child Welfare Committee within 24 hours. If the child needs care, police must arrange it. If the family cannot pay for a lawyer, the Legal Services Authority must provide one.",
+          "te": "పోలీసులు 24 గంటలలోపు బాలల సంక్షేమ కమిటీకి తెలియజేయాలి. బిడ్డకు సంరక్షణ అవసరమైతే, పోలీసులు ఏర్పాటు చేయాలి. కుటుంబం న్యాయవాదికి డబ్బు చెల్లించలేకపోతే, న్యాయ సేవల ప్రాధికార సంస్థ న్యాయవాదిని ఇవ్వాలి."
+        },
+        "checklist": [
+          {
+            "en": "I have the free copy of the FIR",
+            "te": "FIR ఉచిత కాపీ నా దగ్గర ఉంది"
+          }
+        ],
+        "sources": [
+          "https://indiacode.gov.in/server/api/core/bitstreams/520a6c63-50ce-499d-860a-c2ed2797300a/content",
+          "https://indiacode.gov.in/server/api/core/bitstreams/73f93470-5f6a-4f0f-bc23-1309e32b9554/content"
+        ]
+      }
+    ]
+  }
+]

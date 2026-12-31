@@ -1,0 +1,207 @@
+use { resources } from "../shapes.contract"
+use { ListenButton, MicButton } from "./voice.contract"
+
+// A question first goes to lookUp in app.ts, which searches the bundled documents
+// on the device. The passage it finds is shown word for word, and the thread says
+// so when there is none. A generated answer is an optional extra. A person who may
+// need help now gets the help card first, and that message goes to no model.
+type Document = {
+  title: string,
+  content: string,
+}
+
+type Lookup = {
+  urgent: bool,
+  found: bool,
+  title: string,
+  text: string,
+}
+
+// "nomatch", "failed" and "urgent" have no body: they are drawn in the current
+// language.
+type Message = {
+  id: number,
+  kind: enum<"question", "answer", "source", "nomatch", "failed", "urgent", "typing">,
+  title: string,
+  body: string,
+}
+
+type Part = {
+  text: string,
+}
+
+type Prompt = {
+  role: string,
+  parts: Part[],
+}
+
+type ReplyPart = {
+  text: string?,
+  thought: bool?,
+}
+
+type ReplyContent = {
+  parts: ReplyPart[256]?,
+}
+
+type Candidate = {
+  content: ReplyContent?,
+}
+
+type GenerateReply = {
+  candidates: Candidate[8]?,
+}
+
+// A session shows its latest 500 messages.
+fn append(messages: Message[500], kind: enum<"question", "answer", "source", "nomatch", "failed", "urgent", "typing">, title: string, body: string) -> Message[500] = messages.slice(-499).concat([Message(id=(messages.at(-1)?.id ?? 0) + 1, kind=kind, title=title, body=body)])
+
+// The last messages of a turn: the answer, when one was generated, and then its source.
+fn close(messages: Message[500], answer: string, passage: Lookup) -> Message[500] = cite(answer.trim() == "" ? messages : append(messages, "answer", "", answer), passage)
+
+fn cite(messages: Message[500], passage: Lookup) -> Message[500] = passage.found ? append(messages, "source", passage.title, passage.text) : messages
+
+data documents: Document[] from "../data/documents.json"
+
+keyframes bounce:
+  50% scale=1.4
+
+style First:
+  animation="bounce 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite"
+  @media (prefers-reduced-motion: reduce):
+    animation="none"
+
+style Second:
+  animation="bounce 800ms cubic-bezier(0.4, 0, 0.2, 1) 150ms infinite"
+  @media (prefers-reduced-motion: reduce):
+    animation="none"
+
+style Third:
+  animation="bounce 800ms cubic-bezier(0.4, 0, 0.2, 1) 300ms infinite"
+  @media (prefers-reduced-motion: reduce):
+    animation="none"
+
+fn ask(prompt: string) -> Prompt[] = [Prompt(role="user", parts=[Part(text=prompt)])]
+
+// The text of the first candidate, or "" when the model sent none.
+fn replyText(reply: GenerateReply) -> string = ((reply.candidates ?? []).at(0)?.content?.parts ?? []).filter(p => !(p.thought ?? false)).map(p => p.text ?? "").join("")
+
+component Chat:
+  inject:
+    openHelp: action()
+  state draft = ""
+  state messages: Message[500] = []
+  state waiting = false
+  state question = ""
+  state passage = Lookup(urgent=false, found=false, title="", text="")
+  // The id of the first message of the reply.
+  state replyId = 0
+  mutation looked as shape Lookup
+    then show
+    on failed(e):
+      messages = append(messages, "failed", "", "")
+      waiting = false
+      scrollIntoView("chat-thread", replyId)
+  // The greeting is drawn in the current language, and the dots have the id -1.
+  derive greeting = Message(id=0, kind="answer", title="", body=t("chat.initial_message"))
+  derive rows = [greeting].concat(messages).concat(waiting ? [Message(id=-1, kind="typing", title="", body="")] : [])
+  action edit(value: string):
+    draft = value
+  // Spoken words wait in the field: only the person sends them.
+  action heard(words: string):
+    draft = `${draft} ${words}`.trim()
+  action post:
+    if draft.trim() != "" && !waiting:
+      replyId = (messages.at(-1)?.id ?? 0) + 2
+      question = draft.trim()
+      messages = append(messages, "question", "", draft.trim())
+      waiting = true
+      send looked = lookUp(draft.trim(), documents.map(d => d.title), documents.map(d => d.content))
+      draft = ""
+      scrollIntoView("chat-thread", -1, block="end")
+  action show(result: Lookup):
+    passage = result
+    if result.urgent:
+      messages = cite(append(messages, "urgent", "", ""), result)
+      waiting = false
+      scrollIntoView("chat-thread", replyId)
+    else:
+      if !result.found:
+        messages = append(messages, "nomatch", "", "")
+      generate()
+  // Ends the turn. The answer is "" when none was generated. A long reply opens at
+  // its start, so the thread stops following its end until the next question.
+  action finish(answer: string):
+    messages = close(messages, answer, passage)
+    waiting = false
+    scrollIntoView("chat-thread", replyId)
+
+  // The answer generator. `generate` reads `question` and `passage`, and the reply
+  // to its last `send` must call `finish` once. To use a local model, replace this
+  // block down to the view. Gemini is here for development only.
+  state key = ""
+  mutation keyed as shape string
+    then prepare
+    on failed(e):
+      finish("")
+  mutation prepared as shape string
+    then request
+    on failed(e):
+      finish("")
+  mutation generated as shape GenerateReply
+    then receive
+    on failed(e):
+      finish("")
+  action generate:
+    send keyed = geminiKey()
+  action prepare(value: string):
+    key = value
+    if value == "":
+      finish("")
+    else:
+      send prepared = answerPrompt(question, passage.text)
+  action request(prompt: string):
+    send generated = gemini.generate(key, ask(prompt))
+  action receive(reply: GenerateReply):
+    finish(replyText(reply))
+  view:
+    column(position="absolute", inset=0, background-color="neutral.white"):
+      list(id="chat-thread", testId="chat-thread", listStyle="none", virtualized=true, scroll-start="end", scrollFollowEnd=true, flex=1, min-height=0):
+        for m in rows key=m.id:
+          row(justify-content=(m.kind == "question" ? "flex-end" : "flex-start"), padding="8px 18px"):
+            if m.kind == "typing":
+              row(testId="typing", role="status", aria-label=t("chat.typing_indicator"), align-items="center", height=44, padding="0 16px", box-sizing="border-box", border-radius="18px 18px 18px 4px", background-color="neutral.divider"):
+                box(class=First, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
+                box(class=Second, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
+                box(class=Third, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
+            elif m.kind == "source":
+              column(role="group", aria-label=`${t("chat.source_label")}: ${m.title}`, testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
+                row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
+                  image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
+                  text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
+                text(m.title, testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
+                text(m.body, testId=`source-text-${m.id}`, font-size=16, line-height=1.4, white-space="pre-wrap", overflow-wrap="break-word", color="neutral.ink")
+                row(margin-top=10):
+                  ListenButton(text=m.body, id=`message-${m.id}`)
+                for r in resources.filter(r => r.document == m.title) key=r.id:
+                  link(t("chat.read_article"), href=path("resource", r.id), testId=`source-article-${m.id}`, margin-top=8, padding="12px 0", font-size=16, font-weight=600, color="brand.primary")
+                if m.title == "Process of Filing an FIR":
+                  link(t("guides.chat_link"), href=path("guide", "file-fir"), testId=`source-guide-${m.id}`, padding="12px 0", font-size=16, font-weight=600, color="brand.primary")
+            elif m.kind == "urgent":
+              column(role="group", aria-label=t("chat.urgent_title"), testId=`message-${m.id}`, width="100%", padding=16, box-sizing="border-box", border-radius=10, color="brand.on-primary", background-color="brand.primary"):
+                text(t("chat.urgent_title"), testId=`urgent-title-${m.id}`, margin-bottom=6, font-size=20, font-weight=700, overflow-wrap="break-word")
+                text(t("chat.urgent_message"), margin-bottom=14, font-size=16, line-height=1.4, overflow-wrap="break-word")
+                button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", width="100%", min-height=50, padding="10px 14px", box-sizing="border-box", border="none", border-radius=10, font-size=17, font-weight=700, text-align="center", color="brand.primary", background-color="neutral.white")
+            elif m.kind == "nomatch" || m.kind == "failed":
+              column(align-items="flex-start", max-width="75%", padding=10, box-sizing="border-box", border-radius="10px 10px 10px 0", background-color="neutral.divider"):
+                text((m.kind == "nomatch" ? t("chat.no_match") : t("chat.search_failed")), testId=`message-${m.id}`, font-size=16, overflow-wrap="break-word", color="neutral.black")
+                button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", min-height=44, margin-top=8, padding="8px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, font-size=15, font-weight=600, color="brand.primary", background-color="neutral.white")
+            else:
+              column(max-width="75%", gap=6):
+                text(m.body, testId=`message-${m.id}`, padding=10, box-sizing="border-box", border-radius=(m.kind == "question" ? "10px 10px 0 10px" : "10px 10px 10px 0"), font-size=16, white-space="pre-wrap", overflow-wrap="break-word", color=(m.kind == "question" ? "neutral.white" : "neutral.black"), background-color=(m.kind == "question" ? "brand.pink" : "neutral.divider"))
+                if m.kind != "question":
+                  ListenButton(text=m.body, id=`message-${m.id}`)
+      row(align-items="center", padding=8, border-top="1px solid #e5e5ea", background-color="neutral.white"):
+        input(id="chat-input", testId="chat-input", value=draft, input=edit, submit=post, disabled=waiting, placeholder=(waiting ? t("chat.thinking_placeholder") : t("chat.input_placeholder")), aria-label=t("chat.input_placeholder"), enterkeyhint="send", flex=1, min-width=0, padding="10px 12px", border="none", border-radius=20, font-size=16, color="neutral.black", background-color=(waiting ? "neutral.card" : "#f1f1f1"))
+        MicButton(result=heard)
+        button(press=post, disabled=waiting, aria-label="Send", testId="chat-send", appearance="none", margin-left=8, padding=8, opacity=(waiting ? 0.5 : 1)):
+          image("symbol:send", alt="", width=24, height=24, color=(waiting ? "gray.n300" : "brand.pink"))

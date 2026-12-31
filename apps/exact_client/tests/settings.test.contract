@@ -1,0 +1,58 @@
+stored username "Asha"
+stored onboarded true
+
+test "a new name is saved trimmed":
+  at "/settings"
+  expect text "username-input" == "Asha"
+  type "username-input" "  Ravi "
+  tap "save-username"
+  tap "settings-notice-ok"
+  expect state username == "Ravi"
+  expect text "username-input" == "Ravi"
+
+test "a name of spaces is refused":
+  at "/settings"
+  type "username-input" "   "
+  tap "save-username"
+  tap "settings-notice-ok"
+  expect state username == "Asha"
+
+test "resetting the quizzes keeps the bookmarks, and asks first":
+  at "/quizzes"
+  tap "bookmark-102"
+  tap "quiz-101"
+  tap "option-101-2"
+  tap "tab-settings"
+  tap "reset-quiz"
+  tap "reset-quiz-cancel"
+  clock settle
+  expect state answers.length == 1
+  expect state bookmarks.length == 1
+  tap "reset-quiz"
+  tap "reset-quiz-confirm"
+  clock settle
+  expect state answers.length == 0
+  expect state bookmarks.length == 1
+
+test "deleting the bookmarks keeps the answers, and asks first":
+  at "/quizzes"
+  tap "bookmark-102"
+  tap "quiz-101"
+  tap "option-101-2"
+  tap "tab-settings"
+  tap "delete-bookmarks"
+  tap "delete-bookmarks-cancel"
+  clock settle
+  expect state answers.length == 1
+  expect state bookmarks.length == 1
+  tap "delete-bookmarks"
+  tap "delete-bookmarks-confirm"
+  clock settle
+  expect state answers.length == 1
+  expect state bookmarks.length == 0
+
+test "both red buttons fit a narrow phone":
+  size 320x568
+  at "/settings"
+  expect layout "reset-quiz" right <= 300
+  expect layout "delete-bookmarks" right <= 300

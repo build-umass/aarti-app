@@ -1,0 +1,54 @@
+use { LightStatusBar } from "./status.contract" by platform
+use { HelpButton } from "./screens/help.contract"
+use { QuickExit } from "./screens/privacy.contract"
+
+type Screen = { width: number }
+
+// Views that more than one screen draws.
+component ScreenHeader(title: string, level: number, help: action()):
+  resource screen = exactViewport() as shape Screen
+  view:
+    header(
+      position="relative", display="flex", flex-direction="row", align-items="center", gap=8,
+      height="max(100px, calc(70px + env(safe-area-inset-top)))",
+      padding="env(safe-area-inset-top) 15px 0", box-sizing="border-box", flex-shrink=0,
+      background-color="brand.primary"
+    ):
+      LightStatusBar()
+      text(
+        title, role="heading", aria-level=level, font-size="max(25px, 1.5625rem)", font-weight=700,
+        color="brand.on-primary", flex=1, min-width=0, testId="header"
+      )
+      // On a narrow phone the two buttons matter more than the logo.
+      if screen.width >= 380:
+        image(
+          "assets/aarti-logo.png", alt="", width=72, height=42, flex-shrink=0, object-fit="contain"
+        )
+      HelpButton(open=help)
+      QuickExit()
+
+// The bar a pushed screen adds under the tab's own header.
+component DetailHeader(title: string, back: action()):
+  view:
+    row(
+      align-items="center", gap=4, min-height=56, padding="0 15px 0 4px", box-sizing="border-box",
+      flex-shrink=0, background-color="brand.primary", color="brand.title"
+    ):
+      button#back(press=back, appearance="none", aria-label=t("navigation.back"), width=44, height=44, padding=0, display="flex", align-items="center", justify-content="center", color="brand.title", testId="back"):
+        image("symbol:back", alt="", width=24, height=24)
+      text(
+        title, role="heading", aria-level=1, flex=1, min-width=0, font-size="max(18px, 1.125rem)",
+        font-weight=600, testId="detail-header"
+      )
+
+// The value and its bar are one progress control for a screen reader.
+component ProgressBar(value: number, track: string, label: string):
+  view:
+    row(align-items="center", gap=16):
+      text(`${value}%`, font-size="max(24px, 1.5rem)", testId="progress-value")
+      view(
+        role="progressbar", aria-label=label, aria-valuenow=value, aria-valuemin=0,
+        aria-valuemax=100, flex=1, height=8, border-radius=4, overflow="hidden",
+        background-color=track
+      ):
+        view(width=`${value}%`, height="100%", border-radius=4, background-color="brand.primary")

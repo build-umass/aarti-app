@@ -1,0 +1,5 @@
+module:
+  requires speech.recognize
+  requires media.microphone
+  present startListening(locale: string) -> boolean
+  async stopListening() -> string

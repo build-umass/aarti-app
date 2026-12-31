@@ -1,0 +1,114 @@
+use { ListenButton } from "./voice.contract"
+// Every guide ships with the app, in both languages, so it opens offline.
+// `reviewed` turns true only when a lawyer has signed the guide off.
+type Words = {
+  en: string,
+  te: string,
+}
+
+type Step = {
+  id: string,
+  title: Words,
+  body: Words,
+  checklist: Words[8],
+  sources: string[8],
+}
+
+type GuideEntry = {
+  id: string,
+  title: Words,
+  summary: Words,
+  source: Words,
+  checked: string,
+  reviewed: bool,
+  steps: Step[12],
+}
+
+data guides: GuideEntry[16] from "../data/guides.json"
+
+fn say(words: Words, telugu: bool) -> string = telugu ? words.te : words.en
+
+// The name for the header, or "" for an address that has no guide.
+fn guideTitle(id: string, telugu: bool) -> string = guides.filter(g => g.id == id).map(g => say(g.title, telugu)).join("")
+
+component Guides(help: action()):
+  resource clock = exactTime()
+  derive telugu = clock.resolvedLocale == "te"
+  view:
+    scroll(position="absolute", inset=0, background-color="neutral.white", testId="guides"):
+      column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", gap=12):
+        DangerCard(help=help)
+        text(t("guides.intro"), role="heading", aria-level=2, margin-top=8, font-size="max(20px, 1.25rem)", font-weight=600)
+        column(role="list", gap=12):
+          for g in guides key=g.id:
+            column(role="listitem"):
+              link(href=path("guide", g.id), class=GuideLink, testId=`guide-${g.id}`):
+                column(flex=1, min-width=0, gap=4):
+                  text(say(g.title, telugu), font-size="max(17px, 1.0625rem)", line-height=1.35, font-weight=600, color="neutral.ink", overflow-wrap="break-word")
+                  text(say(g.summary, telugu), font-size="max(14px, 0.875rem)", line-height=1.45, color="gray.n600", overflow-wrap="break-word")
+                text("→", aria-hidden=true, font-size="max(18px, 1.125rem)", color="gray.n550")
+        text(t("guides.disclaimer"), font-size="max(14px, 0.875rem)", line-height=1.5, color="gray.n700")
+
+// All steps on one scroll: a stressed reader can skim, skip and go back without
+// hunting for Next, and nothing is lost when the phone is handed over.
+component Guide(id: string, visit: string, help: action()):
+  inject:
+    ticks: string[16]
+    toggleTick: action(string, string)
+  resource clock = exactTime()
+  derive telugu = clock.resolvedLocale == "te"
+  derive found = guides.find(g => g.id == id)
+  view:
+    scroll(position="absolute", inset=0, background-color="neutral.page", testId="guide"):
+      column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", gap=12, color="neutral.ink"):
+        match found:
+          case some(g):
+            DangerCard(help=help)
+            for s, i in g.steps key=s.id:
+              column(padding=16, box-sizing="border-box", gap=8, border-radius=12, border-width=1, border-style="solid", border-color="gray.n200", background-color="neutral.white"):
+                text(t("guides.step", number=i + 1, total=g.steps.length), font-size="max(14px, 0.875rem)", font-weight=600, color="brand.primary")
+                text(say(s.title, telugu), role="heading", aria-level=2, font-size="max(19px, 1.1875rem)", line-height=1.35, font-weight=700, overflow-wrap="break-word", testId=`step-${s.id}`)
+                text(say(s.body, telugu), font-size="max(16px, 1rem)", line-height=1.6, overflow-wrap="break-word")
+                ListenButton(text=`${say(s.title, telugu)}\n${say(s.body, telugu)}`, id=`guide-${s.id}`)
+                for item, n in s.checklist key=item.en:
+                  let mark = `${visit}/${s.id}-${n}`
+                  Tick(label=say(item, telugu), on=ticks.some(k => k == mark), toggle=toggleTick(visit, mark), id=`tick-${s.id}-${n}`)
+            if g.steps.some(s => s.checklist.length > 0):
+              text(t("guides.ticks"), class=Note)
+            HelpNow(help=help, id="guide-help-end")
+            text(t("guides.disclaimer"), class=Note, testId="guide-disclaimer")
+            if !g.reviewed:
+              text(t("guides.unreviewed"), class=Note, testId="guide-unreviewed")
+            text(t("guides.source", name=say(g.source, telugu)), class=Note, testId="guide-source")
+          case none:
+            DangerCard(help=help)
+            text(t("guides.not_found"), role="heading", aria-level=2, margin-top=8, font-size="max(20px, 1.25rem)", font-weight=700, testId="guide-missing")
+            link(t("guides.all"), href=path("guides"), padding="12px 0", font-size="max(16px, 1rem)", color="neutral.link", testId="guide-all")
+
+component DangerCard(help: action()):
+  view:
+    column(padding=16, box-sizing="border-box", gap=12, border-radius=12, background-color="brand.primary-light"):
+      text(t("guides.danger"), font-size="max(16px, 1rem)", line-height=1.5, font-weight=600, color="neutral.ink", testId="guide-danger")
+      HelpNow(help=help, id="guide-help")
+
+component HelpNow(help: action(), id: string):
+  view:
+    button(press=help, testId=id, appearance="none", width="100%", min-height=52, box-sizing="border-box", padding="12px 16px", border-radius=10, background-color="brand.primary"):
+      text(t("guides.help"), font-size="max(17px, 1.0625rem)", font-weight=700, text-align="center", color="brand.on-primary")
+
+component Tick(label: string, on: bool, toggle: action(), id: string):
+  view:
+    button(press=toggle, role="checkbox", aria-checked=on, aria-label=label, testId=id, appearance="none", width="100%", min-height=48, box-sizing="border-box", padding="8px 0", display="flex", flex-direction="row", align-items="center", gap=12):
+      row(width=26, height=26, flex-shrink=0, box-sizing="border-box", align-items="center", justify-content="center", border-radius=6, border-width=2, border-style="solid", border-color="brand.primary", background-color=(on ? "brand.primary" : "neutral.white"), aria-hidden=true):
+        if on:
+          text("✓", testId=`${id}-on`, font-size=16, line-height=1, font-weight=700, color="brand.on-primary")
+      text(label, flex=1, min-width=0, font-size="max(16px, 1rem)", line-height=1.45, text-align="start", overflow-wrap="break-word", color="neutral.ink")
+
+style Note:
+  font-size="max(14px, 0.875rem)" line-height=1.5 color="gray.n700" overflow-wrap="break-word"
+
+style GuideLink:
+  box-sizing="border-box" width="100%" min-height=64 padding=16
+  display="flex" flex-direction="row" align-items="center" gap=12
+  border-width=1 border-style="solid" border-color="neutral.divider" border-radius=12
+  background-color="neutral.white" text-decoration="none"

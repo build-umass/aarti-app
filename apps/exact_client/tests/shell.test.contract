@@ -1,0 +1,57 @@
+test "a deep link waits behind onboarding, then opens":
+  at "/quizzes"
+  expect tree has "onboarding"
+  expect tree missing "tabs"
+  type "name-input" "Asha"
+  tap "get-started"
+  expect state nav.tab == "quizzes"
+
+test "an unknown address is covered by onboarding, then says so without tabs":
+  at "/nowhere"
+  expect tree has "onboarding"
+  expect tree missing "not-found"
+  type "name-input" "Asha"
+  tap "get-started"
+  expect tree has "not-found"
+  expect tree missing "tabs"
+  tap "not-found-home"
+  expect tree has "home"
+  expect tree has "tabs"
+
+test "a tab keeps its stack, and Back returns to its list":
+  type "name-input" "Asha"
+  tap "get-started"
+  tap "tab-resources"
+  tap "resource-stalking"
+  expect tree has "detail-header"
+  tap "tab-home"
+  tap "tab-resources"
+  expect tree has "detail-header"
+  tap "back"
+  expect tree missing "detail-header"
+  expect tree has "resource-stalking"
+
+test "the name, answers and bookmarks survive a reload":
+  type "name-input" "Asha"
+  tap "get-started"
+  tap "tab-quizzes"
+  tap "quiz-101"
+  tap "option-101-0"
+  tap "bookmark-101"
+  expect state answers.length == 1
+  expect state bookmarks.length == 1
+  reload
+  expect tree missing "onboarding"
+  expect state username == "Asha"
+  expect state answers.length == 1
+  expect state bookmarks.length == 1
+  expect tree has "tabs"
+
+test "the header and tab bar clear a phone's safe areas":
+  prefer safe-area "59 0 34 0"
+  size 390x844
+  type "name-input" "Asha"
+  tap "get-started"
+  expect layout "tabs" bottom == 844 within 0.5
+  expect layout "tab-home" height >= 44
+  expect name "tab-chatbot" == "Chat"

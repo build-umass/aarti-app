@@ -1,0 +1,68 @@
+use { PrivacySettings } from "./privacy.contract"
+
+enum Notice = Empty | Unchanged | Renamed | QuizReset | BookmarksDeleted
+
+component Settings:
+  inject:
+    username: string
+    rename: action(string)
+    resetAnswers: action()
+    resetBookmarks: action()
+  // None until the person types, so the field follows a name set elsewhere.
+  state draft: string? = none
+  state notice: Notice = Notice.Empty
+  derive name = draft ?? username
+  action edit(value: string):
+    draft = some(value)
+  action save:
+    let next = name.trim()
+    if next == "":
+      notice = Notice.Empty
+    elif next == username:
+      draft = none
+      notice = Notice.Unchanged
+    else:
+      rename(next)
+      draft = none
+      notice = Notice.Renamed
+    showModal("settings-notice")
+  action resetQuiz:
+    resetAnswers()
+    notice = Notice.QuizReset
+    showModal("settings-notice")
+  action deleteBookmarks:
+    resetBookmarks()
+    notice = Notice.BookmarksDeleted
+    showModal("settings-notice")
+  view:
+    column(position="absolute", inset=0, background-color="neutral.white", color="neutral.ink"):
+      scroll(flex=1, min-height=0, width="100%", keyboardDismissMode="on-drag"):
+        column(width="100%", box-sizing="border-box", padding="20px 20px 0 20px"):
+          column(margin-bottom=30):
+            text(t("settings.username.title"), role="heading", aria-level=2, font-size="max(18px, 1.125rem)", font-weight=600, color="gray.n750", margin-bottom=12, testId="username-title")
+            row(align-items="center", gap=10):
+              input(value=name, input=edit, submit=save, placeholder=t("settings.username.placeholder"), aria-label=t("settings.username.title"), autocomplete="nickname", enterkeyhint="done", flex=1, min-width=0, box-sizing="border-box", padding="12px 16px", font-size="max(16px, 1rem)", border="1px solid #dddddd", border-radius=8, background-color="gray.n50", color="neutral.ink", testId="username-input"):
+                ::placeholder:
+                  color="gray.n450"
+              button(appearance="none", press=save, max-width="50%", padding="12px 20px", box-sizing="border-box", border-radius=8, background-color="brand.pink", testId="save-username"):
+                text(t("settings.username.save"), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+          column(margin-bottom=30):
+            text(t("settings.data_management.title"), role="heading", aria-level=2, font-size="max(18px, 1.125rem)", font-weight=600, color="gray.n750", margin-bottom=12)
+            button(appearance="none", commandfor="reset-quiz-dialog", command="show-modal", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="center", gap=8, padding="14px 12px", margin-bottom=12, border-radius=8, background-color="action.danger", testId="reset-quiz"):
+              image("symbol:refresh", alt="", width=20, height=20, flex-shrink=0, color="neutral.white")
+              text(t("settings.reset_quiz.button"), min-width=0, font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+            button(appearance="none", commandfor="delete-bookmarks-dialog", command="show-modal", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="center", gap=8, padding="14px 12px", margin-bottom=12, border-radius=8, background-color="action.danger", testId="delete-bookmarks"):
+              image("symbol:delete", alt="", width=20, height=20, flex-shrink=0, color="neutral.white")
+              text(t("settings.delete_bookmarks.button"), min-width=0, font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+          PrivacySettings()
+      dialog(id="reset-quiz-dialog", role="alertdialog", aria-label=t("settings.reset_quiz.confirm_title"), testId="reset-quiz-dialog"):
+        text(t("settings.reset_quiz.confirm_message"))
+        button(t("settings.alerts.cancel"), commandfor="reset-quiz-dialog", command="close", testId="reset-quiz-cancel")
+        button(t("settings.reset_quiz.confirm_button"), press=resetQuiz, destructive=true, commandfor="reset-quiz-dialog", command="close", testId="reset-quiz-confirm")
+      dialog(id="delete-bookmarks-dialog", role="alertdialog", aria-label=t("settings.delete_bookmarks.confirm_title"), testId="delete-bookmarks-dialog"):
+        text(t("settings.delete_bookmarks.confirm_message"))
+        button(t("settings.alerts.cancel"), commandfor="delete-bookmarks-dialog", command="close", testId="delete-bookmarks-cancel")
+        button(t("settings.delete_bookmarks.confirm_button"), press=deleteBookmarks, destructive=true, commandfor="delete-bookmarks-dialog", command="close", testId="delete-bookmarks-confirm")
+      dialog(id="settings-notice", role="alertdialog", aria-label=(notice == Notice.Empty ? t("settings.alerts.error") : notice == Notice.Unchanged ? t("settings.alerts.info") : t("settings.alerts.success")), testId="settings-notice"):
+        text((notice == Notice.Empty ? t("settings.alerts.username_empty") : notice == Notice.Unchanged ? t("settings.alerts.no_changes") : notice == Notice.Renamed ? t("settings.alerts.username_updated") : notice == Notice.QuizReset ? t("settings.reset_quiz.success") : t("settings.delete_bookmarks.success")), testId="settings-notice-message")
+        button("OK", commandfor="settings-notice", command="close", testId="settings-notice-ok")

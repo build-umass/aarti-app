@@ -1,0 +1,5 @@
+// A phone's status bar gets light icons where this strip lies under it.
+// iOS and Android have their own files. Other hosts have no such bar.
+component LightStatusBar:
+  view:
+    view(display="none")

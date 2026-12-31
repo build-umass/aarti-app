@@ -1,0 +1,90 @@
+// Records, bundled content and pure helpers shared by every screen.
+
+// A question's text in one language. The options keep the order of the quiz's own.
+type QuizText = {
+  topic: string,
+  title: string,
+  question: string,
+  options: string[6],
+  feedback: string,
+}
+
+// The backend's record in English, plus Telugu when there is any. `document` is
+// the title of its source in documents.json.
+type Quiz = {
+  id: number,
+  topic: string,
+  title: string,
+  question: string,
+  options: string[6],
+  correctAnswer: string,
+  feedback: string,
+  document: string = "",
+  te: QuizText? = none,
+}
+
+// A section without a header is drawn as plain text, which suits the backend's
+// single `content` string.
+type Section = {
+  header: string = "",
+  content: string,
+}
+
+type ResourceText = {
+  topic: string,
+  title: string,
+  sections: Section[16],
+}
+
+type Resource = {
+  id: string,
+  topic: string = "",
+  title: string,
+  document: string = "",
+  sections: Section[16],
+  te: ResourceText? = none,
+}
+
+// One saved answer. `option` is the English option, whatever the language was.
+type Answer = {
+  id: number,
+  option: string,
+}
+
+data quizzes: Quiz[64] from "./data/quizzes.json"
+
+data resources: Resource[64] from "./data/resources.json"
+
+fn percent(part: number, whole: number) -> number = whole == 0 ? 0 : round(part / whole * 100)
+
+fn englishQuiz(q: Quiz) -> QuizText = QuizText(topic=q.topic, title=q.title, question=q.question, options=q.options, feedback=q.feedback)
+
+// `language` is t("content.language"). Telugu that lost or gained an option would
+// label the wrong answers, so the whole question then stays English.
+fn quizText(q: Quiz, language: string) -> QuizText = match q.te { case some(te) => language == "te" && te.options.length == q.options.length ? te : englishQuiz(q), case none => englishQuiz(q) }
+
+fn englishResource(r: Resource) -> ResourceText = ResourceText(topic=r.topic, title=r.title, sections=r.sections)
+
+fn resourceText(r: Resource, language: string) -> ResourceText = match r.te { case some(te) => language == "te" ? te : englishResource(r), case none => englishResource(r) }
+
+// The article made from a document, by the exact title that chat shows as its source.
+fn articleFor(document: string) -> Resource? = document == "" ? none : resources.find(r => r.document == document)
+
+// The first question of each topic, in the order of the data.
+fn topicsOf(items: Quiz[64]) -> Quiz[64] = items.filter(q => items.find(o => o.topic == q.topic)?.id == some(q.id))
+
+// The option saved for a question, or "" when there is none that it still offers.
+fn chosenFor(quiz: Quiz, answers: Answer[64]) -> string = answers.find(a => a.id == quiz.id && quiz.options.includes(a.option))?.option ?? ""
+
+fn done(quiz: Quiz, answers: Answer[64]) -> bool = chosenFor(quiz, answers) != ""
+
+// A record from the backend has no Telugu, and a translation can fall out of step.
+assert quizText(Quiz(id=1, topic="T", title="A", question="Q", options=["x", "y"], correctAnswer="x", feedback="F"), "te").title === "A"
+
+assert quizText(Quiz(id=1, topic="T", title="A", question="Q", options=["x", "y"], correctAnswer="x", feedback="F", te=some(QuizText(topic="T", title="B", question="Q", options=["y"], feedback="F"))), "te").title === "A"
+
+assert resourceText(Resource(id="1", title="A", sections=[Section(content="C")]), "te").title === "A"
+
+assert articleFor("Stalking FAQ")?.id === some("stalking")
+
+assert articleFor("") === none

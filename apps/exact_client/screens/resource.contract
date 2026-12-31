@@ -1,0 +1,21 @@
+use { resources, resourceText } from "../shapes.contract"
+use { ListenButton } from "./voice.contract"
+
+// The app draws the header and Back above this screen.
+component ResourceDetail(id: string):
+  derive found = resources.find(r => r.id == id)
+  view:
+    scroll(position="absolute", inset=0, background-color="neutral.white"):
+      column(padding=15):
+        match found:
+          case some(r):
+            let words = resourceText(r, t("content.language"))
+            text(words.title, role="heading", aria-level=2, font-size="max(24px, 1.5rem)", font-weight=700, margin-bottom=20, testId="resource-title")
+            ListenButton(text=words.sections.map(s => `${s.header}\n${s.content}`).join("\n"), id=`resource-${r.id}`)
+            for s, i in words.sections key=s.header:
+              column(padding=10):
+                if s.header != "":
+                  text(`${i + 1}. ${s.header}`, role="heading", aria-level=3, font-size="max(20px, 1.25rem)", font-weight=700, margin-bottom=10, testId=`section-${i}`)
+                text(s.content, white-space="pre-line", font-size="max(16px, 1rem)", line-height=1.5)
+          case none:
+            text(t("content.not_found"), role="heading", aria-level=2, font-size="max(24px, 1.5rem)", font-weight=700, margin-bottom=20, testId="resource-title")

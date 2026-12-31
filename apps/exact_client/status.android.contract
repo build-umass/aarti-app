@@ -1,0 +1,6 @@
+component LightStatusBar:
+  view:
+    view(
+      position="absolute", top=0, left=0, right=0, height="env(safe-area-inset-top)",
+      status-bar-style="light-content", aria-hidden=true
+    )

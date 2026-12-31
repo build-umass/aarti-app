@@ -1,0 +1,185 @@
+// The saved value is for the PIN 4821. Its hash comes from Node's own PBKDF2, so
+// it also checks privacy.ts. Run this file with --target ios too.
+stored username "Asha"
+stored onboarded true
+on web
+  answer call "leavePage" with true
+on ios
+  answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
+
+test "a saved PIN covers a deep link, refuses a wrong PIN and lets the right one in":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  at "/resources/1"
+  expect tree has "lock"
+  expect tree missing "tabs"
+  expect tree missing "header"
+  expect tree missing "detail-header"
+  type "pin" "4822"
+  tap "pin-submit"
+  expect tree has "pin-wrong"
+  expect tree missing "tabs"
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree missing "lock"
+  expect tree has "detail-header"
+  expect state pinMisses == 0
+
+test "help opens from the lock without the PIN, and Back returns to the lock":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  tap "lock-help"
+  expect tree has "number-112"
+  expect tree missing "tabs"
+  tap "help-back"
+  expect tree has "lock"
+
+test "the fifth wrong PIN starts a wait that closing the app does not end":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  stored pinMisses 4
+  clock +10000
+  type "pin" "0000"
+  tap "pin-submit"
+  expect tree has "pin-wait"
+  reload
+  expect tree has "pin-wait"
+  type "pin" "4821" expect refusal
+  tap "pin-submit" expect refusal
+  clock +25000
+  expect tree has "pin-wait"
+  clock +6000
+  type "pin" "0000"
+  tap "pin-submit"
+  clock +31000
+  expect tree has "pin-wait"
+  clock +30000
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree has "tabs"
+
+test "leaving the app hides it, and half a minute away locks it with its dialogs":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "tab-profile"
+  tap "language-button"
+  prefer visibility-state hidden
+  on ios
+    expect tree has "shade"
+  clock +29000
+  prefer visibility-state visible
+  clock settle
+  on ios
+    expect tree missing "shade"
+  expect tree has "tabs"
+  prefer visibility-state hidden
+  clock +30000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "lock"
+  expect tree missing "language-dialog"
+  expect tree missing "tabs"
+
+test "a quick exit clears the chat at once, and holding the title comes back":
+  answer source "geminiKey" with ""
+  tap "tab-chatbot"
+  type "chat-input" "Is dowry legal?"
+  tap "chat-send"
+  clock data
+  expect tree has "message-1"
+  tap "quick-exit"
+  expect tree has "quiet-cover"
+  expect tree missing "tabs"
+  expect tree missing "header"
+  on web
+    expect sent leavePage times == 1
+  tap "quiet-title" contextmenu
+  expect tree has "home"
+  tap "tab-chatbot"
+  expect tree missing "message-1"
+
+test "after a quick exit the PIN is asked for again":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "quick-exit"
+  tap "quiet-title" contextmenu
+  expect tree has "lock"
+  expect tree missing "tabs"
+
+test "opening the app again ends the cover, in a browser after half an hour":
+  tap "quick-exit"
+  reload
+  on web
+    expect tree has "quiet-cover"
+    clock +1800000
+    reload
+  expect tree has "home"
+
+test "a new PIN must be valid and repeated, and works after a relaunch":
+  at "/settings"
+  tap "pin-set"
+  type "pin-new" "12a4"
+  type "pin-again" "12a4"
+  tap "pin-save"
+  expect tree has "pin-error"
+  type "pin-new" "4821"
+  type "pin-again" "4812"
+  tap "pin-save"
+  expect tree has "pin-error"
+  expect state pinSaved == ""
+  type "pin-again" "4821"
+  tap "pin-save"
+  expect tree has "pin-change"
+  expect tree has "tabs"
+  reload
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree has "tabs"
+
+test "changing or removing the PIN needs the current one":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  at "/settings"
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "pin-change"
+  type "pin" "1111"
+  tap "pin-submit"
+  expect tree missing "pin-new"
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree has "pin-new"
+  tap "pin-cancel"
+  tap "pin-remove"
+  type "pin" "1111"
+  tap "pin-submit"
+  expect tree missing "pin-set"
+  type "pin" "4821"
+  tap "pin-submit"
+  expect state pinSaved == ""
+
+test "a forgotten PIN is reset only by erasing everything":
+  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+  stored privacySeen true
+  at "/quizzes"
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "bookmark-102"
+  tap "quiz-101"
+  tap "option-101-2"
+  reload
+  type "pin" "1111"
+  tap "pin-submit"
+  tap "forgot-pin"
+  tap "erase-cancel"
+  clock settle
+  expect tree has "lock"
+  tap "forgot-pin"
+  tap "erase-confirm"
+  clock settle
+  expect tree has "onboarding"
+  reload
+  expect tree has "onboarding"
+  expect state username == ""
+  expect state answers.length == 0
+  expect state bookmarks.length == 0
+  expect state pinMisses == 0
+  expect state privacySeen == false

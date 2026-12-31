@@ -1,0 +1,37 @@
+stored username "Asha"
+stored onboarded true
+
+test "Home leads to a guide in the reader's language, and help opens from it":
+  locale "te"
+  tap "explore-guides"
+  tap "guide-fir-refused"
+  expect text "step-write-sp" == "పోలీస్ సూపరింటెండెంట్‌కు రాయండి"
+  tap "guide-help"
+  expect tree has "help"
+  back
+  tap "guide-help-end"
+  expect tree has "help"
+
+test "an unknown guide says so and still offers help and the list":
+  at "/guides/nope"
+  expect text "guide-missing" == "We could not find this guide."
+  expect tree has "guide-help"
+  tap "guide-all"
+  expect tree has "guide-file-fir"
+
+// Ticks left behind could tell the next person on a shared phone what happened.
+test "ticks clear when the reader leaves the guide or the app restarts":
+  at "/guides/file-fir"
+  tap "tick-copy-0"
+  tap "tick-bring-1"
+  expect tree has "tick-copy-0-on"
+  expect tree has "tick-bring-1-on"
+  tap "tick-copy-0"
+  expect tree missing "tick-copy-0-on"
+  back
+  tap "guide-file-fir"
+  expect tree missing "tick-bring-1-on"
+  tap "tick-bring-1"
+  expect tree has "tick-bring-1-on"
+  reload
+  expect state ticks.length == 0

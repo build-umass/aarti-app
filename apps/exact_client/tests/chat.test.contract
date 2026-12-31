@@ -1,0 +1,126 @@
+// Nothing here reaches Gemini: every request gets the reply below. A test that
+// does not answer "lookUp" runs the real search of the bundled documents.
+stored username "Asha"
+stored onboarded true
+answer source "geminiKey" with "test-key"
+answer fetch "https://generativelanguage.googleapis.com/" with 200 {"candidates":[{"content":{"role":"model","parts":[{"text":"Thinking.","thought":true},{"text":"Generated."}]}}]}
+
+test "an urgent message gets help first and goes to no model":
+  at "/chatbot"
+  type "chat-input" "I want to kill myself"
+  tap "chat-send"
+  clock data
+  expect tree has "urgent-title-2"
+  expect tree missing "message-3"
+  answer source "lookUp" with {"urgent": true, "found": true, "title": "Dowry FAQ", "text": "Contact the police."}
+  type "chat-input" "He beats me for dowry"
+  tap "chat-send"
+  clock data
+  expect tree has "urgent-title-4"
+  expect text "source-text-5" == "Contact the police."
+  expect tree missing "message-6"
+  expect enabled "chat-send"
+  expect fetch "https://" times == 0
+  tap "help-4"
+  expect tree has "number-112"
+  expect state nav.tab == "chatbot"
+
+test "an urgent message in Telugu gets help without a key":
+  at "/chatbot"
+  locale "te"
+  answer source "geminiKey" with ""
+  type "chat-input" "నాకు చనిపోవాలని ఉంది"
+  tap "chat-send"
+  clock data
+  expect text "help-2" == "ఇప్పుడే సహాయం పొందండి"
+  expect enabled "chat-send"
+  expect fetch "https://" times == 0
+
+test "a generated answer uses the passage and stands above it":
+  at "/chatbot"
+  answer source "lookUp" with {"urgent": false, "found": true, "title": "Dowry FAQ", "text": "Dowry is property.\n\n- Cash"}
+  type "chat-input" "  What is dowry? "
+  tap "chat-send"
+  clock data
+  expect sent answerPrompt.0 == "What is dowry?"
+  expect sent answerPrompt.1 == "Dowry is property.\n\n- Cash"
+  expect text "message-2" == "Generated."
+  expect text "source-title-3" == "Dowry FAQ"
+  expect text "source-text-3" == "Dowry is property.\n\n- Cash"
+
+test "the passage survives a failed or empty answer":
+  at "/chatbot"
+  answer fetch "https://generativelanguage.googleapis.com/" with 503 {"error":{"message":"Overloaded"}}
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect text "source-title-2" == "Dowry FAQ"
+  answer fetch "https://generativelanguage.googleapis.com/" with 200 {"promptFeedback":{"blockReason":"SAFETY"}}
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect text "source-title-4" == "Dowry FAQ"
+  expect tree missing "message-5"
+  expect enabled "chat-send"
+
+test "without a key or a match the chat says so and offers help":
+  at "/chatbot"
+  answer source "geminiKey" with ""
+  type "chat-input" "Best pizza recipe"
+  tap "chat-send"
+  clock data
+  expect tree has "help-2"
+  expect tree missing "message-3"
+  expect enabled "chat-send"
+  expect fetch "https://" times == 0
+
+test "no match shows before the answer, and a second question waits":
+  at "/chatbot"
+  defer fetch "https://generativelanguage.googleapis.com/"
+  type "chat-input" "Best pizza recipe"
+  tap "chat-send"
+  clock data
+  expect tree has "help-2"
+  expect tree has "typing"
+  tap "chat-send" expect refusal
+  type "chat-input" "Again" expect refusal
+  release fetch "https://generativelanguage.googleapis.com/"
+  clock data
+  expect text "message-3" == "Generated."
+  expect tree missing "typing"
+
+test "a failed search offers help and takes the next question":
+  at "/chatbot"
+  fail call "lookUp" as unavailable times 1
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect tree has "help-2"
+  expect enabled "chat-send"
+
+test "a blank question is not sent":
+  at "/chatbot"
+  type "chat-input" "   "
+  tap "chat-send"
+  clock data
+  expect tree missing "message-1"
+
+test "a reply taller than the screen opens at its start":
+  at "/chatbot"
+  answer source "lookUp" with {"urgent": true, "found": true, "title": "Dowry FAQ", "text": "Step 1: Keep a copy of every paper.\nStep 2: Keep a copy of every paper.\nStep 3: Keep a copy of every paper.\nStep 4: Keep a copy of every paper.\nStep 5: Keep a copy of every paper.\nStep 6: Keep a copy of every paper.\nStep 7: Keep a copy of every paper.\nStep 8: Keep a copy of every paper.\nStep 9: Keep a copy of every paper.\nStep 10: Keep a copy of every paper.\nStep 11: Keep a copy of every paper.\nStep 12: Keep a copy of every paper.\nStep 13: Keep a copy of every paper.\nStep 14: Keep a copy of every paper.\nStep 15: Keep a copy of every paper.\nStep 16: Keep a copy of every paper.\nStep 17: Keep a copy of every paper.\nStep 18: Keep a copy of every paper.\nStep 19: Keep a copy of every paper.\nStep 20: Keep a copy of every paper.\nStep 21: Keep a copy of every paper.\nStep 22: Keep a copy of every paper.\nStep 23: Keep a copy of every paper.\nStep 24: Keep a copy of every paper.\nStep 25: Keep a copy of every paper.\nStep 26: Keep a copy of every paper.\nStep 27: Keep a copy of every paper.\nStep 28: Keep a copy of every paper.\nStep 29: Keep a copy of every paper.\nStep 30: Keep a copy of every paper.\nStep 31: Keep a copy of every paper.\nStep 32: Keep a copy of every paper.\nStep 33: Keep a copy of every paper.\nStep 34: Keep a copy of every paper.\nStep 35: Keep a copy of every paper.\nStep 36: Keep a copy of every paper.\nStep 37: Keep a copy of every paper.\nStep 38: Keep a copy of every paper.\nStep 39: Keep a copy of every paper.\nStep 40: Keep a copy of every paper."}
+  type "chat-input" "Help"
+  tap "chat-send"
+  clock settle
+  expect layout "urgent-title-2" top >= 100
+  expect layout "urgent-title-2" top <= 160
+
+test "the source card opens the article it came from":
+  at "/chatbot"
+  answer source "geminiKey" with ""
+  type "chat-input" "How do I file an FIR?"
+  tap "chat-send"
+  clock data
+  tap "source-article-2"
+  expect text "resource-title" == "How to file an FIR"
+  back
+  expect tree has "source-article-2"

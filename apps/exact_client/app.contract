@@ -1,0 +1,335 @@
+use { Answer, resources, resourceText } from "./shapes.contract"
+use { ScreenHeader, DetailHeader } from "./ui.contract"
+use { Onboarding } from "./screens/onboarding.contract"
+use { Home } from "./screens/home.contract"
+use { Resources } from "./screens/resources.contract"
+use { ResourceDetail } from "./screens/resource.contract"
+use { Quizzes } from "./screens/quizzes.contract"
+use { Chat, Prompt, GenerateReply } from "./screens/chat.contract"
+use { Profile, LanguageDialog } from "./screens/profile.contract"
+use { Settings } from "./screens/settings.contract"
+use { Help, HelpButton } from "./screens/help.contract"
+use { Guides, Guide, guideTitle } from "./screens/guides.contract"
+use { LockScreen, QuietCover, Shade, pinWait } from "./screens/privacy.contract"
+use { VoiceHost } from "./screens/voice.contract"
+use speechSynthesisVoices, SpeechSynthesisVoice from "local/speech-synthesis"
+use leavePage from "local/leave"
+use appIcon, AppIcon from "@exact/app-icon"
+
+// Google's Gemini REST API, which only the chat's development path uses. The key travels in a header, never in a URL.
+api gemini:
+  url "https://generativelanguage.googleapis.com/v1beta/models"
+  source generate(key: string, contents: Prompt[]) -> GenerateReply:
+    post "/gemini-flash-latest:generateContent"
+    header "x-goog-api-key" "{key}"
+    body json
+    timeout 60000
+
+// The view below draws every stack itself, so the shell owns both headers.
+routes nav:
+  // Each tab has its own help address, so a reload keeps the tab that Back returns to.
+  tab home "/":
+    help "/help" render=build
+    guides "/guides":
+      guide "/guides/:id"
+  tab resources "/resources":
+    helpResources "/resources/help"
+    resource "/resources/:id"
+  tab quizzes "/quizzes":
+    helpQuizzes "/quizzes/help"
+  tab chatbot "/chatbot":
+    helpChatbot "/chatbot/help"
+  tab profile "/profile":
+    helpProfile "/profile/help"
+  tab settings "/settings":
+    helpSettings "/settings/help"
+  notfound render=build
+
+fn isHelp(name: string) -> bool = name.startsWith("help")
+
+type Viewport = { keyboardHeight: number }
+type Page = { platform: string, visibilityState: string, hasFocus: bool }
+
+component App:
+  resource viewport = exactViewport() as shape Viewport
+  resource voices = speechSynthesisVoices() as shape SpeechSynthesisVoice[]
+  state username = "" persist
+  state onboarded = false persist
+  state answers: Answer[64] = [] persist
+  state bookmarks: number[64] = [] persist
+  // Guide checklists. Never `persist` or `restore`, and not state of the guide's
+  // screen, which a browser keeps: the next person on a shared phone could read it.
+  state ticks: string[16] = []
+  resource clock = exactTime()
+  // Privacy on a shared phone. The screens are in screens/privacy.contract.
+  resource page = exactPage() as shape Page
+  state pinSaved = "" persist
+  state pinMisses = 0 persist
+  state pinTriedAt = 0 persist
+  state privacySeen = false persist
+  state quietSince: number? = none persist
+  state quiet = false
+  state unlocked = false
+  state lockHelp = false
+  state away = false
+  state leftAt: number? = none
+  state pinNow = 0
+  resource icon = appIcon() when page.platform == "ios" || page.platform == "android" as shape AppIcon else empty()
+  mutation left as shape bool
+  // Saved state is there before the first frame, so a launch starts locked.
+  derive locked = pinSaved != "" && !unlocked
+  derive pinLeft = pinWait(pinMisses, pinTriedAt, max(pinNow, clock.epochAtZero))
+  // A browser's Back can load the app again after a quick exit, so there the
+  // cover stays for half an hour. On a phone, opening the app again ends it.
+  derive quietFor = match quietSince { case some(at) => max(clock.epochAtZero - at, at - clock.epochAtZero), case none => 1800000 }
+  derive covered = quiet || (page.platform == "web" && quietFor < 1800000)
+  // iOS takes the app switcher's picture after the focus goes. `away` holds the
+  // shade until comeBack has decided whether to lock, so nothing flashes. A
+  // browser has no such picture, and draws hidden pages for other reasons.
+  derive shaded = page.platform != "web" && (away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
+  provide:
+    pinSaved
+    pinLeft
+    icon
+    privacySeen
+    quickExit
+    seePrivacy
+    savePin
+    removePin
+    pinTried
+    pinPassed
+    username
+    answers
+    bookmarks
+    begin
+    rename
+    answer
+    toggleBookmark
+    resetAnswers
+    resetBookmarks
+    openTab = pick
+    ticks
+    toggleTick
+    openGuides
+    openHelp
+    closeHelp
+  action begin(name: string):
+    username = name
+    onboarded = true
+  action rename(name: string):
+    username = name
+  action answer(id: number, option: string):
+    answers = answers.filter(a => a.id != id).concat([Answer(id=id, option=option)])
+  action toggleBookmark(id: number):
+    bookmarks = bookmarks.some(b => b == id) ? bookmarks.filter(b => b != id) : bookmarks.concat([id])
+  action resetAnswers:
+    answers = []
+  action resetBookmarks:
+    bookmarks = []
+  // Leaving the tree drops each screen's own state: the chat, drafts and dialogs.
+  // VoiceHost stops speech and the microphone when the cover appears.
+  action quickExit:
+    quiet = true
+    quietSince = some(clock.epochAtZero + performanceNow())
+    unlocked = false
+    lockHelp = false
+    ticks = []
+    nav = reset(nav, "/")
+    if page.platform == "web":
+      send left = leavePage()
+  action uncover:
+    quiet = false
+    quietSince = none
+  action seePrivacy:
+    privacySeen = true
+  action savePin(saved: string):
+    pinSaved = saved
+    pinMisses = 0
+    unlocked = true
+  action removePin:
+    pinSaved = ""
+    pinMisses = 0
+  // Counted before the check runs, so closing the app cannot save a wrong guess.
+  action pinTried:
+    let at = clock.epochAtZero + performanceNow()
+    pinMisses = pinMisses + 1
+    pinTriedAt = at
+    pinNow = at
+  action pinPassed:
+    pinMisses = 0
+    unlocked = true
+    lockHelp = false
+  action pinTick:
+    let at = clock.epochAtZero + performanceNow()
+    pinNow = at
+    // A clock turned back would stretch the wait, so it starts again from here.
+    if at < pinTriedAt:
+      pinTriedAt = at
+  action showLockHelp:
+    lockHelp = true
+  // Every persisted state goes back to its first value here.
+  action eraseAll:
+    username = ""
+    onboarded = false
+    answers = []
+    bookmarks = []
+    pinSaved = ""
+    pinMisses = 0
+    pinTriedAt = 0
+    privacySeen = false
+    quietSince = none
+    unlocked = false
+    lockHelp = false
+    ticks = []
+    nav = reset(nav, "/")
+  action leave:
+    away = true
+    leftAt = some(clock.epochAtZero + performanceNow())
+  action comeBack:
+    let gone = clock.epochAtZero + performanceNow() - (leftAt ?? 0)
+    away = false
+    if pinSaved != "" && (gone < 0 || gone >= 30000):
+      unlocked = false
+      lockHelp = false
+  task leaving when page.visibilityState == "hidden" key=page.visibilityState:
+    change(leave)
+  task returned when leftAt != none && page.visibilityState == "visible" key=page.visibilityState:
+    change(comeBack)
+  task waiting when pinLeft > 0:
+    every(1000, pinTick)
+  action pick(name: string):
+    nav = select(nav, name)
+  action follow(url: string):
+    nav = go(nav, url)
+  action openGuides:
+    nav = go(nav, path("guides"))
+  // A mark starts with the visit, so opening the guide again starts clean.
+  action toggleTick(visit: string, mark: string):
+    ticks = ticks.some(k => k == mark) ? ticks.filter(k => k != mark) : ticks.filter(k => k.startsWith(`${visit}/`)).concat([mark])
+  action openHelp:
+    nav = push(nav, nav.tab == "resources" ? path("helpResources") : nav.tab == "quizzes" ? path("helpQuizzes") : nav.tab == "chatbot" ? path("helpChatbot") : nav.tab == "profile" ? path("helpProfile") : nav.tab == "settings" ? path("helpSettings") : path("help"))
+  // The lock screen opens Help without a route, so nothing behind it is reachable.
+  action closeHelp:
+    if lockHelp:
+      lockHelp = false
+    else:
+      nav = back(nav)
+  action goBack:
+    nav = back(nav)
+  view:
+    main(
+      viewport-fit="cover", interactive-widget="resizes-content", color-scheme="light",
+      navigationKey=`${top(nav).id}`, navigationBack="back", navigate=follow, width="100%",
+      height="100%", display="flex", flex-direction="column", background-color="neutral.white",
+      color="neutral.ink"
+    ):
+      VoiceHost(place=`${nav.tab} ${top(nav).id} ${covered} ${locked}`, voices=voices, voicesFailed=failed(voices), hidden=(covered || locked)):
+        // These stand in place of every route, deep link and dialog, not over them.
+        if covered:
+          QuietCover(comeBack=uncover)
+        elif locked && lockHelp:
+          column(flex=1, min-height=0, position="relative"):
+            Help()
+        elif locked:
+          LockScreen(help=showLockHelp, erase=eraseAll)
+        elif !onboarded:
+          column(flex=1, min-height=0, position="relative", testId="onboarding-gate"):
+            // Help opens before a name is given. Onboarding stays below it and keeps what was typed.
+            column(position="absolute", inset=0, display=(isHelp(top(nav).name) ? "none" : "flex"), flex-direction="column"):
+              Onboarding()
+              row(position="absolute", top="calc(env(safe-area-inset-top) + 8px)", right=15):
+                HelpButton(open=openHelp)
+            if isHelp(top(nav).name):
+              Help()
+        elif top(nav).name == "notfound":
+          NotFound()
+        else:
+          column(flex=1, min-height=0, position="relative"):
+            for tab in nav.tabs key=tab.name:
+              column(role="tabpanel", id=`panel-${tab.name}`, position="absolute", inset=0):
+                for e in tab.stack.slice(-20) key=e.id:
+                  column(
+                    navigationKey=`${e.id}`, navigationBar="none", position="absolute", inset=0,
+                    display="flex", flex-direction="column", background-color="neutral.white"
+                  ):
+                    if !isHelp(e.name):
+                      ScreenHeader(
+                        title=(e.name == "home" || e.name == "guides" || e.name == "guide" ? t("navigation.headers.home") : e.name == "quizzes" ? t("navigation.headers.quizzes") : e.name == "chatbot" ? t("navigation.headers.chat") : e.name == "profile" ? t("navigation.headers.profile") : e.name == "settings" ? t("navigation.headers.settings") : t("navigation.headers.resources")),
+                        level=(e.name == "resource" || e.name == "guides" || e.name == "guide" ? 2 : 1),
+                        help=openHelp
+                      )
+                    if e.name == "resource":
+                      DetailHeader(
+                        title=(resources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources")),
+                        back=goBack
+                      )
+                    if e.name == "guides":
+                      DetailHeader(title=t("guides.title"), back=goBack)
+                    if e.name == "guide":
+                      DetailHeader(
+                        title=(guideTitle(e.params.id, clock.resolvedLocale == "te") == "" ? t("guides.title") : guideTitle(e.params.id, clock.resolvedLocale == "te")),
+                        back=goBack
+                      )
+                    column(flex=1, min-height=0, position="relative"):
+                      if e.name == "home":
+                        Home()
+                      elif e.name == "guides":
+                        Guides(help=openHelp)
+                      elif e.name == "guide":
+                        Guide(id=e.params.id, visit=`${e.id}`, help=openHelp)
+                      elif e.name == "resources":
+                        Resources()
+                      elif e.name == "resource":
+                        ResourceDetail(id=e.params.id)
+                      elif e.name == "quizzes":
+                        Quizzes()
+                      elif e.name == "chatbot":
+                        Chat()
+                      elif e.name == "profile":
+                        Profile()
+                      elif e.name == "settings":
+                        Settings()
+                      elif isHelp(e.name):
+                        Help()
+          // The keyboard covers the tabs, so a field keeps the space above it.
+          if viewport.keyboardHeight == 0:
+            row(
+              role="tablist", aria-label="Aarti", appearance="none",
+              height="max(85px, calc(60px + env(safe-area-inset-bottom)))", box-sizing="border-box",
+              padding-top=10, background-color="tabs.fill", testId="tabs"
+            ):
+              for tab in nav.tabs key=tab.name:
+                button(
+                  role="tab", aria-controls=`panel-${tab.name}`, aria-selected=(nav.tab == tab.name),
+                  press=pick(tab.name), testId=`tab-${tab.name}`, appearance="none", flex=1,
+                  min-width=0, height=50, padding=0, display="flex", flex-direction="column",
+                  align-items="center", gap=2,
+                  color=(nav.tab == tab.name ? "brand.pink" : "neutral.black")
+                ):
+                  image(
+                    (tab.name == "home" ? "symbol:home" : tab.name == "resources" ? "symbol:book" : tab.name == "quizzes" ? "symbol:icon.quizzes" : tab.name == "chatbot" ? "symbol:messages" : tab.name == "profile" ? "symbol:person" : "symbol:settings"),
+                    alt="", width=29, height=29
+                  )
+                  text(
+                    (tab.name == "home" ? t("navigation.tabs.home") : tab.name == "resources" ? t("navigation.tabs.resources") : tab.name == "quizzes" ? t("navigation.tabs.quizzes") : tab.name == "chatbot" ? t("navigation.tabs.chat") : tab.name == "profile" ? t("navigation.tabs.profile") : t("navigation.tabs.settings")),
+                    font-size="10px", white-space="nowrap"
+                  )
+        if !covered && !locked:
+          LanguageDialog()
+      if shaded:
+        Shade()
+      // Keeps the window out of Android's recent apps, and out of screenshots.
+      if page.platform == "android":
+        column(screencapture="none")
+
+component NotFound:
+  view:
+    column(flex=1, padding=20, align-items="center", justify-content="center", testId="not-found"):
+      text(
+        t("not_found.title"), role="heading", aria-level=1, font-size="max(32px, 2rem)",
+        line-height=1, font-weight=700, text-align="center"
+      )
+      link(
+        t("not_found.link"), href=path("home"), margin-top=15, padding="15px 0",
+        font-size="max(16px, 1rem)", color="neutral.link", testId="not-found-home"
+      )

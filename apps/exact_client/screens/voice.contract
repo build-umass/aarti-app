@@ -1,0 +1,232 @@
+// Read aloud and voice questions. VoiceHost owns the one speaker and the one
+// microphone, so leaving a page or the app stops both. Buttons only ask it.
+use speak, cancelSpeech, speechSynthesisEnd, SpeechUtteranceInfo, SpeechSynthesisEnd, SpeechSynthesisVoice from "local/speech-synthesis"
+use startListening, stopListening from "local/speech"
+
+type VoicePage = { visibilityState: string, platform: string }
+
+enum Mic = Idle | Starting | Listening | Finishing
+
+enum Trouble = Quiet | NoTelugu | NoEnglish | Loading | Failed
+
+enum MicTrouble = Refused | RefusedOrMissing | Unavailable | Nothing
+
+// An English voice cannot read Telugu, so any Telugu letter picks the Telugu
+// voice. Every Telugu sentence has at least one of these signs.
+fn speechLang(words: string) -> string = ["్", "ా", "ి", "ీ", "ు", "ూ", "ె", "ే", "ై", "ొ", "ో", "ం"].some(s => words.includes(s)) ? "te-IN" : "en-IN"
+
+// Android browsers write te_IN. A voice that needs the network would send the text away.
+fn localVoice(voices: SpeechSynthesisVoice[], lang: string) -> string? = voices.slice(0, 1000).find(v => v.lang.replaceAll("_", "-") == lang && v.localService)?.voiceURI
+
+// Android's engine takes 4000 characters at a time, so long paragraphs break at a space.
+fn cutAt(words: string) -> number = words.length <= 3000 ? words.length : max(1, words.slice(0, 3000).split(" ").slice(0, -1).join(" ").length)
+
+// Each paragraph is spoken in its own language, without the Markdown signs of a reply.
+// The limits keep one press within the engine's step count; the longest document has 1432 characters.
+fn paragraphs(words: string) -> string[200] = words.slice(0, 16000).replaceAll("*", "").replaceAll("#", "").replaceAll("•", "").split("\n").slice(0, 200).map(p => p.trim()).filter(p => p != "")
+
+// `place` changes whenever the person goes somewhere else, and `hidden` takes the
+// dialogs away under the lock and the quick exit cover. Only the root can read the
+// stream of installed voices.
+component VoiceHost(place: string, voices: SpeechSynthesisVoice[], voicesFailed: bool, hidden: bool):
+  slot:
+    voiceSpeaking = speaking
+    voiceTroubleId = troubleId
+    voiceTrouble = trouble
+    voiceListen = listen
+    voiceStop = hush
+    voiceMic = mic
+    voiceMicOpen = openMic
+    voiceMicFinish = finishing
+    voiceMicDone = micDone
+    voiceMicFailed = micFailed
+  state speaking = ""
+  state rest: string[200] = []
+  state troubleId = ""
+  state trouble: Trouble = Trouble.Quiet
+  // Kept for this launch only: a shared phone may have a new listener tomorrow.
+  state warned = false
+  state wantedId = ""
+  state wantedText = ""
+  state mic: Mic = Mic.Idle
+  state micTrouble: MicTrouble = MicTrouble.Nothing
+  resource page = exactPage() as shape VoicePage
+  resource clock = exactTime()
+  mutation reading as shape SpeechUtteranceInfo
+    then began
+    on failed(e):
+      unreadable()
+  mutation ended as shape SpeechSynthesisEnd parallel then finished
+  mutation started as shape bool
+    then opened
+    on failed(e):
+      micFailed()
+  mutation dropped as shape string
+  task leaving key=`${place} ${clock.resolvedLocale} ${page.visibilityState}`:
+    change(leave)
+  action leave:
+    hush()
+    troubleId = ""
+    if page.platform != "web":
+      if mic != Mic.Idle:
+        started = none
+        send dropped = stopListening()
+        mic = Mic.Idle
+  action hush:
+    if speaking != "":
+      cancelSpeech()
+    speaking = ""
+    rest = []
+    reading = none
+  action listen(id: string, words: string):
+    if warned:
+      begin(id, words)
+    else:
+      wantedId = id
+      wantedText = words
+      showModal("voice-overheard")
+  action confirmed:
+    warned = true
+    begin(wantedId, wantedText)
+  action begin(id: string, words: string):
+    if mic == Mic.Idle:
+      speaking = id
+      troubleId = ""
+      say(id, paragraphs(words))
+  action say(id: string, parts: string[200]):
+    match parts.at(0):
+      case none:
+        speaking = ""
+      case some(part):
+        let cut = cutAt(part)
+        let words = part.slice(0, cut)
+        let tail = part.slice(cut).trim()
+        let lang = speechLang(words)
+        rest = (tail == "" ? parts.slice(1) : [tail].concat(parts.slice(1))).slice(0, 200)
+        // Always name the voice. Asked only for te-IN, Apple can answer with an English one.
+        match localVoice(voices, lang):
+          case some(uri):
+            if page.platform == "ios":
+              // Plays in silent mode: the person pressed Listen and was told about headphones.
+              send reading = speak(text=words, lang=lang, voice=uri, audioSession="voicePrompt")
+            else:
+              send reading = speak(text=words, lang=lang, voice=uri)
+          case none:
+            speaking = ""
+            troubleId = id
+            trouble = voices.length == 0 && !voicesFailed ? Trouble.Loading : lang == "te-IN" ? Trouble.NoTelugu : Trouble.NoEnglish
+  action unreadable:
+    troubleId = speaking
+    trouble = Trouble.Failed
+    speaking = ""
+    rest = []
+  action began(info: SpeechUtteranceInfo):
+    send ended = speechSynthesisEnd(utterance=info.id)
+  // The end of a replaced text can arrive after the next one has begun.
+  action finished(end: SpeechSynthesisEnd):
+    if reading is Ok && reading?.id == some(end.utterance) && speaking != "":
+      if end.error == none:
+        say(speaking, rest)
+      else:
+        unreadable()
+  action openMic:
+    if page.platform != "web":
+      if mic == Mic.Idle:
+        hush()
+        mic = Mic.Starting
+        send started = startListening(locale=(clock.resolvedLocale == "te" ? "te-IN" : "en-IN"))
+  action opened(ok: bool):
+    if ok:
+      mic = Mic.Listening
+    else:
+      mic = Mic.Idle
+      micTrouble = page.platform == "ios" ? MicTrouble.Refused : MicTrouble.RefusedOrMissing
+      showModal("voice-mic-trouble")
+  action finishing:
+    mic = Mic.Finishing
+  action micDone(heard: bool):
+    mic = Mic.Idle
+    if !heard:
+      micTrouble = MicTrouble.Nothing
+      showModal("voice-mic-trouble")
+  action micFailed:
+    mic = Mic.Idle
+    micTrouble = MicTrouble.Unavailable
+    showModal("voice-mic-trouble")
+  view:
+    column(flex=1, min-height=0, position="relative"):
+      children
+      if !hidden:
+        dialog(id="voice-overheard", role="alertdialog", aria-label=t("voice.overheard_title"), testId="voice-overheard"):
+          text(t("voice.overheard_message"))
+          button(t("voice.cancel"), commandfor="voice-overheard", command="close", testId="voice-overheard-cancel")
+          button(t("voice.listen"), press=confirmed, commandfor="voice-overheard", command="close", testId="voice-overheard-ok")
+        dialog(id="voice-mic-trouble", role="alertdialog", aria-label=t("voice.mic_trouble_title"), testId="voice-mic-trouble"):
+          text((micTrouble == MicTrouble.Refused ? t("voice.mic_refused") : micTrouble == MicTrouble.RefusedOrMissing ? t("voice.mic_refused_or_missing") : micTrouble == MicTrouble.Unavailable ? t("voice.mic_unavailable") : t("voice.mic_nothing")), testId="voice-mic-message")
+          button(t("voice.ok"), commandfor="voice-mic-trouble", command="close", testId="voice-mic-trouble-ok")
+
+// `id` must be unique in the app, such as `resource-3` or `message-12`.
+component ListenButton(text: string, id: string):
+  inject:
+    voiceSpeaking: string
+    voiceTroubleId: string
+    voiceTrouble: Trouble
+    voiceMic: Mic
+    voiceListen: action(string, string)
+    voiceStop: action()
+  derive on = voiceSpeaking == id
+  action toggle:
+    if on:
+      voiceStop()
+    else:
+      voiceListen(id, text)
+  view:
+    column(align-items="flex-start"):
+      button(press=toggle, disabled=(voiceMic != Mic.Idle), testId=`listen-${id}`, appearance="none", min-height=44, min-width=44, padding="8px 14px", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", gap=8, border-radius=22, background-color="brand.primary-light", opacity=(voiceMic == Mic.Idle ? 1 : 0.5)):
+        if on:
+          box(width=14, height=14, border-radius=2, background-color="brand.primary", aria-hidden=true)
+        else:
+          image("symbol:play", alt="", width=18, height=18, color="brand.primary")
+        text((on ? t("voice.stop") : t("voice.listen")), font-size="max(16px, 1rem)", font-weight=600, color="brand.primary")
+      if voiceTroubleId == id:
+        text((voiceTrouble == Trouble.NoTelugu ? t("voice.no_telugu") : voiceTrouble == Trouble.NoEnglish ? t("voice.no_english") : voiceTrouble == Trouble.Loading ? t("voice.loading") : t("voice.failed")), role="status", margin-top=6, font-size="max(15px, 0.9375rem)", line-height=1.4, color="neutral.ink", overflow-wrap="break-word", testId=`listen-trouble-${id}`)
+
+// Press to talk, press to finish. `result` gets the words; nothing is sent.
+component MicButton(result: action(string)):
+  inject:
+    voiceMic: Mic
+    voiceMicOpen: action()
+    voiceMicFinish: action()
+    voiceMicDone: action(bool)
+    voiceMicFailed: action()
+  resource page = exactPage() as shape VoicePage
+  mutation words as shape string
+    then arrived
+    on failed(e):
+      lost()
+  action toggle:
+    if page.platform != "web":
+      if voiceMic == Mic.Idle:
+        voiceMicOpen()
+      elif voiceMic == Mic.Listening:
+        voiceMicFinish()
+        send words = stopListening()
+  // Leaving the page while the last words arrive drops them.
+  action arrived(heard: string):
+    if voiceMic == Mic.Finishing:
+      if heard.trim() != "":
+        result(heard.trim())
+      voiceMicDone(heard.trim() != "")
+  action lost:
+    if voiceMic == Mic.Finishing:
+      voiceMicFailed()
+  view:
+    column(position="relative", flex-shrink=0):
+      if page.platform != "web":
+        if voiceMic != Mic.Idle:
+          text((voiceMic == Mic.Listening ? t("voice.mic_listening") : t("voice.mic_wait")), role="status", position="absolute", right=0, bottom=56, width=220, padding=10, box-sizing="border-box", border-radius=10, background-color="brand.primary", color="brand.on-primary", font-size="max(15px, 0.9375rem)", testId="mic-status")
+        button(press=toggle, disabled=(voiceMic == Mic.Starting || voiceMic == Mic.Finishing), aria-label=(voiceMic == Mic.Listening ? t("voice.mic_finish") : t("voice.mic_start")), testId="mic", appearance="none", width=44, height=44, margin-left=4, padding=0, display="flex", align-items="center", justify-content="center", border-radius=22, background-color=(voiceMic == Mic.Listening ? "brand.primary" : "neutral.white")):
+          if voiceMic == Mic.Listening:
+            box(width=16, height=16, border-radius=2, background-color="brand.on-primary", aria-hidden=true)
+          else:
+            image("symbol:microphone", alt="", width=24, height=24, color="brand.primary")

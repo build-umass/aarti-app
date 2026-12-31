@@ -1,0 +1,14 @@
+test "An empty name, or one of spaces, does not open the app":
+  tap "get-started"
+  expect tree missing "home-username"
+  tap "name-required-ok"
+  type "name-input" "   "
+  tap "get-started"
+  expect tree has "name-required-message"
+  expect tree missing "home-username"
+
+test "A name opens Home without its outer spaces":
+  type "name-input" "  Asha Rao "
+  tap "get-started"
+  expect tree missing "name-input"
+  expect text "home-username" == "Asha Rao"

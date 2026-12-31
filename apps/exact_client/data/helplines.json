@@ -1,0 +1,135 @@
+[
+  {
+    "number": "112",
+    "name": {
+      "en": "Emergency",
+      "te": "అత్యవసర సహాయం"
+    },
+    "about": {
+      "en": "Police, fire or ambulance. Call if you are in danger now.",
+      "te": "పోలీసు, అగ్నిమాపక సేవ లేదా అంబులెన్స్. మీరు ఇప్పుడు ప్రమాదంలో ఉంటే కాల్ చేయండి."
+    },
+    "hours": {
+      "en": "",
+      "te": ""
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116557&reg=48&lang=2",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "181",
+    "name": {
+      "en": "Women's helpline",
+      "te": "మహిళల హెల్ప్‌లైన్"
+    },
+    "about": {
+      "en": "Help for women facing violence, at home or anywhere else.",
+      "te": "ఇంట్లో లేదా బయట హింసను ఎదుర్కొంటున్న మహిళలకు సహాయం."
+    },
+    "hours": {
+      "en": "24 hours, every day",
+      "te": "రోజుకు 24 గంటలు, ప్రతి రోజు"
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116557&reg=48&lang=2",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "1098",
+    "name": {
+      "en": "Child helpline",
+      "te": "చైల్డ్ హెల్ప్‌లైన్"
+    },
+    "about": {
+      "en": "Help for anyone under 18 in trouble or danger.",
+      "te": "కష్టంలో లేదా ప్రమాదంలో ఉన్న 18 ఏళ్లలోపు వారికి సహాయం."
+    },
+    "hours": {
+      "en": "24 hours, every day",
+      "te": "రోజుకు 24 గంటలు, ప్రతి రోజు"
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2238258&reg=3&lang=2",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "14416",
+    "name": {
+      "en": "Tele-MANAS, mental health",
+      "te": "టెలీ-మానస్, మానసిక ఆరోగ్యం"
+    },
+    "about": {
+      "en": "If you feel very low, or think about hurting yourself. Free. You can choose your language.",
+      "te": "మీకు చాలా బాధగా ఉంటే, లేదా మీకు మీరే హాని చేసుకోవాలనిపిస్తే. ఉచితం. మీ భాషను ఎంచుకోవచ్చు."
+    },
+    "hours": {
+      "en": "24 hours, every day",
+      "te": "రోజుకు 24 గంటలు, ప్రతి రోజు"
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1866498&reg=48&lang=2",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "1930",
+    "name": {
+      "en": "Cybercrime helpline",
+      "te": "సైబర్ క్రైమ్ హెల్ప్‌లైన్"
+    },
+    "about": {
+      "en": "Online harassment, identity theft or money fraud.",
+      "te": "ఆన్‌లైన్ వేధింపులు, గుర్తింపు దొంగతనం లేదా డబ్బు మోసం."
+    },
+    "hours": {
+      "en": "24 hours, every day",
+      "te": "రోజుకు 24 గంటలు, ప్రతి రోజు"
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2085609&reg=3&lang=2",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "14490",
+    "name": {
+      "en": "National Commission for Women",
+      "te": "జాతీయ మహిళా కమిషన్"
+    },
+    "about": {
+      "en": "Complaints and support for women and girls over 18 facing violence.",
+      "te": "హింసను ఎదుర్కొంటున్న 18 ఏళ్లు పైబడిన వారికి ఫిర్యాదు, సహాయం."
+    },
+    "hours": {
+      "en": "24 hours, every day",
+      "te": "రోజుకు 24 గంటలు, ప్రతి రోజు"
+    },
+    "area": "national",
+    "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2280625&reg=3&lang=1",
+    "checked": "2026-12-30",
+    "verified": false
+  },
+  {
+    "number": "15100",
+    "name": {
+      "en": "Free legal aid",
+      "te": "ఉచిత న్యాయ సహాయం"
+    },
+    "about": {
+      "en": "Speak to a lawyer from the National Legal Services Authority.",
+      "te": "జాతీయ న్యాయ సేవల సంస్థ న్యాయవాదితో మాట్లాడండి."
+    },
+    "hours": {
+      "en": "",
+      "te": ""
+    },
+    "area": "national",
+    "source": "https://nalsa.gov.in/womens-assistance/",
+    "checked": "2026-12-30",
+    "verified": false
+  }
+]

@@ -1,0 +1,49 @@
+forma aarti
+
+theme
+  brand.primary = #5f2446  scheme=fixed
+  brand.primary-light = #f0e6ed  scheme=fixed
+  brand.pink = #ee628c  scheme=fixed
+  brand.on-primary = #ffffff  scheme=fixed
+  brand.title = #e0c692  scheme=fixed
+  brand.blue = #2270ca  scheme=fixed
+  brand.blue-light = #e8f4f8  scheme=fixed
+  brand.green = #22c55e  scheme=fixed
+  brand.green-light = #e8f5e9  scheme=fixed
+  brand.orange = #f59e0b  scheme=fixed
+  brand.orange-light = #fff4e6  scheme=fixed
+  brand.error = #ef4444  scheme=fixed
+  neutral.white = #ffffff  scheme=fixed
+  neutral.black = #000000  scheme=fixed
+  neutral.ink = #11181c  scheme=fixed
+  neutral.muted = #687076  scheme=fixed
+  neutral.card = #f8f8f8  scheme=fixed
+  neutral.divider = #e5e5ea  scheme=fixed
+  neutral.page = #f9fafb  scheme=fixed
+  neutral.link = #0a7ea4  scheme=fixed
+  tabs.fill = #cccccc  scheme=fixed
+  gray.n50 = #f9f9f9  scheme=fixed
+  gray.n100 = #f3f4f6  scheme=fixed
+  gray.n150 = #eeeeee  scheme=fixed
+  gray.n200 = #e5e7eb  scheme=fixed
+  gray.n250 = #e0e0e0  scheme=fixed
+  gray.n300 = #cccccc  scheme=fixed
+  gray.n400 = #9ca3af  scheme=fixed
+  gray.n450 = #999999  scheme=fixed
+  gray.n500 = #6b7280  scheme=fixed
+  gray.n550 = #666666  scheme=fixed
+  gray.n600 = #4b5563  scheme=fixed
+  gray.n700 = #374151  scheme=fixed
+  gray.n750 = #333333  scheme=fixed
+  gray.n800 = #1f2937  scheme=fixed
+  quiz.selected = #3b82f6  scheme=fixed
+  quiz.bookmark = #fbbf24  scheme=fixed
+  quiz.right = #dcfce7  scheme=fixed
+  quiz.wrong = #fee2e2  scheme=fixed
+  quiz.feedback = #f8fafc  scheme=fixed
+  quiz.feedback-ink = #1e293b  scheme=fixed
+  action.danger = #ff3b30  scheme=fixed
+  scrim.dialog = #00000080  scheme=fixed
+
+icons
+  icon.quizzes = icon(sf "graduationcap.fill", svg "icons/graduation-cap.svg")
