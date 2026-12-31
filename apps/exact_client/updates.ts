@@ -1,5 +1,5 @@
-type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
-type Quiz = {
+export type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
+export type Quiz = {
   id: number
   topic: string
   title: string
@@ -10,9 +10,9 @@ type Quiz = {
   te?: QuizText | null
 }
 type Section = { header: string; content: string }
-type ResourceText = { topic?: string; title: string; sections: Section[] }
-type Resource = ResourceText & { id: string; te?: ResourceText | null }
-// The parts that review reads. app.ts names the exact record of updates.contract.
+export type ResourceText = { topic?: string; title: string; sections: Section[] }
+export type Resource = ResourceText & { id: string; te?: ResourceText | null }
+// These types name the parts that review reads. app.ts adds the rest of updates.contract's record.
 export type Content = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
 
 const SCHEMA = 1

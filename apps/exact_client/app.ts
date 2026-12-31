@@ -1,26 +1,15 @@
 import { answerPrompt, checkedAnswer } from "./rag"
 import { findPassage, isUrgent, type Passage } from "./search"
-import { opensPin, sealPin } from "./privacy"
-import { allowedServer, review } from "./updates"
+import { checkPin, makePin } from "./privacy"
+import { allowedServer, review, type Content, type Quiz, type QuizText, type Resource, type ResourceText } from "./updates"
 
-type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
-type Quiz = {
-  id: number
-  topic: string
-  title: string
-  question: string
-  options: string[]
-  correctAnswer: string
-  feedback: string
-  document: string
-  te: QuizText | null
+/** The exact record of updates.contract. */
+type LearningContent = Content & {
+  quizzes: (Quiz & { document: string; te: QuizText | null })[]
+  resources: (Resource & { topic: string; document: string; te: (ResourceText & { topic: string }) | null })[]
 }
-type Section = { header: string; content: string }
-type ResourceText = { topic: string; title: string; sections: Section[] }
-type Resource = ResourceText & { id: string; document: string; te: ResourceText | null }
-type LearningContent = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
 
-export { answerPrompt, checkedAnswer }
+export { answerPrompt, checkedAnswer, checkPin, makePin }
 
 type Lookup = Passage & { urgent: boolean }
 
@@ -36,17 +25,8 @@ export function lookUp(question: string, language: string): Lookup {
   }
 }
 
-/** Random salts for the app lock. */
+/** For the salt and the hash of the PIN in privacy.ts. */
 export const grants = "crypto.random"
-
-/** What to save for a new PIN. The PIN itself is never saved. */
-export function makePin(pin: string): Promise<string> {
-  return sealPin(pin, crypto.randomUUID() + crypto.randomUUID())
-}
-
-export function checkPin(pin: string, saved: string): Promise<boolean> {
-  return opensPin(pin, saved)
-}
 
 /** Where newer quizzes and resources come from, or "" when this build has no server. */
 export function contentServer(): string {

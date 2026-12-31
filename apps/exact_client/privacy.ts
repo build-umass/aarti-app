@@ -36,14 +36,15 @@ async function pbkdf2(password: string, salt: string, rounds: number): Promise<s
   return Array.from(new Uint8Array(sum.buffer), byte => byte.toString(16).padStart(2, "0")).join("")
 }
 
-/** What the app saves for a new PIN: `v1$rounds$salt$hash`. */
-export async function sealPin(pin: string, salt: string): Promise<string> {
+/** What to save for a new PIN, `v1$rounds$salt$hash`. The PIN itself is never saved. */
+export async function makePin(pin: string): Promise<string> {
   if (!PIN.test(pin)) throw new Error("A PIN has 4 to 8 digits")
+  const salt = crypto.randomUUID() + crypto.randomUUID()
   return `v1$${ROUNDS}$${salt}$${await pbkdf2(pin, salt, ROUNDS)}`
 }
 
 /** Whether the PIN matches. A saved value that this version cannot read matches nothing. */
-export async function opensPin(pin: string, saved: string): Promise<boolean> {
+export async function checkPin(pin: string, saved: string): Promise<boolean> {
   const [version, rounds, salt, hash] = saved.split("$")
   if (version !== "v1" || !PIN.test(pin) || !hash || !(Number(rounds) > 0)) return false
   return (await pbkdf2(pin, salt, Number(rounds))) === hash
