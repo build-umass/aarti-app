@@ -4,7 +4,6 @@ import { findPassage, isUrgent } from "../search"
 
 const titles = data.map(document => document.title)
 const contents = data.map(document => document.content)
-const ask = (question: string) => findPassage(question, titles, contents)
 
 const NOTHING = { found: false, title: "", text: "" }
 
@@ -125,7 +124,7 @@ const NOT_URGENT = [
 
 test("finds the right section of the right document, word for word and whole", () => {
   const wrong = Object.entries(ANSWERS).flatMap(([title, questions]) => questions.flatMap(([question, start]) => {
-    const passage = ask(question)
+    const passage = findPassage(question)
     const blocks = contents[titles.indexOf(title)].split("\n\n")
     const whole = passage.text.split("\n\n").every(block => blocks.includes(block))
     return passage.found && passage.title === title && whole && passage.text.startsWith(start) ? [] : [{ question, passage }]
@@ -134,9 +133,7 @@ test("finds the right section of the right document, word for word and whole", (
 })
 
 test("finds nothing when no document answers the question", () => {
-  expect(UNANSWERED.filter(question => Bun.deepEquals(ask(question), NOTHING) === false)).toEqual([])
-  expect(findPassage("dowry", [], [])).toEqual(NOTHING)
-  expect(findPassage("dowry", ["Dowry"], [""])).toEqual(NOTHING)
+  expect(UNANSWERED.filter(question => Bun.deepEquals(findPassage(question), NOTHING) === false)).toEqual([])
 })
 
 test("notices messages from someone who may be in danger", () => {

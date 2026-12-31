@@ -5,11 +5,6 @@ use { ListenButton, MicButton } from "./voice.contract"
 // on the device. The passage it finds is shown word for word, and the thread says
 // so when there is none. A generated answer is an optional extra. A person who may
 // need help now gets the help card first, and that message goes to no model.
-type Document = {
-  title: string,
-  content: string,
-}
-
 type Lookup = {
   urgent: bool,
   found: bool,
@@ -59,8 +54,6 @@ fn append(messages: Message[500], kind: enum<"question", "answer", "source", "no
 fn close(messages: Message[500], answer: string, passage: Lookup) -> Message[500] = cite(answer.trim() == "" ? messages : append(messages, "answer", "", answer), passage)
 
 fn cite(messages: Message[500], passage: Lookup) -> Message[500] = passage.found ? append(messages, "source", passage.title, passage.text) : messages
-
-data documents: Document[] from "../data/documents.json"
 
 keyframes bounce:
   50% scale=1.4
@@ -117,7 +110,7 @@ component Chat:
       question = draft.trim()
       messages = append(messages, "question", "", draft.trim())
       waiting = true
-      send looked = lookUp(draft.trim(), documents.map(d => d.title), documents.map(d => d.content))
+      send looked = lookUp(draft.trim())
       draft = ""
       scrollIntoView("chat-thread", -1, block="end")
   action show(result: Lookup):

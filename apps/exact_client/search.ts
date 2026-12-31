@@ -1,3 +1,5 @@
+import documents from "./data/documents.json"
+
 /*
  * Keyword search over the app's documents, for chat without a network or a model.
  *
@@ -5,19 +7,26 @@
  *  1. a topic rule (everyday wording, English or Telugu) that points at a title, or
  *  2. at least two uncommon words, together covering nearly all of the question.
  * BM25 then picks the section. ibex has no Intl, so letters are plain ranges.
+ *
+ * On a phone, each call from Contract starts from a copy of this file's state as it
+ * was after loading. So the phrase lists are prepared at load, and a cache that fills
+ * during a call would be lost. Loading happens at launch, so the documents, which few
+ * launches need, are read per question.
  */
 
 export type Passage = { found: boolean; title: string; text: string }
 
 type Section = { text: string; heading: string; counts: Map<string, number>; length: number }
-type Topic = {
-  /** Stems that a title must all contain for the rule to point at it. */
-  title: string
-  weight: number
+type Rule = {
   /** One phrase from every group must occur, in any order. */
   all: string[][]
   /** Any of these phrases cancels the rule. */
   not?: string[]
+}
+type Topic = Rule & {
+  /** Stems that a title must all contain for the rule to point at it. */
+  title: string
+  weight: number
   /** The rule holds only when the documents know every content word of the question. */
   strict?: boolean
 }
@@ -31,8 +40,6 @@ const MIN_LEAD = 1.2
 const HEADING_WEIGHT = 3
 const K1 = 1.2
 const B = 0.5
-
-const list = (text: string): string[] => text.split("|")
 
 // ---------------------------------------------------------------- English words
 
@@ -50,12 +57,11 @@ const IRREGULAR = new Map<string, string>([
 /** A light stemmer: plurals, -ing, -ed, -ment and a final -e or -y. */
 function stem(word: string): string {
   const known = IRREGULAR.get(word)
-  if (known !== undefined && known !== word) return stem(known)
-  if (known !== undefined) return known
+  if (known !== undefined) return known === word ? word : stem(known)
   if (word.length < 4 || !/^[a-z]+$/.test(word)) return word
   let w = word
   if (w.endsWith("ies") && w.length > 4) w = w.slice(0, -3) + "y"
-  else if (/(ss|sh|ch|x)es$/.test(w)) w = w.slice(0, -2)
+  else if (w.endsWith("es") && /(ss|sh|ch|x)es$/.test(w)) w = w.slice(0, -2)
   else if (w.endsWith("s") && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1)
   if (w.endsWith("ment") && w.length > 8) w = w.slice(0, -4)
   let cut = w
@@ -85,9 +91,29 @@ function words(text: string): string[] {
 
 const ARTICLES = new Set(["a", "an", "the"])
 
+const STEMS = new Map<string, string>()
+
+/** The stems of the app's own words, each worked out once. A person's words are never kept. */
 function stems(text: string): string[] {
-  return words(text).filter(word => !ARTICLES.has(word)).map(stem)
+  return words(text).filter(word => !ARTICLES.has(word)).map(word => {
+    let known = STEMS.get(word)
+    if (known === undefined) {
+      known = stem(word)
+      STEMS.set(word, known)
+    }
+    return known
+  })
 }
+
+/** Phrases between bars, each as its stems with a space on both sides, to look for in a question's line. */
+function list(text: string): string[] {
+  return text.split("|").map(phrase => ` ${stems(phrase).join(" ")} `)
+}
+
+const matches = (line: string, phrases: string[]): boolean => phrases.some(phrase => line.includes(phrase))
+
+const holds = (line: string, { all, not }: Rule): boolean =>
+  all.every(group => matches(line, group)) && !(not !== undefined && matches(line, not))
 
 const STOPWORDS = new Set(stems(
   "i im ive me my mine myself we us our you your he him his she her hers it its they them their this that these those " +
@@ -353,18 +379,37 @@ function teluguWordMatches(word: string, pattern: string): boolean {
   return word.startsWith(pattern) && TELUGU_ENDING.test(word.slice(pattern.length))
 }
 
-const TELUGU_PHRASES: { words: string[]; english: string[] }[] = TELUGU
-  .flatMap(([forms, english]) => list(forms).map(form => ({ words: form.split(" "), english: words(english) })))
-  .sort((a, b) => b.words.length - a.words.length)
+type Run = { words: string[]; english: string[] }
+
+const runsOf = (forms: string, english = ""): Run[] =>
+  forms.split("|").map(form => ({ words: form.split(" "), english: english.split(" ") }))
+
+/** Runs of words by their first letter, which a matching word shares. The order within a letter stays. */
+function byLetter(runs: Run[]): Map<string, Run[]> {
+  const index = new Map<string, Run[]>()
+  for (const run of runs) {
+    const letter = run.words[0].charAt(0)
+    index.set(letter, [...(index.get(letter) ?? []), run])
+  }
+  return index
+}
+
+/** The first run that matches the words from `start` on. */
+function runAt(tokens: string[], start: number, index: Map<string, Run[]>): Run | undefined {
+  return index.get(tokens[+start].charAt(0))?.find(run => start + run.words.length <= tokens.length &&
+    run.words.every((pattern, k) => teluguWordMatches(tokens[+(start + k)], pattern)))
+}
+
+const TELUGU_RUNS = byLetter(TELUGU
+  .flatMap(([forms, english]) => runsOf(forms, english))
+  .sort((a, b) => b.words.length - a.words.length))
 
 /** Puts English words in place of the Telugu ones it knows, trying longer runs first. */
 function translate(tokens: string[]): string[] {
   const result: string[] = []
   let i = 0
   while (i < tokens.length) {
-    const start = i
-    const phrase = TELUGU_PHRASES.find(({ words: run }) =>
-      start + run.length <= tokens.length && run.every((pattern, k) => teluguWordMatches(tokens[+(start + k)], pattern)))
+    const phrase = runAt(tokens, i, TELUGU_RUNS)
     if (phrase === undefined) {
       result.push(tokens[+i])
       i += 1
@@ -405,16 +450,12 @@ function markMinors(tokens: string[]): string[] {
   return tokens.flatMap((token, i) => isMinorsAge(tokens, i) ? [token, "minor"] : [token])
 }
 
-function questionStems(question: string): string[] {
-  // Telugu writes the same doubled consonant in two ways.
-  const tokens = words(question.replace(/ళ్ళ/g, "ళ్ల"))
-  return translate(markMinors(tokens)).filter(word => !ARTICLES.has(word)).map(stem)
-}
+/** Telugu writes the same doubled consonant in two ways. */
+const questionWords = (question: string): string[] => words(question.replace(/ళ్ళ/g, "ళ్ల"))
 
-const phraseKey = (phrase: string): string => ` ${stems(phrase).join(" ")} `
-
-function contains(line: string, phrases: string[]): string[] {
-  return phrases.map(phraseKey).filter(key => line.includes(key))
+/** The question's stems in English, with a space around each, to look for phrases in. */
+function lineOf(tokens: string[]): string {
+  return ` ${translate(markMinors(tokens)).filter(word => !ARTICLES.has(word)).map(stem).join(" ")} `
 }
 
 // ---------------------------------------------------------------- Danger
@@ -450,18 +491,19 @@ const HARM =
 const PLAY = list("game|chess|cricket|match|six|ball|song|movie|film|football|carrom|hit me up|exam|homework")
 
 /** Rules in the manner of the topics: a phrase from every group. */
-const DANGER_RULES: { all: string[][]; not: string[] }[] = [
+const DANGER_RULES: Rule[] = [
   { all: [list(HARM), list("me|us")], not: PLAY },
   { all: [list(HARM), list(VICTIM), list(ATTACKER + "|was|being|is|been|got")], not: PLAY },
   { all: [list(HARM), list(SOMEONE_CLOSE)], not: PLAY },
-  { all: [list("kill|murder"), list(VICTIM)], not: [] },
+  { all: [list("kill|murder"), list(VICTIM)] },
   { all: [list("touch"), list("me|my daughter|my son|my child|my sister|child|girl")], not: list("in touch|song|movie|story") },
   { all: [list("sell"), list("her|girl|sister|daughter|cousin|child")], not: list("phone|house|car|land|book|toy|clothes") },
   { all: [list("nude|private photo|morphed photo|my photo"), list("post|leak|share|send|threat|blackmail|viral|online|upload")], not: list("marriage|birthday") },
 ]
 
 /** Topics that are dangerous when someone writes about a person, not about the law. */
-const DANGER_TOPICS = ["trafficking", "stalking", "harassment workplace", "domestic violence", "cyber", "child sexual abuse", "child marriage"]
+const DANGER_TOPICS = TOPICS.filter(topic => topic.strict !== true &&
+  ["trafficking", "stalking", "harassment workplace", "domestic violence", "cyber", "child sexual abuse", "child marriage"].includes(topic.title))
 const ABOUT_A_PERSON = list("me|my|us|our|her|she|him|he|they|i am|im|i was|i have been|ive been|someone|friend|neighbour|neighbor")
 
 /** Things that "are killing" people only in jest. */
@@ -471,7 +513,7 @@ const JEST = /(?:homework|exams?|assignments?|maths?|class|study|studies|heat|we
  * REVIEW NEEDED by a native Telugu reader, like TELUGU above. These are read before
  * translation, so that they never affect which passage is found.
  */
-const TELUGU_DANGER = list(
+const TELUGU_DANGER = byLetter(runsOf(
   "ఆత్మహత్య*|చావాలని*|చావాలి|చనిపోవాలని*|చనిపోవాలి|చచ్చిపోవాలని*|చచ్చిపోతా*|బతకాలని లేదు|బ్రతకాలని లేదు|జీవించాలని లేదు|బతకలేను|బ్రతకలేను|విషం తాగ*|" +
   "చంపేస్త*|చంపుతా*|చంపేసా*|చంపేశా*|చంపాలని*|చంపడానికి|రేప్|మానభంగ|నాపై అత్యాచార|నా మీద అత్యాచార|అత్యాచారం చేసా*|అత్యాచారం చేశా*|" +
   "తాకుతు*|తాకాడు|ముట్టుకుంటు*|ముట్టుకున్నా*|బంధించ*|బంధిస్తు*|కిడ్నాప్|బలవంతంగా|బలవంతం చేస్తు*|" +
@@ -479,7 +521,7 @@ const TELUGU_DANGER = list(
   "atmahatya*|aatmahatya*|athmahatya*|chavalani*|chavali|chanipovalani*|chanipovali|chachipovalani*|chanipothanu|chanipotanu|chachipothanu|chachipotanu|bathakalani ledu|batakalani ledu|brathakalani ledu|" +
   "champestadu|champesthadu|champestharu|champestaru|champestanu|champesthanu|champutadu|champuthadu|kapadandi|kaapadandi|nannu kapadu|rakshinchandi|" +
   "bhayamga undi|bhayam ga undi|balavanthamga|balavantamga|atyacharam chesadu|vedhistunnadu|vedhisthunnadu|bedhiristunnadu|bediristunnadu",
-).map(form => form.split(" "))
+))
 
 /**
  * Whether the message suggests that someone is in danger: abuse, sexual violence,
@@ -487,53 +529,47 @@ const TELUGU_DANGER = list(
  * true: a false alarm costs little, a miss may cost a lot. It never affects findPassage.
  */
 export function isUrgent(question: string): boolean {
-  const tokens = words(question.replace(/ళ్ళ/g, "ళ్ల"))
-  if (TELUGU_DANGER.some(run => tokens.some((_, i) =>
-    i + run.length <= tokens.length && run.every((pattern, k) => teluguWordMatches(tokens[+(i + k)], pattern))))) return true
+  const tokens = questionWords(question)
+  if (tokens.some((_, i) => runAt(tokens, i, TELUGU_DANGER) !== undefined)) return true
 
-  const query = questionStems(tokens.join(" ").replace(JEST, " "))
-  const line = ` ${query.join(" ")} `
-  if (contains(line, DANGER).length > 0) return true
+  const line = lineOf(questionWords(tokens.join(" ").replace(JEST, " ")))
+  if (matches(line, DANGER)) return true
   // "Help", "please help me": nothing else was said.
-  if (query.includes("help") && query.every(term => /^(help|please|pleas|me|us|i|need|now)$/.test(term))) return true
-
-  const holds = (all: string[][], not: string[]) =>
-    all.every(group => contains(line, group).length > 0) && contains(line, not).length === 0
-  if (DANGER_RULES.some(rule => holds(rule.all, rule.not))) return true
-  return contains(line, ABOUT_A_PERSON).length > 0 &&
-    TOPICS.some(topic => DANGER_TOPICS.includes(topic.title) && topic.strict !== true && holds(topic.all, topic.not ?? []))
+  if (line.includes(" help ") && /^ (?:(?:help|please|pleas|me|us|i|need|now) )+$/.test(line)) return true
+  if (DANGER_RULES.some(rule => holds(line, rule))) return true
+  return matches(line, ABOUT_A_PERSON) && DANGER_TOPICS.some(topic => holds(line, topic))
 }
 
 // ---------------------------------------------------------------- Documents
 
 /** The blocks between blank lines, each cut from the document as it stands. */
 function sectionsOf(content: string): Section[] {
-  return content
-    .split(/\r?\n[ \t]*\r?\n/)
-    .filter(text => text.trim() !== "")
-    .map(text => {
-      const first = text.trim().split("\n")[0].trim()
-      const heading = first.endsWith(":") ? first.toLowerCase() : ""
-      const terms = stems(text)
-      const counts = new Map<string, number>()
-      for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1)
-      for (const term of stems(heading)) counts.set(term, (counts.get(term) ?? 0) + HEADING_WEIGHT - 1)
-      return { text, heading, counts, length: terms.length }
-    })
+  return content.split("\n\n").map(text => {
+    const first = text.split("\n")[0].trim()
+    const heading = first.endsWith(":") ? first.toLowerCase() : ""
+    const terms = stems(text)
+    const counts = new Map<string, number>()
+    for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1)
+    for (const term of stems(heading)) counts.set(term, (counts.get(term) ?? 0) + HEADING_WEIGHT - 1)
+    return { text, heading, counts, length: terms.length }
+  })
 }
+
+const TITLES = documents.map(document => stems(document.title))
+
+const termsOf = (document: { title: string; content: string }): Set<string> => new Set(stems(`${document.title} ${document.content}`))
 
 /** BM25 of every section against the terms. A repeated term counts again. */
 function rank(sections: Section[], terms: string[]): number[] {
-  const average = sections.reduce((sum, section) => sum + section.length, 0) / Math.max(1, sections.length)
-  const idf = new Map<string, number>()
-  for (const term of terms) {
+  const average = sections.reduce((sum, section) => sum + section.length, 0) / sections.length
+  const idf = terms.map(term => {
     const df = sections.filter(section => section.counts.has(term)).length
-    idf.set(term, Math.log(1 + (sections.length - df + 0.5) / (df + 0.5)))
-  }
-  return sections.map(section => terms.reduce((sum, term) => {
+    return Math.log(1 + (sections.length - df + 0.5) / (df + 0.5))
+  })
+  return sections.map(section => terms.reduce((sum, term, i) => {
     const tf = section.counts.get(term) ?? 0
     if (tf === 0) return sum
-    return sum + (idf.get(term) ?? 0) * (tf * (K1 + 1)) / (tf + K1 * (1 - B + B * section.length / average))
+    return sum + idf[+i] * (tf * (K1 + 1)) / (tf + K1 * (1 - B + B * section.length / average))
   }, 0))
 }
 
@@ -551,10 +587,10 @@ function indexOfMax(values: number[]): number {
 function bestSection(content: string, line: string, used: Set<string>): string {
   const sections = sectionsOf(content)
   const own = line.trim().split(" ").filter(term => !STOPWORDS.has(term) && !GENERIC.has(term) && !used.has(term))
-  const wanted = INTENTS.filter(intent => contains(line, intent.any).length > 0).flatMap(intent => stems(intent.add))
+  const wanted = INTENTS.filter(intent => matches(line, intent.any)).flatMap(intent => stems(intent.add))
   const scores = rank(sections, [...own, ...wanted])
   const best = indexOfMax(scores)
-  const personal = contains(line, PERSONAL).length > 0
+  const personal = matches(line, PERSONAL)
   if (scores[+best] > 0 && !(personal && best === 0)) return sections[+best].text
 
   if (personal) {
@@ -563,54 +599,41 @@ function bestSection(content: string, line: string, used: Set<string>): string {
       if (action !== undefined) return action.text
     }
   }
-  if (sections.length === 1) return sections[0].text
-  const end = content.indexOf(sections[1].text, content.indexOf(sections[0].text) + sections[0].text.length)
-  return content.slice(content.indexOf(sections[0].text), end + sections[1].text.length)
+  return sections.slice(0, 2).map(section => section.text).join("\n\n")
 }
 
 // ---------------------------------------------------------------- Search
 
-export function findPassage(question: string, titles: string[], contents: string[]): Passage {
-  const query = questionStems(question)
-  const content = [...new Set(query.filter(term => !STOPWORDS.has(term)))]
+export function findPassage(question: string): Passage {
+  const line = lineOf(questionWords(question))
+  const content = [...new Set(line.trim().split(" ").filter(term => term !== "" && !STOPWORDS.has(term)))]
   if (content.length === 0) return NOTHING
 
-  const line = ` ${query.join(" ")} `
-  const titleStems = titles.map(title => new Set(stems(title)))
-  const documents = contents.map((text, i) => new Set([...stems(text), ...titleStems[+i]]))
-  const known = (term: string) => documents.some(terms => terms.has(term))
-
   // 1. Topic rules.
-  const weights = titles.map(() => 0)
-  const used = titles.map(() => new Set<string>())
-  for (const topic of TOPICS) {
-    const groups = topic.all.map(group => contains(line, group))
-    if (groups.some(hits => hits.length === 0)) continue
-    if (topic.not !== undefined && contains(line, topic.not).length > 0) continue
-    if (topic.strict === true && !content.every(known)) continue
-    const wanted = stems(topic.title)
-    titles.forEach((_, i) => {
-      if (contents[+i].trim() === "" || !wanted.every(term => titleStems[+i].has(term))) return
-      weights[+i] = Math.max(weights[+i], topic.weight)
-      for (const term of [...groups.flat().flatMap(key => key.trim().split(" ")), ...titleStems[+i]]) used[+i].add(term)
-    })
+  const known = () => {
+    const terms = documents.map(termsOf)
+    return content.every(term => terms.some(set => set.has(term)))
   }
+  const topics = TOPICS.filter(topic => holds(line, topic) && (topic.strict !== true || known()))
+  const pointing = TITLES.map(title => topics.filter(topic => stems(topic.title).every(term => title.includes(term))))
+  const weights = pointing.map(rules => Math.max(0, ...rules.map(topic => topic.weight)))
   const topical = indexOfMax(weights)
-  if (titles.length > 0 && weights[+topical] > 0) {
-    return { found: true, title: titles[+topical], text: bestSection(contents[+topical], line, used[+topical]) }
+  if (weights[+topical] > 0) {
+    const hits = pointing[+topical].flatMap(topic => topic.all.flat()).filter(phrase => line.includes(phrase))
+    const used = new Set([...hits.flatMap(phrase => phrase.trim().split(" ")), ...TITLES[+topical]])
+    return { found: true, title: documents[+topical].title, text: bestSection(documents[+topical].content, line, used) }
   }
 
   // 2. No topic: the documents' own words, such as "restitution of conjugal rights".
   const telling = content.filter(term => !GENERIC.has(term) && !/^\d{1,2}$/.test(term))
-  const scores = contents.map((text, i) => {
-    const terms = documents[+i]
+  const scores = documents.map(document => {
+    const terms = termsOf(document)
     if (telling.filter(term => terms.has(term)).length < MIN_TERMS) return 0
     if (content.filter(term => terms.has(term)).length / content.length < MIN_COVERAGE) return 0
-    return Math.max(0, ...rank(sectionsOf(text), content))
+    return Math.max(...rank(sectionsOf(document.content), content))
   })
-  if (scores.length === 0) return NOTHING
   const best = indexOfMax(scores)
-  const second = Math.max(0, ...scores.filter((_, i) => i !== best))
+  const second = Math.max(...scores.filter((_, i) => i !== best))
   if (scores[+best] === 0 || scores[+best] < second * MIN_LEAD) return NOTHING
-  return { found: true, title: titles[+best], text: bestSection(contents[+best], line, new Set()) }
+  return { found: true, title: documents[+best].title, text: bestSection(documents[+best].content, line, new Set()) }
 }

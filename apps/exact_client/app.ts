@@ -1,6 +1,7 @@
 import { answerPrompt } from "./rag"
 import { findPassage, isUrgent, type Passage } from "./search"
 import { opensPin, sealPin } from "./privacy"
+import { allowedServer, review } from "./updates"
 
 type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
 type Quiz = {
@@ -18,7 +19,6 @@ type Section = { header: string; content: string }
 type ResourceText = { topic: string; title: string; sections: Section[] }
 type Resource = ResourceText & { id: string; document: string; te: ResourceText | null }
 type LearningContent = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
-import { allowedServer, review } from "./updates"
 
 export { answerPrompt }
 
@@ -28,10 +28,10 @@ declare const process: { env: { NODE_ENV?: string } }
 type Lookup = Passage & { urgent: boolean }
 
 /** What the documents hold on a question, and whether the person may need help now. */
-export function lookUp(question: string, titles: string[], contents: string[]): Lookup {
+export function lookUp(question: string): Lookup {
   const urgent = isUrgent(question)
   try {
-    return { urgent, ...findPassage(question, titles, contents) }
+    return { urgent, ...findPassage(question) }
   } catch (error) {
     // The help card must show even when the search fails.
     if (urgent) return { urgent, found: false, title: "", text: "" }
@@ -52,11 +52,11 @@ export function geminiKey(): string {
 export const grants = "crypto.random"
 
 /** What to save for a new PIN. The PIN itself is never saved. */
-export function makePin(pin: string): string {
+export function makePin(pin: string): Promise<string> {
   return sealPin(pin, crypto.randomUUID() + crypto.randomUUID())
 }
 
-export function checkPin(pin: string, saved: string): boolean {
+export function checkPin(pin: string, saved: string): Promise<boolean> {
   return opensPin(pin, saved)
 }
 
