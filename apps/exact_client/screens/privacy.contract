@@ -292,17 +292,13 @@ component IconChoice:
     icon: AppIcon
   mutation changed as shape AppIcon
   derive now = changed ?? icon
-  action plain:
-    send changed = setAppIcon(icon="plain")
-  action original:
-    send changed = setAppIcon()
+  derive plain = now.icon == some("plain")
+  action change:
+    send changed = setAppIcon(icon=(plain ? none : some("plain")))
   view:
     if now.available:
       text(t("privacy.icon.title"), role="heading", aria-level=3, style=[SettingsSubtitle])
       Note(body=t("privacy.icon.about"))
-      if now.icon == some("plain"):
-        PlainButton(label=t("privacy.icon.original"), press=original, id="icon-original", disabled=pending(changed))
-      else:
-        PlainButton(label=t("privacy.icon.plain"), press=plain, id="icon-plain", disabled=pending(changed))
+      PlainButton(label=(plain ? t("privacy.icon.original") : t("privacy.icon.plain")), press=change, id=(plain ? "icon-original" : "icon-plain"), disabled=pending(changed))
       if failed(changed):
         text(t("privacy.icon.failed"), role="alert", style=[ErrorText])
