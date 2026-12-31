@@ -13,9 +13,7 @@ final class SpeechModule: ExactModule {
   private var transcript = ""
   private var failure: Error?
   private var generation = 0
-  #if os(iOS)
-    private var restoreAudio: (() -> Void)?
-  #endif
+  private var restoreAudio: (() -> Void)?
 
   func startListening(
     context call: CallContext, args: LocalSpeech_StartListeningArgs
@@ -42,24 +40,22 @@ final class SpeechModule: ExactModule {
     guard permission == .authorized else { return false }
     try Task.checkCancellation()
     guard generation == current else { throw CancellationError() }
-    #if os(iOS)
-      let audio = AVAudioSession.sharedInstance()
-      let category = audio.category
-      let mode = audio.mode
-      let options = audio.categoryOptions
-      try audio.setCategory(.record, mode: .measurement)
-      restoreAudio = {
-        guard audio.category == .record, audio.mode == .measurement else { return }
-        try? audio.setActive(false, options: .notifyOthersOnDeactivation)
-        try? audio.setCategory(category, mode: mode, options: options)
-      }
-      do {
-        try audio.setActive(true)
-      } catch {
-        finish()
-        throw error
-      }
-    #endif
+    let audio = AVAudioSession.sharedInstance()
+    let category = audio.category
+    let mode = audio.mode
+    let options = audio.categoryOptions
+    try audio.setCategory(.record, mode: .measurement)
+    restoreAudio = {
+      guard audio.category == .record, audio.mode == .measurement else { return }
+      try? audio.setActive(false, options: .notifyOthersOnDeactivation)
+      try? audio.setCategory(category, mode: mode, options: options)
+    }
+    do {
+      try audio.setActive(true)
+    } catch {
+      finish()
+      throw error
+    }
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
     guard format.sampleRate > 0, format.channelCount > 0 else {
@@ -132,12 +128,10 @@ final class SpeechModule: ExactModule {
   }
 
   private func closeMicrophone() {
-    #if os(iOS)
-      defer {
-        restoreAudio?()
-        restoreAudio = nil
-      }
-    #endif
+    defer {
+      restoreAudio?()
+      restoreAudio = nil
+    }
     guard let input else { return }
     self.input = nil
     engine.stop()

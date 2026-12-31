@@ -14,9 +14,11 @@ type Lookup = {
 
 // "nomatch", "failed" and "urgent" have no body: they are drawn in the current
 // language.
+enum Kind = "question" | "answer" | "source" | "nomatch" | "failed" | "urgent" | "typing"
+
 type Message = {
   id: number,
-  kind: enum<"question", "answer", "source", "nomatch", "failed", "urgent", "typing">,
+  kind: Kind,
   title: string,
   body: string,
 }
@@ -48,7 +50,7 @@ type GenerateReply = {
 }
 
 // A session shows its latest 500 messages.
-fn append(messages: Message[500], kind: enum<"question", "answer", "source", "nomatch", "failed", "urgent", "typing">, title: string, body: string) -> Message[500] = messages.slice(-499).concat([Message(id=(messages.at(-1)?.id ?? 0) + 1, kind=kind, title=title, body=body)])
+fn append(messages: Message[500], kind: Kind, title: string, body: string) -> Message[500] = messages.slice(-499).concat([Message(id=(messages.at(-1)?.id ?? 0) + 1, kind=kind, title=title, body=body)])
 
 // The last messages of a turn: the answer, when one was generated, and then its source.
 fn close(messages: Message[500], answer: string, passage: Lookup) -> Message[500] = cite(answer.trim() == "" ? messages : append(messages, "answer", "", answer), passage)
@@ -57,6 +59,14 @@ fn cite(messages: Message[500], passage: Lookup) -> Message[500] = passage.found
 
 keyframes bounce:
   50% scale=1.4
+
+// The hosts take an animation only as one whole literal, so each dot names its own.
+style Dot:
+  width=8
+  height=8
+  margin="0 3px"
+  border-radius=4
+  background-color="#888888"
 
 style First:
   animation="bounce 800ms cubic-bezier(0.4, 0, 0.2, 1) infinite"
@@ -72,6 +82,12 @@ style Third:
   animation="bounce 800ms cubic-bezier(0.4, 0, 0.2, 1) 300ms infinite"
   @media (prefers-reduced-motion: reduce):
     animation="none"
+
+style CardLink:
+  padding="12px 0"
+  font-size=16
+  font-weight=600
+  color="brand.primary"
 
 fn ask(prompt: string) -> Prompt[] = [Prompt(role="user", parts=[Part(text=prompt)])]
 
@@ -165,9 +181,9 @@ component Chat:
           row(justify-content=(m.kind == "question" ? "flex-end" : "flex-start"), padding="8px 18px"):
             if m.kind == "typing":
               row(testId="typing", role="status", aria-label=t("chat.typing_indicator"), align-items="center", height=44, padding="0 16px", box-sizing="border-box", border-radius="18px 18px 18px 4px", background-color="neutral.divider"):
-                box(class=First, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
-                box(class=Second, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
-                box(class=Third, width=8, height=8, margin="0 3px", border-radius=4, background-color="#888888")
+                box(style=[Dot, First])
+                box(style=[Dot, Second])
+                box(style=[Dot, Third])
             elif m.kind == "source":
               column(role="group", aria-label=`${t("chat.source_label")}: ${m.title}`, testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
                 row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
@@ -178,9 +194,9 @@ component Chat:
                 row(margin-top=10):
                   ListenButton(text=m.body, id=`message-${m.id}`)
                 for r in resources.filter(r => r.document == m.title) key=r.id:
-                  link(t("chat.read_article"), href=path("resource", r.id), testId=`source-article-${m.id}`, margin-top=8, padding="12px 0", font-size=16, font-weight=600, color="brand.primary")
+                  link(t("chat.read_article"), href=path("resource", r.id), testId=`source-article-${m.id}`, margin-top=8, class=CardLink)
                 if m.title == "Process of Filing an FIR":
-                  link(t("guides.chat_link"), href=path("guide", "file-fir"), testId=`source-guide-${m.id}`, padding="12px 0", font-size=16, font-weight=600, color="brand.primary")
+                  link(t("guides.chat_link"), href=path("guide", "file-fir"), testId=`source-guide-${m.id}`, class=CardLink)
             elif m.kind == "urgent":
               column(role="group", aria-label=t("chat.urgent_title"), testId=`message-${m.id}`, width="100%", padding=16, box-sizing="border-box", border-radius=10, color="brand.on-primary", background-color="brand.primary"):
                 text(t("chat.urgent_title"), testId=`urgent-title-${m.id}`, margin-bottom=6, font-size=20, font-weight=700, overflow-wrap="break-word")
