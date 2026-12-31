@@ -1,12 +1,12 @@
 {
     "compilerOptions": {
       "target": "es2017",
-      "module": "commonjs",
+      "module": "nodenext",
       "lib": ["es2017", "esnext.asynciterable"],
       "skipLibCheck": true,
       "sourceMap": true,
       "outDir": "./dist",
-      "moduleResolution": "node",
+      "moduleResolution": "nodenext",
       "removeComments": true,
       "noImplicitAny": true,
       "strictNullChecks": true,

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import multer from 'multer';
 import * as services from './services';
+import { pdfText } from './pdf';
 import { QuizItem, QuizItemInput } from './models/QuizItem';
 import { Resource, ResourceInput } from './models/Resource';
 
@@ -113,7 +114,11 @@ export const uploadResource = guard('uploading resource', async (req, res) => {
   if (req.file.mimetype !== 'application/pdf') return refuse('Only PDF files are accepted');
   if (!topic || !title) return refuse('topic and title are required');
 
-  res.status(201).json(await services.create(Resource, { topic, title, content: '', isPublished: false }));
+  const content = await pdfText(req.file.buffer);
+  if (content === null) return refuse('This PDF could not be read. It may be damaged or locked with a password');
+  if (!content) return refuse('This PDF has no text, only pictures. Type the content in instead');
+
+  res.status(201).json(await services.create(Resource, { topic, title, content, isPublished: false }));
 });
 
 /** Public and read-only. The app sends the version it has, and nothing about the person. */

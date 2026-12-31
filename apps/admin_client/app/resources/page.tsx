@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useContent, type Content } from '@/hooks/use-content';
 import { toastError, toastSuccess } from '@/hooks/use-toast';
-import { callApi } from '@/lib/api';
+import { callApi, Refusal } from '@/lib/api';
 import type { Resource } from '../../../../types';
 
 type ResourceDraft = Omit<Resource, 'id'>;
@@ -57,7 +57,7 @@ function PdfUpload({ content }: { content: Content<ResourceDraft> }) {
       toastSuccess('PDF uploaded and text extracted successfully');
     } catch (error) {
       console.error('Error uploading PDF:', error);
-      toastError('Failed to upload PDF');
+      toastError(error instanceof Refusal ? error.message : 'Failed to upload PDF');
     } finally {
       setUploading(false);
     }
