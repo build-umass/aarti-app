@@ -12,7 +12,6 @@ export async function POST(request: Request) {
   // Trim the environment variable for robustness
   if (typeof storedPasswordHash === 'string') {
     storedPasswordHash = storedPasswordHash.trim();
-    console.log(`Trimmed storedPasswordHash from env: "${storedPasswordHash}"`); // Keep this log for sanity check
   } else {
     console.log("storedPasswordHash from env is not a string or is undefined");
   }
@@ -31,7 +30,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Password is required.' }, { status: 400 });
     }
 
-    console.log(`Comparing password "${password}" against stored hash (from env, trimmed)...`);
     // Use the trimmed storedPasswordHash
     const passwordMatches = await bcrypt.compare(password, storedPasswordHash);
     console.log(`Password comparison result (from env): ${passwordMatches}`);

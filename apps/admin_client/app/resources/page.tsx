@@ -46,7 +46,7 @@ export default function ResourcesPage() {
     const fetchResources = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/resource`);
+        const response = await fetch(`${API_BASE_URL}/resource`, { credentials: 'include' });
         if (!response.ok) {
           throw new Error('Failed to fetch resources');
         }
@@ -118,6 +118,7 @@ export default function ResourcesPage() {
       uploadFormData.append('title', formData.title);
 
       const response = await fetch(`${API_BASE_URL}/resource/upload`, {
+        credentials: 'include',
         method: 'POST',
         body: uploadFormData,
       });
@@ -132,7 +133,7 @@ export default function ResourcesPage() {
       form.setValue('content', newResource.content);
       
       // Refresh resources list
-      const resourcesResponse = await fetch(`${API_BASE_URL}/resource`);
+      const resourcesResponse = await fetch(`${API_BASE_URL}/resource`, { credentials: 'include' });
       if (resourcesResponse.ok) {
         const resourcesData = await resourcesResponse.json();
         setResources(resourcesData);
@@ -211,6 +212,7 @@ export default function ResourcesPage() {
       if (editingResource) {
         // Update existing resource
         const response = await fetch(`${API_BASE_URL}/resource/${editingResource.id}`, {
+          credentials: 'include',
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -231,6 +233,7 @@ export default function ResourcesPage() {
       } else {
         // Create new resource
         const response = await fetch(`${API_BASE_URL}/resource`, {
+          credentials: 'include',
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -268,6 +271,7 @@ export default function ResourcesPage() {
 
     try {
       const response = await fetch(`${API_BASE_URL}/resource/${resourceToDelete.id}`, {
+        credentials: 'include',
         method: 'DELETE',
       });
 
@@ -297,6 +301,7 @@ export default function ResourcesPage() {
 
     try {
       const response = await fetch(`${API_BASE_URL}/resource/${resourceToPublish.id}/publish`, {
+        credentials: 'include',
         method: 'POST',
       });
 

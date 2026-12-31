@@ -1,5 +1,7 @@
 import { QuizItem, IQuizItem, QuizItemInput } from './models/QuizItem';
 import { Resource, IResource, ResourceInput } from './models/Resource';
+import { ContentVersion } from './models/ContentVersion';
+import { SCHEMA, contentHash, publicContent } from './content';
 
 export async function createQuizItem(quizItemData: QuizItemInput) {
   try {
@@ -153,6 +155,37 @@ export async function publishResource(id: number) {
     return await resource.save();
   } catch (error) {
     console.error(`Error publishing resource with ID ${id}:`, error);
+    throw error;
+  }
+}
+
+/** The version of this content, in Unix seconds. It only grows, also when an item is deleted. */
+async function contentVersion(hash: string) {
+  const current = await ContentVersion.findById('content');
+  if (current?.hash === hash) return current.version;
+
+  const version = Math.max(Math.floor(Date.now() / 1000), (current?.version ?? 0) + 1);
+  if (current) {
+    // Matching the hash that was read lets only one of two requests set the next version.
+    await ContentVersion.updateOne({ _id: 'content', hash: current.hash }, { hash, version });
+  } else {
+    await ContentVersion.updateOne({ _id: 'content' }, { $setOnInsert: { hash, version } }, { upsert: true });
+  }
+  const saved = await ContentVersion.findById('content');
+  if (saved?.hash !== hash) throw new Error('The content changed during the request');
+  return saved.version;
+}
+
+export async function getPublicContent() {
+  try {
+    const [resources, quizItems] = await Promise.all([
+      Resource.find({ isPublished: true }).sort({ id: 1 }),
+      QuizItem.find().sort({ id: 1 }),
+    ]);
+    const content = publicContent(resources, quizItems);
+    return { schema: SCHEMA, version: await contentVersion(contentHash(content)), ...content };
+  } catch (error) {
+    console.error('Error collecting the public content:', error);
     throw error;
   }
 }

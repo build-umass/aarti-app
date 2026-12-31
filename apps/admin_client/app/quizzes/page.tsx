@@ -45,7 +45,7 @@ export default function QuizzesPage() {
     const fetchQuizzes = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/quiz`);
+        const response = await fetch(`${API_BASE_URL}/quiz`, { credentials: 'include' });
         if (!response.ok) {
           throw new Error('Failed to fetch quizzes');
         }
@@ -147,6 +147,7 @@ export default function QuizzesPage() {
       if (editingQuiz) {
         // Update existing quiz
         const response = await fetch(`${API_BASE_URL}/quiz/${editingQuiz.id}`, {
+          credentials: 'include',
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -167,6 +168,7 @@ export default function QuizzesPage() {
       } else {
         // Create new quiz
         const response = await fetch(`${API_BASE_URL}/quiz`, {
+          credentials: 'include',
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -204,6 +206,7 @@ export default function QuizzesPage() {
 
     try {
       const response = await fetch(`${API_BASE_URL}/quiz/${quizToDelete.id}`, {
+        credentials: 'include',
         method: 'DELETE',
       });
 
