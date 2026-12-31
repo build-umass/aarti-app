@@ -46,16 +46,10 @@ component Onboarding:
           button(
             class=GetStarted, commandfor="name-required", command="show-modal", testId="get-started"
           ):
-            text(
-              t("onboarding.get_started_button"), color="neutral.white", font-size="max(18px, 1.125rem)",
-              font-weight=600, text-align="center"
-            )
+            StartLabel()
         else:
           button(class=GetStarted, press=start, testId="get-started"):
-            text(
-              t("onboarding.get_started_button"), color="neutral.white", font-size="max(18px, 1.125rem)",
-              font-weight=600, text-align="center"
-            )
+            StartLabel()
 
         column(margin-top=40, margin-bottom=30):
           text(
@@ -91,6 +85,13 @@ component Onboarding:
         text(t("onboarding.alerts.name_required_message"), testId="name-required-message")
         button("OK", commandfor="name-required", command="close", testId="name-required-ok")
 
+component StartLabel:
+  view:
+    text(
+      t("onboarding.get_started_button"), color="neutral.white", font-size="max(18px, 1.125rem)",
+      font-weight=600, text-align="center"
+    )
+
 component FeatureCard(icon: string, title: string, description: string):
   view:
     row(
@@ -115,20 +116,7 @@ component FeatureIcon(name: string, color: string, background: string):
       width=50, height=50, flex-shrink=0, margin-right=16, border-radius=25, align-items="center",
       justify-content="center", background-color=background, aria-hidden=true
     ):
-      if name == "guides":
-        svg(
-          width=28, height=28, viewBox="0 0 24 24", fill="none", stroke=color, stroke-width=2,
-          stroke-linecap="round", stroke-linejoin="round"
-        ):
-          path(d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10")
-      elif name == "resources":
-        svg(
-          width=28, height=28, viewBox="0 0 24 24", fill="none", stroke=color, stroke-width=2,
-          stroke-linecap="round", stroke-linejoin="round"
-        ):
-          path(d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z")
-          path(d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z")
-      elif name == "quizzes":
+      if name == "quizzes":
         svg(width=28, height=28, viewBox="0 0 24 24", fill=color):
           path(d="M12 3 1 8.5 12 14l8-4v6h2V9l1-.5L12 3Z")
           path(d="M5 12.2V16c0 1.9 3.1 4 7 4s7-2.1 7-4v-3.8l-7 3.5-7-3.5Z")
@@ -145,17 +133,20 @@ component FeatureIcon(name: string, color: string, background: string):
           width=28, height=28, viewBox="0 0 24 24", fill="none", stroke=color, stroke-width=2,
           stroke-linecap="round", stroke-linejoin="round"
         ):
-          path(d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2")
-          circle(cx=12, cy=7, r=4)
+          if name == "guides":
+            path(d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10")
+          elif name == "resources":
+            path(d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z")
+            path(d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z")
+          else:
+            path(d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2")
+            circle(cx=12, cy=7, r=4)
 
 style OnboardingPage:
   position="absolute" inset=0 overflow-y="auto"
   box-sizing="border-box"
   background-color="neutral.white"
-  padding-top="env(safe-area-inset-top)"
-  padding-right="env(safe-area-inset-right)"
-  padding-bottom="env(safe-area-inset-bottom)"
-  padding-left="env(safe-area-inset-left)"
+  padding="env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"
 
 style NameInput:
   appearance="none" box-sizing="border-box" width="100%"

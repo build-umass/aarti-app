@@ -166,16 +166,20 @@ component App:
     answers = []
   action resetBookmarks:
     bookmarks = []
+  action relock:
+    unlocked = false
+    lockHelp = false
+  action clearVisit:
+    relock()
+    ticks = []
+    nav = reset(nav, "/")
   // Leaving the tree drops each screen's own state: the chat, drafts and dialogs.
   // VoiceHost stops speech and the microphone when the cover appears.
   action quickExit:
     blur()
     quiet = true
     quietSince = some(clock.epochAtZero + performanceNow())
-    unlocked = false
-    lockHelp = false
-    ticks = []
-    nav = reset(nav, "/")
+    clearVisit()
     if page.platform == "web":
       send left = leavePage()
   action uncover:
@@ -219,10 +223,7 @@ component App:
     pinTriedAt = 0
     privacySeen = false
     quietSince = none
-    unlocked = false
-    lockHelp = false
-    ticks = []
-    nav = reset(nav, "/")
+    clearVisit()
   action leave:
     away = true
     leftAt = some(clock.epochAtZero + performanceNow())
@@ -230,22 +231,23 @@ component App:
     let gone = clock.epochAtZero + performanceNow() - (leftAt ?? 0)
     away = false
     if pinSaved != "" && (gone < 0 || gone >= 30000):
-      unlocked = false
-      lockHelp = false
+      relock()
   task leaving when page.visibilityState == "hidden" key=page.visibilityState:
     change(leave)
   task returned when leftAt != none && page.visibilityState == "visible" key=page.visibilityState:
     change(comeBack)
   task waiting when pinLeft > 0:
     every(1000, pinTick)
-  action checkQuietly:
-    let since = clock.epochAtZero + performanceNow() - checkedAt
-    if (checkedAt == 0 || since < 0 || since > 86400000) && !pending(fetched) && !pending(reviewed):
-      send fetched = content.latest(versionTag(haveVersion))
-  action checkContent:
-    contentCheck = "checking"
+  action requestContent:
     if !pending(fetched) && !pending(reviewed):
       send fetched = content.latest(versionTag(haveVersion))
+  action checkQuietly:
+    let since = clock.epochAtZero + performanceNow() - checkedAt
+    if checkedAt == 0 || since < 0 || since > 86400000:
+      requestContent()
+  action checkContent:
+    contentCheck = "checking"
+    requestContent()
   action reviewDownload(download: LearningContent):
     send reviewed = reviewContent(download, haveVersion)
   action adopt(next: LearningContent):
@@ -271,7 +273,7 @@ component App:
   action toggleTick(visit: string, mark: string):
     ticks = ticks.some(k => k == mark) ? ticks.filter(k => k != mark) : ticks.filter(k => k.startsWith(`${visit}/`)).concat([mark])
   action openHelp:
-    nav = push(nav, nav.tab == "resources" ? path("helpResources") : nav.tab == "quizzes" ? path("helpQuizzes") : nav.tab == "chatbot" ? path("helpChatbot") : nav.tab == "profile" ? path("helpProfile") : nav.tab == "settings" ? path("helpSettings") : path("help"))
+    nav = push(nav, nav.tab == "home" ? "/help" : `/${nav.tab}/help`)
   // The lock screen opens Help without a route, so nothing behind it is reachable.
   action closeHelp:
     if lockHelp:
@@ -316,45 +318,37 @@ component App:
                     navigationKey=`${e.id}`, navigationBar="none", position="absolute", inset=0,
                     display="flex", flex-direction="column", background-color="neutral.white"
                   ):
+                    // A pushed page has a title of its own, in a second bar.
+                    let guide = guideTitle(e.params.id, clock.resolvedLocale == "te")
+                    let pushed = match e.name { case "resource" => shownResources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources"), case "guides" => t("guides.title"), case "guide" => guide == "" ? t("guides.title") : guide, case _ => "" }
+                    // A guide opened from the chat keeps the chat's header.
+                    let title = tab.name == "chatbot" && e.name.startsWith("guide") ? t("navigation.headers.chat") : match e.name { case "resources" => t("navigation.headers.resources"), case "resource" => t("navigation.headers.resources"), case "quizzes" => t("navigation.headers.quizzes"), case "chatbot" => t("navigation.headers.chat"), case "profile" => t("navigation.headers.profile"), case "settings" => t("navigation.headers.settings"), case _ => t("navigation.headers.home") }
                     if !isHelp(e.name):
-                      ScreenHeader(
-                        title=(tab.name == "chatbot" && (e.name == "guides" || e.name == "guide") ? t("navigation.headers.chat") : e.name == "home" || e.name == "guides" || e.name == "guide" ? t("navigation.headers.home") : e.name == "quizzes" ? t("navigation.headers.quizzes") : e.name == "chatbot" ? t("navigation.headers.chat") : e.name == "profile" ? t("navigation.headers.profile") : e.name == "settings" ? t("navigation.headers.settings") : t("navigation.headers.resources")),
-                        level=(e.name == "resource" || e.name == "guides" || e.name == "guide" ? 2 : 1),
-                        help=openHelp
-                      )
-                    if e.name == "resource":
-                      DetailHeader(
-                        title=(shownResources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources")),
-                        back=goBack
-                      )
-                    if e.name == "guides":
-                      DetailHeader(title=t("guides.title"), back=goBack)
-                    if e.name == "guide":
-                      DetailHeader(
-                        title=(guideTitle(e.params.id, clock.resolvedLocale == "te") == "" ? t("guides.title") : guideTitle(e.params.id, clock.resolvedLocale == "te")),
-                        back=goBack
-                      )
+                      ScreenHeader(title=title, level=(pushed == "" ? 1 : 2), help=openHelp)
+                    if pushed != "":
+                      DetailHeader(title=pushed, back=goBack)
                     column(flex=1, min-height=0, position="relative"):
-                      if e.name == "home":
-                        Home()
-                      elif e.name == "guides":
-                        Guides(help=openHelp)
-                      elif e.name == "guide":
-                        Guide(id=e.params.id, visit=`${e.id}`, help=openHelp)
-                      elif e.name == "resources":
-                        Resources()
-                      elif e.name == "resource":
-                        ResourceDetail(id=e.params.id)
-                      elif e.name == "quizzes":
-                        Quizzes()
-                      elif e.name == "chatbot":
-                        Chat()
-                      elif e.name == "profile":
-                        Profile()
-                      elif e.name == "settings":
-                        Settings()
-                      elif isHelp(e.name):
-                        Help()
+                      match e.name:
+                        case "home":
+                          Home()
+                        case "guides":
+                          Guides(help=openHelp)
+                        case "guide":
+                          Guide(id=e.params.id, visit=`${e.id}`, help=openHelp)
+                        case "resources":
+                          Resources()
+                        case "resource":
+                          ResourceDetail(id=e.params.id)
+                        case "quizzes":
+                          Quizzes()
+                        case "chatbot":
+                          Chat()
+                        case "profile":
+                          Profile()
+                        case "settings":
+                          Settings()
+                        case _:
+                          Help()
           // The keyboard covers the tabs, so a field keeps the space above it.
           if viewport.keyboardHeight == 0:
             row(
