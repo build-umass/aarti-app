@@ -215,6 +215,10 @@ const TOPICS: Topic[] = [
     list("photo|video|nude"),
     list("blackmail|leak|threat|without my consent|without my permission|morph|made viral"),
   ] },
+  // Someone else does it: "how do I share my photos online" is no abuse.
+  { title: "cyber", weight: 2, not: list("wedding|birthday|how do i share|how to share|how do i post|how to post|how do i upload"), all: [
+    list("photo|video"), list("share|post|upload|viral"), list("someone|somebody|he|she|they|a man|a boy|my ex"), list("my|me|her|our"),
+  ] },
 
   { title: "child sexual abuse", weight: 3, all: [list(
     "child sexual abuse|child abuse|pocso|child porn|child pornography|child molestation|child molester|pedophile|paedophile",
@@ -239,6 +243,7 @@ const TOPICS: Topic[] = [
     "child marriage|child bride|early marriage|marriageable age|marriage age|age of marriage|age for marriage|legal age to marry|minimum age to marry|age to get married|old enough to marry|marry a child",
   )] },
   { title: "child marriage", weight: 2.6, all: [list(SCHOOL_AGE), list("marriage|bride|engagement|engaged")] },
+  { title: "child marriage", weight: 2.6, not: list("did"), all: [list("marriage"), list("legal age|minimum age|right age|correct age|what age|which age|how old must|how old should|how old do")] },
 
   { title: "abandonment", weight: 1.8, not: list("gift|message|note"), all: [
     list("husband|spouse"),
@@ -278,6 +283,7 @@ const INTENTS: { any: string[]; add: string }[] = [
   { any: list("how old|age|minimum age"), add: "legal age" },
   { any: list("types|kinds|forms|examples|count as|counts as"), add: "types forms constitutes" },
   { any: list("who can|who is allowed|can a witness|can anyone"), add: "who who" },
+  { any: list("can my mother|can my sister|can my daughter|can my mother in law|can i get protection|also get protection"), add: "who who" },
   { any: list("copy"), add: "copy copy" },
   { any: list("fir online|online fir|e fir"), add: "electronic online" },
   { any: list("must employer|should employer|employer responsibilities|employer duties"), add: "employer responsibilities" },
@@ -317,6 +323,7 @@ const TELUGU: [string, string][] = [
   ["బాల్యవివాహ|బాల్య వివాహ|బాల్య పెళ్లి|బాల వివాహ|balya vivaham|balya vivahalu|balyavivaham", "child marriage"],
   ["వివాహ|పెళ్లి|pelli|vivaham", "marriage"],
   ["మైనర్|చిన్న వయసు|చిన్న వయస్సు", "minor"],
+  ["చట్టపరమైన వయసు|చట్టపరమైన వయస్సు|చట్టబద్ధమైన వయసు|చట్టబద్ధమైన వయస్సు|కనీస వయసు|కనీస వయస్సు", "legal age"],
   ["వయసు|వయస్సు", "age"],
   // Domestic violence
   ["గృహహింస|గృహ హింస|కుటుంబ హింస|gruha himsa|griha himsa|gruha hinsa|griha hinsa", "domestic violence"],
@@ -328,12 +335,13 @@ const TELUGU: [string, string][] = [
   // Stalking
   ["స్టాకింగ్|వెంబడిస్తు*|వెంబడించ*|వెంటపడుతు*|వెంట పడుతు*", "stalking"],
   // Workplace harassment
-  ["పని ప్రదేశ|పనిప్రదేశ|పని స్థల|పనిచేసే చోట|పని చేసే చోట|కార్యాలయ|ఆఫీసు|ఆఫీస్", "workplace"],
+  ["పని చోట|పనిచోట|పని చేసే దగ్గర|పని ప్రదేశ|పనిప్రదేశ|పని స్థల|పనిచేసే చోట|పని చేసే చోట|కార్యాలయ|ఆఫీసు|ఆఫీస్", "workplace"],
   ["బాస్|యజమాని|మేనేజర్", "boss"],
   // Cyber abuse
   ["సైబర్ నేర|సైబర్ క్రైమ్|సైబర్ వేధింపు", "cyber crime"],
   ["ఆన్లైన్|ఇంటర్నెట్|వాట్సాప్|ఫేస్బుక్|ఇన్స్టాగ్రామ్|సైబర్", "online"],
   ["ఫోటో|ఫొటో", "photo"],
+  ["పంచుతు*|పంచుకుంటు*|షేర్ చేస్తు*|షేర్ చేసా*|షేర్ చేశా*|పోస్ట్ చేస్తు*|పోస్ట్ చేసా*|పోస్ట్ చేశా*", "someone share"],
   ["బ్లాక్మెయిల్", "blackmail"],
   // Child sexual abuse
   ["పోక్సో", "pocso"],
@@ -364,6 +372,10 @@ const TELUGU: [string, string][] = [
   ["భార్య|bharya", "wife"],
   // What the question asks for
   ["శిక్ష|జైలు|జరిమానా|siksha", "punishment"],
+  ["ఎంత కాలం*|ఎంతకాలం*|ఎన్ని రోజు*|ఎన్ని నెల*|గడువు", "how long"],
+  ["పొందవచ్చా|పొందవచ్చు|కోరవచ్చా|కోరవచ్చు", "who can"],
+  ["ఎవరు నమోదు|ఎవరు చేయవచ్చు", "who can file"],
+  ["ఎవరు తెలియజేయాలి|ఎవరు ఫిర్యాదు చేయాలి|తప్పనిసరిగా తెలియజేయాలి|తప్పనిసరిగా తెలియజేయాలా", "must report"],
   ["హెల్ప్లైన్|నంబర్|నెంబర్", "helpline"],
   ["కాపీ|నకలు", "copy"],
   ["సాక్ష్య|ఆధారాలు", "evidence"],
