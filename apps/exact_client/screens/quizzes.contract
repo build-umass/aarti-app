@@ -1,4 +1,4 @@
-use { Quiz, Answer, quizText, topicsOf, chosenFor, done, percent } from "../shapes.contract"
+use { Quiz, Answer, quizText, topicsOf, chosenFor, done, percent, ReadingColumn } from "../shapes.contract"
 use { ProgressBar } from "../ui.contract"
 
 type Topic = {
@@ -26,7 +26,7 @@ component Quizzes:
     expanded = expanded == id ? 0 : id
   view:
     scroll(position="absolute", inset=0, background-color="neutral.page"):
-      column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", font-size="max(14px, 0.875rem)"):
+      column(class=ReadingColumn, font-size="max(14px, 0.875rem)"):
         column(margin-bottom=20):
           text(t("quiz.select_topic_label"), font-size="max(16px, 1rem)", font-weight=500, margin-bottom=8, color="gray.n700")
           scroll(overflow-x="auto", overflow-y="hidden", scrollbar-width="none", flex-shrink=0):
@@ -37,7 +37,7 @@ component Quizzes:
                   text(item.label, font-size="max(14px, 0.875rem)", font-weight=500, white-space="nowrap", color=(on ? "neutral.white" : "gray.n600"))
         column(margin-bottom=24):
           ProgressBar(value=percent(correct, shown.length), track="gray.n200", label=t("quiz.correct"))
-        column(margin-bottom=20, padding=12, border-radius=8, background-color="neutral.white", box-shadow="0 1px 1px rgba(0, 0, 0, 0.05)"):
+        column(class=Card, margin-bottom=20, padding=12):
           text(t("quiz.questions_completed", completed=completed, total=shown.length), font-size="max(16px, 1rem)", font-weight=500, color="gray.n700", testId="quiz-completed")
           if reviewing:
             text(t("quiz.review_note"), margin-top=4, font-size="max(14px, 0.875rem)", font-style="italic", color="gray.n500", testId="quiz-review")
@@ -52,13 +52,13 @@ component QuizCard(quiz: Quiz, chosen: string, reviewing: bool, open: bool, mark
   derive right = chosen == quiz.correctAnswer
   view:
     column(margin-bottom=12):
-      row(align-items="center", border-radius=8, background-color="neutral.white", box-shadow="0 1px 1px rgba(0, 0, 0, 0.05)"):
+      row(class=Card, align-items="center"):
         button(press=toggle(quiz.id), aria-expanded=open, testId=`quiz-${quiz.id}`, appearance="none", flex=1, min-width=0, padding=16, text-align="left"):
           text(words.title, font-size="max(14px, 0.875rem)", font-weight=500, color="neutral.black")
         button(press=bookmark(quiz.id), aria-pressed=marked, aria-label=t("content.bookmark_label", title=words.title), testId=`bookmark-${quiz.id}`, appearance="none", flex-shrink=0, padding=16):
           image((marked ? "symbol:bookmark-fill" : "symbol:bookmark"), alt="", width=20, height=20, color=(marked ? "quiz.bookmark" : "gray.n400"))
       if open:
-        column(margin-top=8, padding=16, border-radius=8, background-color="neutral.white", box-shadow="0 1px 1px rgba(0, 0, 0, 0.05)"):
+        column(class=Card, margin-top=8, padding=16):
           text(words.question, font-size="max(14px, 0.875rem)", margin-bottom=16, color="gray.n800")
           column(gap=8, role="group", aria-label=words.question):
             for option, i in quiz.options key=option:
@@ -67,11 +67,12 @@ component QuizCard(quiz: Quiz, chosen: string, reviewing: bool, open: bool, mark
               let bad = chosen == option && !right
               button(press=answer(quiz.id, option), disabled=locked, aria-pressed=(chosen == option), aria-label=(good ? `${label}, ${t("quiz.correct")}` : bad ? `${label}, ${t("quiz.incorrect")}` : label), testId=`option-${quiz.id}-${i}`, appearance="none", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="space-between", padding=12, border-radius=8, background-color=(good ? "quiz.right" : bad ? "quiz.wrong" : "neutral.page"), opacity=(locked ? 0.7 : 1)):
                 text(label, flex=1, min-width=0, text-align="left", font-size="max(14px, 0.875rem)", color="gray.n700")
-                if good:
-                  text("✓", font-size="max(20px, 1.25rem)", font-weight=700, margin="0 4px", color="brand.green", testId=`mark-${quiz.id}-${i}`)
-                elif bad:
-                  text("✗", font-size="max(20px, 1.25rem)", font-weight=700, margin="0 4px", color="brand.error", testId=`mark-${quiz.id}-${i}`)
+                if good || bad:
+                  text((good ? "✓" : "✗"), font-size="max(20px, 1.25rem)", font-weight=700, margin="0 4px", color=(good ? "brand.green" : "brand.error"), testId=`mark-${quiz.id}-${i}`)
           if answered:
-            column(role="status", margin-top=16, padding=12, border-radius=8, border-left="4px solid #3b82f6", background-color="quiz.feedback"):
+            column(role="status", margin-top=16, padding=12, border-radius=8, border-left="4px solid quiz.selected", background-color="quiz.feedback"):
               text(right ? t("quiz.correct") : t("quiz.incorrect"), font-size="max(13px, 0.8125rem)", font-weight=600, margin-bottom=6, color=(right ? "brand.green" : "brand.error"), testId=`verdict-${quiz.id}`)
               text(words.feedback, font-size="max(14px, 0.875rem)", line-height=1.43, color="quiz.feedback-ink", testId=`feedback-${quiz.id}`)
+
+style Card:
+  border-radius=8 background-color="neutral.white" box-shadow="0 1px 1px rgba(0, 0, 0, 0.05)"

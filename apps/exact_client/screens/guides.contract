@@ -1,11 +1,8 @@
+use { Words, say, ReadingColumn } from "../shapes.contract"
 use { ListenButton } from "./voice.contract"
+
 // Every guide ships with the app, in both languages, so it opens offline.
 // `reviewed` turns true only when a lawyer has signed the guide off.
-type Words = {
-  en: string,
-  te: string,
-}
-
 type Step = {
   id: string,
   title: Words,
@@ -26,8 +23,6 @@ type GuideEntry = {
 
 data guides: GuideEntry[16] from "../data/guides.json"
 
-fn say(words: Words, telugu: bool) -> string = telugu ? words.te : words.en
-
 // The name for the header, or "" for an address that has no guide.
 fn guideTitle(id: string, telugu: bool) -> string = guides.filter(g => g.id == id).map(g => say(g.title, telugu)).join("")
 
@@ -36,7 +31,7 @@ component Guides(help: action()):
   derive telugu = clock.resolvedLocale == "te"
   view:
     scroll(position="absolute", inset=0, background-color="neutral.white", testId="guides"):
-      column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", gap=12):
+      column(class=ReadingColumn, gap=12):
         DangerCard(help=help)
         text(t("guides.intro"), role="heading", aria-level=2, margin-top=8, font-size="max(20px, 1.25rem)", font-weight=600)
         column(role="list", gap=12):
@@ -60,10 +55,10 @@ component Guide(id: string, visit: string, help: action()):
   derive found = guides.find(g => g.id == id)
   view:
     scroll(position="absolute", inset=0, background-color="neutral.page", testId="guide"):
-      column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", gap=12, color="neutral.ink"):
+      column(class=ReadingColumn, gap=12, color="neutral.ink"):
+        DangerCard(help=help)
         match found:
           case some(g):
-            DangerCard(help=help)
             for s, i in g.steps key=s.id:
               column(padding=16, box-sizing="border-box", gap=8, border-radius=12, border-width=1, border-style="solid", border-color="gray.n200", background-color="neutral.white"):
                 text(t("guides.step", number=i + 1, total=g.steps.length), font-size="max(14px, 0.875rem)", font-weight=600, color="brand.primary")
@@ -81,7 +76,6 @@ component Guide(id: string, visit: string, help: action()):
               text(t("guides.unreviewed"), class=Note, testId="guide-unreviewed")
             text(t("guides.source", name=say(g.source, telugu)), class=Note, testId="guide-source")
           case none:
-            DangerCard(help=help)
             text(t("guides.not_found"), role="heading", aria-level=2, margin-top=8, font-size="max(20px, 1.25rem)", font-weight=700, testId="guide-missing")
             link(t("guides.all"), href=path("guides"), padding="12px 0", font-size="max(16px, 1rem)", color="neutral.link", testId="guide-all")
 

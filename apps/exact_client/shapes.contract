@@ -1,4 +1,12 @@
-// Records, bundled content and pure helpers shared by every screen.
+// Records, bundled content, pure helpers and one style shared by every screen.
+
+// A text of the guides or helplines, which always have both languages.
+type Words = {
+  en: string,
+  te: string,
+}
+
+fn say(words: Words, telugu: bool) -> string = telugu ? words.te : words.en
 
 // A question's text in one language. The options keep the order of the quiz's own.
 type QuizText = {
@@ -67,9 +75,6 @@ fn englishResource(r: Resource) -> ResourceText = ResourceText(topic=r.topic, ti
 
 fn resourceText(r: Resource, language: string) -> ResourceText = match r.te { case some(te) => language == "te" ? te : englishResource(r), case none => englishResource(r) }
 
-// The article made from a document, by the exact title that chat shows as its source.
-fn articleFor(document: string) -> Resource? = document == "" ? none : resources.find(r => r.document == document)
-
 // The first question of each topic, in the order of the data.
 fn topicsOf(items: Quiz[64]) -> Quiz[64] = items.filter(q => items.find(o => o.topic == q.topic)?.id == some(q.id))
 
@@ -78,13 +83,13 @@ fn chosenFor(quiz: Quiz, answers: Answer[64]) -> string = answers.find(a => a.id
 
 fn done(quiz: Quiz, answers: Answer[64]) -> bool = chosenFor(quiz, answers) != ""
 
+// The centered column of a page for reading, no wider than its lines should be.
+style ReadingColumn:
+  width="100%" max-width=672 margin="0 auto" padding=16 box-sizing="border-box"
+
 // A record from the backend has no Telugu, and a translation can fall out of step.
 assert quizText(Quiz(id=1, topic="T", title="A", question="Q", options=["x", "y"], correctAnswer="x", feedback="F"), "te").title === "A"
 
 assert quizText(Quiz(id=1, topic="T", title="A", question="Q", options=["x", "y"], correctAnswer="x", feedback="F", te=some(QuizText(topic="T", title="B", question="Q", options=["y"], feedback="F"))), "te").title === "A"
 
 assert resourceText(Resource(id="1", title="A", sections=[Section(content="C")]), "te").title === "A"
-
-assert articleFor("Stalking FAQ")?.id === some("stalking")
-
-assert articleFor("") === none

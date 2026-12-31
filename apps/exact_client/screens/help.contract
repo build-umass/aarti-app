@@ -1,12 +1,8 @@
+use { Words, say, ReadingColumn } from "../shapes.contract"
 use { LightStatusBar } from "../status.contract" by platform
 
 // Numbers ship with the app and never come from the network. `verified` is for
 // staff sign-off, so no screen shows it: a warning could stop someone calling.
-type Words = {
-  en: string,
-  te: string,
-}
-
 type Helpline = {
   number: string,
   name: Words,
@@ -44,20 +40,20 @@ component Help:
           image("symbol:back", alt="", width=24, height=24)
         text(t("help.title"), role="heading", aria-level=1, flex=1, min-width=0, font-size="max(22px, 1.375rem)", font-weight=700, color="brand.on-primary")
       scroll(flex=1, min-height=0):
-        column(width="100%", max-width=672, margin="0 auto", padding=16, box-sizing="border-box", gap=12):
+        column(class=ReadingColumn, gap=12):
           for line, i in helplines key=line.number:
             HelplineCard(line=line, first=(i == 0), telugu=telugu, copied=(copied == line.number), copy=copy)
           text(t("help.no_phone"), font-size="max(14px, 0.875rem)", line-height=1.5, color="gray.n700")
           text(t("help.privacy"), font-size="max(14px, 0.875rem)", line-height=1.5, color="gray.n700", testId="help-privacy")
 
 component HelplineCard(line: Helpline, first: bool, telugu: bool, copied: bool, copy: action(string)):
-  derive name = telugu ? line.name.te : line.name.en
-  derive hours = telugu ? line.hours.te : line.hours.en
+  derive name = say(line.name, telugu)
+  derive hours = say(line.hours, telugu)
   view:
     column(padding=16, box-sizing="border-box", gap=6, border-radius=12, background-color="neutral.white", border-style="solid", border-width=(first ? 2 : 1), border-color=(first ? "brand.primary" : "gray.n200")):
       text(name, role="heading", aria-level=2, font-size=(first ? "max(20px, 1.25rem)" : "max(16px, 1rem)"), font-weight=700)
       text(line.number, user-select="text", font-size=(first ? "max(48px, 3rem)" : "max(28px, 1.75rem)"), line-height=1.2, font-weight=700, color="brand.primary", testId=`number-${line.number}`)
-      text((telugu ? line.about.te : line.about.en), font-size="max(15px, 0.9375rem)", line-height=1.5, color="gray.n700")
+      text(say(line.about, telugu), font-size="max(15px, 0.9375rem)", line-height=1.5, color="gray.n700")
       if hours != "":
         text(hours, font-size="max(14px, 0.875rem)", color="gray.n600")
       row(gap=8, margin-top=6, flex-wrap="wrap"):

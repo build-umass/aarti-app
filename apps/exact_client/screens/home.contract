@@ -1,4 +1,5 @@
 use { Quiz, Answer, done, percent } from "../shapes.contract"
+use { Bar } from "../ui.contract"
 use { FeatureIcon } from "./onboarding.contract"
 use { PrivacyIntro } from "./privacy.contract"
 
@@ -50,14 +51,7 @@ component Home:
                 `${completion}%`, font-size="max(20px, 1.25rem)", font-weight=700, color="brand.primary",
                 testId="home-percent"
               )
-            view(
-              role="progressbar", aria-label=t("home.progress.overall_completion"),
-              aria-valuenow=completion, aria-valuemin=0, aria-valuemax=100, height=8,
-              border-radius=4, overflow="hidden", background-color="neutral.divider"
-            ):
-              view(
-                width=`${completion}%`, height="100%", border-radius=4, background-color="brand.primary"
-              )
+            Bar(value=completion, track="neutral.divider", label=t("home.progress.overall_completion"))
 
         column(margin-bottom=20):
           text(t("home.explore_title"), class=SectionTitle, role="heading", aria-level=2)

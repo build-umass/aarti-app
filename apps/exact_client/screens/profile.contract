@@ -29,11 +29,9 @@ component Profile:
             button(appearance="none", commandfor="language", command="show-modal", aria-haspopup="dialog", background-color="brand.pink", padding="12px 32px", min-width=150, max-width="100%", box-sizing="border-box", border-radius=25, box-shadow="0 2px 3px #00000026", testId="language-button"):
               text((telugu ? "తెలుగు" : "English"), font-size="max(16px, 1rem)", font-weight=600, color="neutral.white", text-align="center")
           row(role="group", margin="20px 24px 0 24px"):
-            button(appearance="none", press=show("quizzes"), aria-pressed=!reading, flex=1, min-width=0, testId="stats-quizzes"):
-              text(t("profile.tabs.quizzes"), font-size="max(24px, 1.5rem)", text-align="center", overflow-wrap="anywhere", color=(reading ? "neutral.black" : "brand.pink"))
+            StatsTab(label=t("profile.tabs.quizzes"), on=!reading, press=show("quizzes"), id="stats-quizzes")
             view(width=2, background-color="gray.n300")
-            button(appearance="none", press=show("resources"), aria-pressed=reading, flex=1, min-width=0, testId="stats-resources"):
-              text(t("profile.tabs.resources"), font-size="max(24px, 1.5rem)", text-align="center", overflow-wrap="anywhere", color=(reading ? "brand.pink" : "neutral.black"))
+            StatsTab(label=t("profile.tabs.resources"), on=reading, press=show("resources"), id="stats-resources")
           column(margin=20, min-height=300, padding="5px 20px 10px 20px", box-sizing="border-box", border-radius=20, background-color="neutral.divider", box-shadow="0 1px 1px #0000000d"):
             if reading:
               // Nothing records what was read, so this counts what there is.
@@ -45,24 +43,29 @@ component Profile:
                 for topic in topicsOf(quizzes) key=topic.topic:
                   text(`• ${t("profile.stats.by_topic", topic=quizText(topic, t("content.language")).topic, completed=finished.filter(q => q.topic == topic.topic).length, total=quizzes.filter(q => q.topic == topic.topic).length)}`, color="neutral.black", font-size="max(20px, 1.25rem)", testId=`topic-stat-${topic.topic}`)
 
+component StatsTab(label: string, on: bool, press: action(), id: string):
+  view:
+    button(appearance="none", press=press, aria-pressed=on, flex=1, min-width=0, testId=id):
+      text(label, font-size="max(24px, 1.5rem)", text-align="center", overflow-wrap="anywhere", color=(on ? "brand.pink" : "neutral.black"))
+
 // The app draws this at its root. iPhone centers the box in the window but
 // counts from the container that declares it, so under the header it sits too high.
 component LanguageDialog:
   resource clock = exactTime()
   derive telugu = clock.resolvedLocale == "te"
   // The app keeps the chosen language for the next launch.
-  action english:
-    setLocale("en")
-    close("language")
-  action teluguChosen:
-    setLocale("te")
+  action choose(language: string):
+    setLocale(language)
     close("language")
   view:
     dialog(id="language", closedby="any", aria-label=t("profile.language.title"), position="absolute", inset=0, margin="auto", width=280, height="fit-content", box-sizing="border-box", padding=24, border="none", border-radius=16, background-color="neutral.white", color="neutral.ink", box-shadow="0 4px 8px #00000040", testId="language-dialog"):
       ::backdrop:
         background-color="scrim.dialog"
       text(t("profile.language.title"), color="neutral.ink", font-size="max(20px, 1.25rem)", font-weight=700, margin-bottom=16, text-align="center")
-      button(appearance="none", press=english, aria-pressed=!telugu, width="100%", box-sizing="border-box", margin="4px 0", padding="14px 20px", border-radius=8, background-color=(telugu ? "neutral.card" : "brand.pink"), testId="language-en"):
-        text("English", lang="en", font-size="max(16px, 1rem)", font-weight=(telugu ? 500 : 600), text-align="center", color=(telugu ? "neutral.ink" : "neutral.white"))
-      button(appearance="none", press=teluguChosen, aria-pressed=telugu, width="100%", box-sizing="border-box", margin="4px 0", padding="14px 20px", border-radius=8, background-color=(telugu ? "brand.pink" : "neutral.card"), testId="language-te"):
-        text("తెలుగు", lang="te", font-size="max(16px, 1rem)", font-weight=(telugu ? 600 : 500), text-align="center", color=(telugu ? "neutral.white" : "neutral.ink"))
+      LanguageOption(name="English", language="en", on=!telugu, press=choose("en"))
+      LanguageOption(name="తెలుగు", language="te", on=telugu, press=choose("te"))
+
+component LanguageOption(name: string, language: string, on: bool, press: action()):
+  view:
+    button(appearance="none", press=press, aria-pressed=on, width="100%", box-sizing="border-box", margin="4px 0", padding="14px 20px", border-radius=8, background-color=(on ? "brand.pink" : "neutral.card"), testId=`language-${language}`):
+      text(name, lang=language, font-size="max(16px, 1rem)", font-weight=(on ? 600 : 500), text-align="center", color=(on ? "neutral.white" : "neutral.ink"))
