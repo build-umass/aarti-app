@@ -155,7 +155,7 @@ component Chat:
                 box(style=[Dot, Second])
                 box(style=[Dot, Third])
             elif m.kind == "source":
-              column(role="group", aria-label=`${t("chat.source_label")}: ${m.title}`, testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
+              column(role="group", aria-label=t("chat.source_label"), testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
                 row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
                   image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
                   text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
@@ -186,5 +186,5 @@ component Chat:
       row(align-items="center", padding=8, border-top="1px solid #e5e5ea", background-color="neutral.white"):
         input(id="chat-input", testId="chat-input", value=draft, input=edit, submit=post, disabled=waiting, placeholder=(waiting ? t("chat.thinking_placeholder") : t("chat.input_placeholder")), aria-label=t("chat.input_placeholder"), enterkeyhint="send", flex=1, min-width=0, padding="10px 12px", border="none", border-radius=20, font-size=16, color="neutral.black", background-color=(waiting ? "neutral.card" : "#f1f1f1"))
         MicButton(result=heard)
-        button(press=post, disabled=waiting, aria-label="Send", testId="chat-send", appearance="none", margin-left=8, padding=8, opacity=(waiting ? 0.5 : 1)):
+        button(press=post, disabled=waiting, aria-label=t("chat.send"), testId="chat-send", appearance="none", margin-left=8, padding=8, opacity=(waiting ? 0.5 : 1)):
           image("symbol:send", alt="", width=24, height=24, color=(waiting ? "gray.n300" : "brand.pink"))

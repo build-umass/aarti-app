@@ -1,6 +1,7 @@
 {
   "chat.initial_message": "Hey my name is Aarti! Here to help you find the resources you need! What do you have on your mind?",
   "chat.input_placeholder": "Type a message...",
+  "chat.send": "Send",
   "chat.thinking_placeholder": "Aarti is thinking...",
   "chat.source_label": "From Aarti's documents",
   "chat.no_match": "I couldn't find anything about that in Aarti's documents. Try asking in different words, or look in Resources.",

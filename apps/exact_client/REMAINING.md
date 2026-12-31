@@ -37,7 +37,10 @@ Tried on 2026-12-31 on a Pixel 8 with Android 16, and working:
 - PIN set, wrong PIN, lock on opening and after 30 seconds, and after the cover
 - Listen (warning and Stop) and refusing the microphone, plain icon, Telugu screens, large text, blocked screenshots and a black app switcher card
 
-Not tried there: a typed Telugu question, voice typing, rename, resets, removing the PIN. Nobody has listened to the sound.
+- Rename (and an empty name refused), quiz reset, deleting bookmarks, removing the PIN, two PINs that differ, and Forgot PIN, which erases everything
+- Three pasted Telugu questions: a passage, the urgent card and no match
+
+Not tried there: typing on a Telugu keyboard, voice typing, changing the PIN. Nobody has listened to the sound.
 
 - [ ] With the plain icon on, Android's app switcher still shows the Aarti icon. Exact has no setting for it.
 - [ ] Homebrew's Kotlin 2.5.0 does not compile Exact 3 without a small fix in Exact (`ImageStore.kt`, `HoverLook.kt`). Until Exact has it, an Android build with that Kotlin needs the fix.
