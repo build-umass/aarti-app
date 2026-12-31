@@ -1,6 +1,6 @@
 # Aarti, on Exact
 
-The Aarti mobile client written in Contract, for the [Exact](https://exact.expo.dev) framework. The Expo original is in `../mobile_client`.
+The Aarti mobile client written in Contract, for the [Exact](https://exact.expo.dev) framework. It replaced an Expo app, which is in git history at `ffbcd63` under `apps/mobile_client`.
 
 | Path | Holds |
 | --- | --- |
@@ -50,4 +50,4 @@ exact --static-web build . --out dist
 
 `app.ts` needs the [TypeScript tools](https://exact.expo.dev/docs/start.md#typescript-tools).
 
-`assets/aarti-icon-opaque.png` is `../mobile_client/assets/images/aarti-logo-app-icon.png` flattened on white, because iOS refuses an icon with transparency.
+`assets/aarti-icon-opaque.png` is the old Expo app's `aarti-logo-app-icon.png` flattened on white, because iOS refuses an icon with transparency.

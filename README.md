@@ -1,24 +1,24 @@
 # Aarti
 
-Aarti is a quiz-based learning app with an AI chatbot that answers questions from a local knowledge base. It is a monorepo with three apps:
+Aarti is a learning app with quizzes, articles, step-by-step guides, helplines and a chat that answers from documents stored on the phone, in English and Telugu. It is a monorepo with three apps:
 
 | App | Path | Stack | Default port |
 |-----|------|-------|--------------|
-| Mobile client | `apps/mobile_client` | Expo SDK 57 (React Native 0.86), expo-sqlite, expo-router | 8081 |
+| Mobile client | `apps/exact_client` | [Exact](https://exact.expo.dev), for iOS, Android and web | |
 | Backend | `apps/backend` | Express 5, Mongoose 9, MongoDB | 3002 |
 | Admin client | `apps/admin_client` | Next 16, React 19, Tailwind 4, JWT auth | 3000 |
 
-The mobile app is offline-first. It stores quizzes, progress, bookmarks, and the chatbot's knowledge base in a local SQLite database. The backend centralizes quiz content for the admin dashboard. Shared TypeScript interfaces live in `types/index.ts`.
+The mobile app is offline-first: its content is bundled and the chat searches it on the device. The backend holds quizzes and resources for the admin dashboard. `types/index.ts` holds the interfaces that the admin client imports.
 
 ## Prerequisites
 
 - Node.js 20+ and npm
-- For native builds: Android Studio or Xcode. The web build needs neither.
+- For the mobile app: the Exact CLI and its TypeScript tools ([start guide](https://exact.expo.dev/docs/start.md)), plus Xcode for iOS or the Android SDK for Android
 
 ## Install
 
 ```bash
-(cd apps/mobile_client && npm i) && (cd apps/admin_client && npm i) && (cd apps/backend && npm i)
+(cd apps/admin_client && npm i) && (cd apps/backend && npm i)
 ```
 
 ## Environment variables
@@ -48,29 +48,15 @@ Generate the password hash from the admin folder. The output already escapes `$`
 node -e 'console.log(require("bcrypt").hashSync("your-password", 10).replaceAll("$", "\\$"))'
 ```
 
-**Mobile client.** Create `.env` in `apps/mobile_client` (optional; only for the chatbot):
-
-```
-EXPO_PUBLIC_GOOGLE_GEMINI_API_KEY=<your-google-ai-api-key>
-```
-
-Without a key the app runs normally, and the chat replies with a not-configured message.
+**Mobile client.** It needs no keys. `AARTI_CONTENT_URL` in `apps/exact_client/.env` turns on content updates; leave it off for now, for the reasons in `apps/exact_client/REMAINING.md`.
 
 ## Run
 
-Mobile (web):
+Mobile:
 
 ```bash
-cd apps/mobile_client
-npx expo start        # press w for web, or scan the QR code with Expo Go
-```
-
-Mobile (native):
-
-```bash
-cd apps/mobile_client
-npx expo prebuild
-npx expo run:android   # or: npx expo run:ios
+cd apps/exact_client
+exact dev web          # or: exact dev ios, exact dev android
 ```
 
 Backend:
@@ -94,34 +80,25 @@ Run these from each app folder unless noted.
 
 | Check | Command | Where |
 |-------|---------|-------|
-| Types (mobile) | `npx tsc --noEmit` | `apps/mobile_client` |
+| Mobile compile | `exact check`, then `exact check ios`, `android` and `web` | `apps/exact_client` |
 | Types (admin) | `npx tsc --noEmit` | `apps/admin_client` |
 | Backend build | `npm run build` | `apps/backend` |
-| Tests | `npx jest --ci` | `apps/mobile_client` |
+| Mobile tests | `exact test tests` | `apps/exact_client` |
+| Mobile tests (iOS) | `exact test tests-ios --target ios` | `apps/exact_client` |
 | Tests (backend) | `npm test` | `apps/backend` |
-| Lint (mobile) | `npm run lint` | `apps/mobile_client` |
 | Lint (admin) | `npm run lint` | `apps/admin_client` |
-| Expo health | `npx expo-doctor` | `apps/mobile_client` |
-| Production web bundle | `npx expo export --platform web` | `apps/mobile_client` |
 | Production admin build | `npm run build` | `apps/admin_client` |
 | Dependency gate | `node scripts/check-unused-deps.mjs` | repo root |
 
-The dependency gate fails when a package in any `package.json` has no import evidence in its app's source and no entry in the script's keep-list. `npx expo install --fix` keeps Expo packages aligned with the installed SDK.
+The dependency gate fails when a package in any `package.json` has no import evidence in its app's source and no entry in the script's keep-list.
 
-## Verify in a browser
+## Verify in the app
 
-After changing the mobile app, exercise it the way a user would before calling the work done. Serve the production export rather than the dev server; the dev server can fail with a Metro `Worker chunk not found` error in expo-sqlite on SDK 57, and the export contains that worker chunk.
-
-```bash
-cd apps/mobile_client
-npx expo export --platform web
-npx expo serve --port 8081     # keep this process running
-```
-
-Then open http://localhost:8081 in a browser. A complete pass covers onboarding (enter a name, Get Started), one quiz answer (Capital Cities accepts `Paris`; completion moves to 25%), the resources list and a detail page with back navigation, and the chat tab (it renders and, without an API key, replies with a not-configured message).
-
-Agents can drive the same flow headlessly. The project skill at `.opencode/skills/verify-aarti-web/` contains the full procedure, the launch scripts, and a feature map under `features/` that defines what a complete proof covers. Screenshots and transcripts belong in `.verify/evidence/`.
+After changing the mobile app, use it the way a person would on the platforms you changed. A full pass covers onboarding, a quiz answer, an article and a guide, a chat question that finds a passage and one that does not, Get help now, and the X that hides the app. Never press Call on a helpline while testing.
 
 ## More documentation
 
-Deeper guides live in `docs/`: database and service design (`database-services.md`, `service-architecture.md`), naming conventions (`field-naming-conventions.md`), internationalization (`i18n-guide.md`), local setup and troubleshooting (`run-locally.md`, `troubleshooting.md`), and Expo SQLite web notes (`web-support_expo_sqlite.md`). The chatbot's setup and roadmap live in `apps/mobile_client/RAG_SETUP.md` and `apps/mobile_client/NEXT_STEPS.md`. `CLAUDE.md` and `AGENTS.md` at the repo root carry the conventions agents and contributors are expected to follow.
+- `apps/exact_client/README.md`: how the mobile app is built, and its commands
+- `apps/exact_client/REMAINING.md`: what is left before release
+- `docs/run-locally.md` and `docs/develop.md`: local setup and contributing
+- `CLAUDE.md` and `AGENTS.md`: conventions for agents and contributors

@@ -1,6 +1,6 @@
 # What is left to do
 
-Updated 2026-12-31. The Expo app in `apps/mobile_client` is unchanged.
+Updated 2026-12-31. The old Expo app, `apps/mobile_client`, was removed from this branch that day; `ffbcd63` is the last commit with it.
 
 ## Finish the build
 
@@ -42,8 +42,11 @@ Tried on 2026-12-31 on a Pixel 8 with Android 16, and working:
 
 Not tried there: typing on a Telugu keyboard, voice typing, changing the PIN. Nobody has listened to the sound.
 
-- [ ] With the plain icon on, Android's app switcher still shows the Aarti icon. Exact has no setting for it.
-- [ ] Homebrew's Kotlin 2.5.0 does not compile Exact 3 without a small fix in Exact (`ImageStore.kt`, `HoverLook.kt`). Until Exact has it, an Android build with that Kotlin needs the fix.
+- Decided 2026-12-31: Aarti stays out of Android's recent apps once the user leaves it. This helps privacy, since someone looking through recent apps does not see it. It is not a setting of ours: it comes from how Exact opens an app with alternate icons, and is probably a bug there. We have not reported it.
+- [ ] After each Exact update, leave Aarti and open recent apps. If Aarti shows there, Exact has changed this, and we need our own way to hide it.
+- [ ] With the plain icon on, the app switcher still shows the Aarti icon while Aarti is open. Exact has no setting for it. This matters more if Aarti ever shows in recent apps again.
+- [ ] Update Exact. Its `main` now compiles with Homebrew's Kotlin 2.5.0 (expo/exact#17625, merged 2026-12-31). The copy used here is older and needs that fix by hand (`ImageStore.kt`, `HoverLook.kt`).
+- [ ] Back on the first screen closes Aarti and loses the open chat until Exact is updated. The fix is merged (expo/exact#17626, 2026-12-31). Aarti built with Exact `4670aec7e`, which has it, passed on the emulator and the iPhone simulator.
 
 ## Test on real phones
 
