@@ -16,7 +16,8 @@ import documents from "./data/documents.json"
 
 export type Passage = { found: boolean; title: string; text: string }
 
-type Section = { text: string; heading: string; counts: Map<string, number>; length: number }
+type Document = { title: string; content: string; te: string }
+type Section = { heading: string; counts: Map<string, number>; length: number }
 type Rule = {
   /** One phrase from every group must occur, in any order. */
   all: string[][]
@@ -214,6 +215,10 @@ const TOPICS: Topic[] = [
     list("photo|video|nude"),
     list("blackmail|leak|threat|without my consent|without my permission|morph|made viral"),
   ] },
+  // Someone else does it: "how do I share my photos online" is no abuse.
+  { title: "cyber", weight: 2, not: list("wedding|birthday|how do i share|how to share|how do i post|how to post|how do i upload"), all: [
+    list("photo|video"), list("share|post|upload|viral"), list("someone|somebody|he|she|they|a man|a boy|my ex"), list("my|me|her|our"),
+  ] },
 
   { title: "child sexual abuse", weight: 3, all: [list(
     "child sexual abuse|child abuse|pocso|child porn|child pornography|child molestation|child molester|pedophile|paedophile",
@@ -238,6 +243,7 @@ const TOPICS: Topic[] = [
     "child marriage|child bride|early marriage|marriageable age|marriage age|age of marriage|age for marriage|legal age to marry|minimum age to marry|age to get married|old enough to marry|marry a child",
   )] },
   { title: "child marriage", weight: 2.6, all: [list(SCHOOL_AGE), list("marriage|bride|engagement|engaged")] },
+  { title: "child marriage", weight: 2.6, not: list("did"), all: [list("marriage"), list("legal age|minimum age|right age|correct age|what age|which age|how old must|how old should|how old do")] },
 
   { title: "abandonment", weight: 1.8, not: list("gift|message|note"), all: [
     list("husband|spouse"),
@@ -277,6 +283,7 @@ const INTENTS: { any: string[]; add: string }[] = [
   { any: list("how old|age|minimum age"), add: "legal age" },
   { any: list("types|kinds|forms|examples|count as|counts as"), add: "types forms constitutes" },
   { any: list("who can|who is allowed|can a witness|can anyone"), add: "who who" },
+  { any: list("can my mother|can my sister|can my daughter|can my mother in law|can i get protection|also get protection"), add: "who who" },
   { any: list("copy"), add: "copy copy" },
   { any: list("fir online|online fir|e fir"), add: "electronic online" },
   { any: list("must employer|should employer|employer responsibilities|employer duties"), add: "employer responsibilities" },
@@ -306,6 +313,7 @@ const ACTION_HEADINGS = [
 const TELUGU: [string, string][] = [
   // Filing an FIR
   ["ఎఫ్ఐఆర్|ఎఫ్ఐర్|ఎఫ్ ఐ ఆర్|ప్రథమ సమాచార నివేదిక", "fir"],
+  ["నమోదు|namodu", "file"],
   ["పోలీసు|పోలీస్|policelu|policelaku", "police"],
   ["ఫిర్యాద|కంప్లైంట్|కంప్లయింట్|firyadu|phiryadu", "complaint"],
   ["నిరాకరి*|తీసుకోవడం లేదు|తీసుకోవట్లేదు|తీసుకోకపోతే|తీసుకోలేదు|నమోదు చేయడం లేదు|నమోదు చేయలేదు|నమోదు చేయకపోతే|నమోదు చేసుకోలేదు", "refuse"],
@@ -315,6 +323,7 @@ const TELUGU: [string, string][] = [
   ["బాల్యవివాహ|బాల్య వివాహ|బాల్య పెళ్లి|బాల వివాహ|balya vivaham|balya vivahalu|balyavivaham", "child marriage"],
   ["వివాహ|పెళ్లి|pelli|vivaham", "marriage"],
   ["మైనర్|చిన్న వయసు|చిన్న వయస్సు", "minor"],
+  ["చట్టపరమైన వయసు|చట్టపరమైన వయస్సు|చట్టబద్ధమైన వయసు|చట్టబద్ధమైన వయస్సు|కనీస వయసు|కనీస వయస్సు", "legal age"],
   ["వయసు|వయస్సు", "age"],
   // Domestic violence
   ["గృహహింస|గృహ హింస|కుటుంబ హింస|gruha himsa|griha himsa|gruha hinsa|griha hinsa", "domestic violence"],
@@ -326,12 +335,13 @@ const TELUGU: [string, string][] = [
   // Stalking
   ["స్టాకింగ్|వెంబడిస్తు*|వెంబడించ*|వెంటపడుతు*|వెంట పడుతు*", "stalking"],
   // Workplace harassment
-  ["పని ప్రదేశ|పనిప్రదేశ|పని స్థల|పనిచేసే చోట|పని చేసే చోట|కార్యాలయ|ఆఫీసు|ఆఫీస్", "workplace"],
+  ["పని చోట|పనిచోట|పని చేసే దగ్గర|పని ప్రదేశ|పనిప్రదేశ|పని స్థల|పనిచేసే చోట|పని చేసే చోట|కార్యాలయ|ఆఫీసు|ఆఫీస్", "workplace"],
   ["బాస్|యజమాని|మేనేజర్", "boss"],
   // Cyber abuse
   ["సైబర్ నేర|సైబర్ క్రైమ్|సైబర్ వేధింపు", "cyber crime"],
   ["ఆన్లైన్|ఇంటర్నెట్|వాట్సాప్|ఫేస్బుక్|ఇన్స్టాగ్రామ్|సైబర్", "online"],
   ["ఫోటో|ఫొటో", "photo"],
+  ["పంచుతు*|పంచుకుంటు*|షేర్ చేస్తు*|షేర్ చేసా*|షేర్ చేశా*|పోస్ట్ చేస్తు*|పోస్ట్ చేసా*|పోస్ట్ చేశా*", "someone share"],
   ["బ్లాక్మెయిల్", "blackmail"],
   // Child sexual abuse
   ["పోక్సో", "pocso"],
@@ -362,6 +372,10 @@ const TELUGU: [string, string][] = [
   ["భార్య|bharya", "wife"],
   // What the question asks for
   ["శిక్ష|జైలు|జరిమానా|siksha", "punishment"],
+  ["ఎంత కాలం*|ఎంతకాలం*|ఎన్ని రోజు*|ఎన్ని నెల*|గడువు", "how long"],
+  ["పొందవచ్చా|పొందవచ్చు|కోరవచ్చా|కోరవచ్చు", "who can"],
+  ["ఎవరు నమోదు|ఎవరు చేయవచ్చు", "who can file"],
+  ["ఎవరు తెలియజేయాలి|ఎవరు ఫిర్యాదు చేయాలి|తప్పనిసరిగా తెలియజేయాలి|తప్పనిసరిగా తెలియజేయాలా", "must report"],
   ["హెల్ప్లైన్|నంబర్|నెంబర్", "helpline"],
   ["కాపీ|నకలు", "copy"],
   ["సాక్ష్య|ఆధారాలు", "evidence"],
@@ -551,7 +565,7 @@ function sectionsOf(content: string): Section[] {
     const counts = new Map<string, number>()
     for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1)
     for (const term of stems(heading)) counts.set(term, (counts.get(term) ?? 0) + HEADING_WEIGHT - 1)
-    return { text, heading, counts, length: terms.length }
+    return { heading, counts, length: terms.length }
   })
 }
 
@@ -584,27 +598,30 @@ function indexOfMax(values: number[]): number {
  * writes about themselves gets the section that says what to do or whom to call.
  * Otherwise it is the introduction, which defines the topic, with the section after it.
  */
-function bestSection(content: string, line: string, used: Set<string>): string {
-  const sections = sectionsOf(content)
+function bestSection(document: Document, line: string, used: Set<string>, telugu: boolean): string {
+  const sections = sectionsOf(document.content)
+  // The Telugu text has the same blocks in the same order.
+  const text = (from: number, to: number) => (telugu ? document.te : document.content).split("\n\n").slice(from, to).join("\n\n")
   const own = line.trim().split(" ").filter(term => !STOPWORDS.has(term) && !GENERIC.has(term) && !used.has(term))
   const wanted = INTENTS.filter(intent => matches(line, intent.any)).flatMap(intent => stems(intent.add))
   const scores = rank(sections, [...own, ...wanted])
   const best = indexOfMax(scores)
   const personal = matches(line, PERSONAL)
-  if (scores[+best] > 0 && !(personal && best === 0)) return sections[+best].text
+  if (scores[+best] > 0 && !(personal && best === 0)) return text(best, best + 1)
 
   if (personal) {
     for (const pattern of ACTION_HEADINGS) {
-      const action = sections.find(section => pattern.test(section.heading))
-      if (action !== undefined) return action.text
+      const action = sections.findIndex(section => pattern.test(section.heading))
+      if (action !== -1) return text(action, action + 1)
     }
   }
-  return sections.slice(0, 2).map(section => section.text).join("\n\n")
+  return text(0, 2)
 }
 
 // ---------------------------------------------------------------- Search
 
-export function findPassage(question: string): Passage {
+/** The title is always the English one: articles are linked by it. */
+export function findPassage(question: string, telugu = false): Passage {
   const line = lineOf(questionWords(question))
   const content = [...new Set(line.trim().split(" ").filter(term => term !== "" && !STOPWORDS.has(term)))]
   if (content.length === 0) return NOTHING
@@ -621,7 +638,7 @@ export function findPassage(question: string): Passage {
   if (weights[+topical] > 0) {
     const hits = pointing[+topical].flatMap(topic => topic.all.flat()).filter(phrase => line.includes(phrase))
     const used = new Set([...hits.flatMap(phrase => phrase.trim().split(" ")), ...TITLES[+topical]])
-    return { found: true, title: documents[+topical].title, text: bestSection(documents[+topical].content, line, used) }
+    return { found: true, title: documents[+topical].title, text: bestSection(documents[+topical], line, used, telugu) }
   }
 
   // 2. No topic: the documents' own words, such as "restitution of conjugal rights".
@@ -635,5 +652,5 @@ export function findPassage(question: string): Passage {
   const best = indexOfMax(scores)
   const second = Math.max(...scores.filter((_, i) => i !== best))
   if (scores[+best] === 0 || scores[+best] < second * MIN_LEAD) return NOTHING
-  return { found: true, title: documents[+best].title, text: bestSection(documents[+best].content, line, new Set()) }
+  return { found: true, title: documents[+best].title, text: bestSection(documents[+best], line, new Set(), telugu) }
 }

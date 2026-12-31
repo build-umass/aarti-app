@@ -260,3 +260,26 @@ export async function uploadResource(req: Request, res: Response) {
 }
 
 export const resourceUploadMiddleware = resourceUpload.single('pdf');
+
+/** Public and read-only. The app sends the version it has, and nothing about the person. */
+export async function getContent(req: Request, res: Response) {
+  try {
+    const content = await services.getPublicContent();
+
+    const tag = `"c${content.schema}-${content.version}"`;
+    res.set('ETag', tag);
+    res.set('Cache-Control', 'public, max-age=300');
+
+    // A browser adds Cache-Control: no-cache to a request that names a tag itself,
+    // and Express then never answers 304, so compare the tag here.
+    const known = (req.get('If-None-Match') ?? '').split(',').map((value) => value.trim().replace(/^W\//, ''));
+    if (known.includes(tag)) {
+      res.status(304).end();
+      return;
+    }
+    res.status(200).json(content);
+  } catch (error) {
+    console.error('Error getting the public content:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+}

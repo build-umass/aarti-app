@@ -29,7 +29,11 @@ Each app reads its own variables from a different file.
 
 ```
 MONGODB_URI=<your-mongodb-connection-string>
+JWT_SECRET=<the same random string as in the admin client>
+ADMIN_ORIGIN=<the admin site's address; http://localhost:3000 when unset>
 ```
+
+Without `JWT_SECRET`, or with a different one, the backend refuses every admin request. Only `GET /content`, which holds published items, is open to anyone. The sign-in cookie is `SameSite=Strict` and belongs to one host name, so serve the admin site and the backend from the same host (different ports or paths are fine), over HTTPS.
 
 **Admin client.** Create `.env.local` in `apps/admin_client`:
 
@@ -94,6 +98,7 @@ Run these from each app folder unless noted.
 | Types (admin) | `npx tsc --noEmit` | `apps/admin_client` |
 | Backend build | `npm run build` | `apps/backend` |
 | Tests | `npx jest --ci` | `apps/mobile_client` |
+| Tests (backend) | `npm test` | `apps/backend` |
 | Lint (mobile) | `npm run lint` | `apps/mobile_client` |
 | Lint (admin) | `npm run lint` | `apps/admin_client` |
 | Expo health | `npx expo-doctor` | `apps/mobile_client` |

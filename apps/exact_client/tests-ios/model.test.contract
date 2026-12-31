@@ -1,0 +1,98 @@
+// Written answers exist only on iOS, so this folder runs with --target ios.
+// "gemma#64" is the compiler's name for the stream in modelhost.ios.contract. When a test
+// says there is no such stream, look for the new number in hello.plan of an iOS build.
+stored username "Asha"
+stored onboarded true
+answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
+answer call "askGemma" with "**Dowry** is property."
+answer events "gemma#64" with [at 0 {"state":"ready","percent":0}]
+answer source "lookUp" with {"urgent": false, "found": true, "title": "Dowry FAQ", "text": "Dowry is property.\n\n- Cash"}
+
+test "a written answer says that it is one and stands below its passage":
+  at "/chatbot"
+  expect tree missing "generated-0"
+  clock settle
+  type "chat-input" "  What is dowry? "
+  tap "chat-send"
+  clock data
+  expect sent answerPrompt.0 == "What is dowry?"
+  expect sent answerPrompt.1 == "Dowry is property.\n\n- Cash"
+  expect text "source-text-2" == "Dowry is property.\n\n- Cash"
+  expect text "message-3" == "Dowry is property."
+  expect tree has "generated-3"
+
+test "an answer with a number of its own is not shown, but the passage is":
+  at "/chatbot"
+  answer call "askGemma" with "Call 1091."
+  clock settle
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect tree missing "generated-3"
+  expect tree missing "typing"
+  expect text "source-title-2" == "Dowry FAQ"
+
+test "the passage survives a model that fails":
+  at "/chatbot"
+  fail call "askGemma" as unavailable times 1
+  clock settle
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect text "source-title-2" == "Dowry FAQ"
+  expect enabled "chat-send"
+
+test "without a downloaded model nothing is asked of it":
+  at "/chatbot"
+  answer events "gemma#64" with [at 0 {"state":"absent","percent":0}]
+  clock settle
+  type "chat-input" "What is dowry?"
+  tap "chat-send"
+  clock data
+  expect text "source-title-2" == "Dowry FAQ"
+  expect sent askGemma times == 0
+
+test "the model gets no urgent message and no question without a passage":
+  at "/chatbot"
+  answer source "lookUp" with {"urgent": true, "found": true, "title": "Dowry FAQ", "text": "Contact the police."}
+  clock settle
+  type "chat-input" "He beats me for dowry"
+  tap "chat-send"
+  clock data
+  expect tree has "urgent-title-2"
+  answer source "lookUp" with {"urgent": false, "found": false, "title": "", "text": ""}
+  type "chat-input" "Best pizza recipe"
+  tap "chat-send"
+  clock data
+  expect tree has "help-5"
+  expect sent askGemma times == 0
+
+test "nothing downloads until the button is pressed, and deleting asks first":
+  at "/settings"
+  answer events "gemma#64" with [at 0 {"state":"absent","percent":0}]
+  answer call "downloadGemma" with null
+  clock settle
+  expect tree missing "delete-model"
+  expect sent downloadGemma times == 0
+  tap "model-download"
+  clock settle
+  expect sent downloadGemma times == 1
+
+test "the model can be deleted, after a question":
+  at "/settings"
+  answer call "deleteGemma" with null
+  clock settle
+  expect tree has "model-ready"
+  tap "delete-model"
+  expect sent deleteGemma times == 0
+  tap "delete-model-confirm"
+  clock settle
+  expect sent deleteGemma times == 1
+
+test "a phone without enough memory is told so and offered nothing":
+  at "/settings"
+  answer events "gemma#64" with [at 0 {"state":"unsupported","percent":0}]
+  clock settle
+  expect tree has "model-about"
+  expect tree missing "model-download"
+  expect tree missing "delete-model"

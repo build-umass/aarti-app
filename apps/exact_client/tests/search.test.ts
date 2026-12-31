@@ -29,6 +29,7 @@ const ANSWERS: Record<string, [string, string][]> = {
     ["my boss touches me", "Filing a complaint:"],
     ["What are the types of workplace harassment?", "Types of harassment:"],
     ["What is sexual harassment?", "Workplace harassment includes"],
+    ["పని చోట వేధింపులపై ఎంత కాలంలోపు ఫిర్యాదు చేయాలి?", "Filing a complaint:"],
     ["ఆఫీసులో లైంగిక వేధింపులపై ఎలా ఫిర్యాదు చేయాలి?", "Filing a complaint:"],
   ],
   "Dowry FAQ": [
@@ -46,11 +47,16 @@ const ANSWERS: Record<string, [string, string][]> = {
     ["my father beats my mother", "Emergency measures:"],
     ["which court do I go to for a protection order against my husband", ""],
     ["who can seek protection from domestic violence", "Who can seek protection:"],
+    ["Can my mother also get protection from domestic violence?", "Who can seek protection:"],
+    ["how do I get protection from my violent husband", "Emergency measures:"],
+    ["గృహ హింస నుంచి మా అమ్మ కూడా రక్షణ పొందవచ్చా?", "Who can seek protection:"],
     ["నా భర్త నన్ను కొట్టాడు", "Emergency measures:"],
     ["bharta nannu kodutunnadu", "Emergency measures:"],
   ],
   "Cyber Abuse FAQs": [
     ["he is threatening to leak my photos", "Reporting cyber crimes:"],
+    ["Someone is sharing my photos online. Where can I report it?", "Reporting cyber crimes:"],
+    ["ఎవరో నా ఫోటోలు ఆన్‌లైన్‌లో పంచుతున్నారు. ఎక్కడ ఫిర్యాదు చేయాలి?", "Reporting cyber crimes:"],
     ["what screenshots should I keep of online harassment", "Evidence preservation:"],
     // No topic rule: the document's own words.
     ["two-factor authentication and privacy settings", "Protection measures:"],
@@ -58,6 +64,7 @@ const ANSWERS: Record<string, [string, string][]> = {
   ],
   "Child Sexual Abuse FAQs": [
     ["what is POCSO", "Child sexual abuse includes"],
+    ["పిల్లలపై లైంగిక వేధింపుల గురించి ఎవరు తెలియజేయాలి?", "Mandatory reporting:"],
     ["someone is touching my daughter", "Reporting child abuse:"],
     ["I am 13 and my uncle touches me", "Reporting child abuse:"],
     ["does a teacher have to report if a student is being abused", "Mandatory reporting:"],
@@ -65,6 +72,8 @@ const ANSWERS: Record<string, [string, string][]> = {
   ],
   "Child Marriage FAQs": [
     ["what is the legal age of marriage", "Legal age of marriage:"],
+    ["at what age can a girl get married", "Legal age of marriage:"],
+    ["అమ్మాయిలకు పెళ్లి చట్టపరమైన వయసు ఎంత?", "Legal age of marriage:"],
     ["I am only 16 and my parents are fixing my marriage", "Reporting child marriage:"],
     ["is a wedding valid if the bride was 15", ""],
     ["బాల్య వివాహం గురించి చెప్పండి", "Child marriage is"],
@@ -96,6 +105,7 @@ const UNANSWERED = [
   "", "?!... ,", "🙂", "hi", "నమస్కారం", "what is the capital of France", "help me with maths", "how do I cook rice",
   // One familiar word, or a familiar pair in another sense, is not a topic.
   "police", "my child has a fever", "my husband likes cricket", "how do I pay property tax", "what is a fir tree",
+  "how do I share my photos online", "she shared a recipe video", "at what age did Gandhi marry",
   "my boss fired me", "drug trafficking routes", "how do I train my dog to stop following me",
   "my husband was hit by a car", "sexual harassment on a bus", "adoption agency for children",
   // Numbers that are not a bride's age.
@@ -130,6 +140,12 @@ test("finds the right section of the right document, word for word and whole", (
     return passage.found && passage.title === title && whole && passage.text.startsWith(start) ? [] : [{ question, passage }]
   }))
   expect(wrong).toEqual([])
+})
+
+test("shows the same section in Telugu", () => {
+  const passage = findPassage("ఎఫ్‌ఐఆర్ ఎలా నమోదు చేయాలి?", true)
+  expect(passage.title).toBe("Process of Filing an FIR")
+  expect(passage.text).toStartWith("ఎఫ్‌ఐఆర్ నమోదు చేసే విధానం:")
 })
 
 test("finds nothing when no document answers the question", () => {

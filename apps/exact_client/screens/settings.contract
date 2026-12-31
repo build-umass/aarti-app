@@ -1,4 +1,5 @@
 use { PrivacySettings, ConfirmDialog, SettingsTitle } from "./privacy.contract"
+use { WrittenAnswers } from "./model.contract"
 use { ContentUpdates } from "../updates.contract"
 
 component Settings:
@@ -54,6 +55,7 @@ component Settings:
             DangerButton(name="delete-bookmarks", icon="symbol:delete", label=t("settings.delete_bookmarks.button"))
           if contentServer != "":
             ContentUpdates()
+          WrittenAnswers()
           PrivacySettings()
       ConfirmDialog(
         name="reset-quiz", title=t("settings.reset_quiz.confirm_title"),

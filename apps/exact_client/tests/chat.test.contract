@@ -1,9 +1,7 @@
-// Nothing here reaches Gemini: every request gets the reply below. A test that
-// does not answer "lookUp" runs the real search of the bundled documents.
+// A test that does not answer "lookUp" runs the real search of the bundled documents.
+// Written answers are in model.test.contract.
 stored username "Asha"
 stored onboarded true
-answer source "geminiKey" with "test-key"
-answer fetch "https://generativelanguage.googleapis.com/" with 200 {"candidates":[{"content":{"role":"model","parts":[{"text":"Thinking.","thought":true},{"text":"Generated."}]}}]}
 
 test "an urgent message gets help first and goes to no model":
   at "/chatbot"
@@ -20,74 +18,27 @@ test "an urgent message gets help first and goes to no model":
   expect text "source-text-5" == "Contact the police."
   expect tree missing "message-6"
   expect enabled "chat-send"
-  expect fetch "https://" times == 0
   tap "help-4"
   expect tree has "number-112"
   expect state nav.tab == "chatbot"
 
-test "an urgent message in Telugu gets help without a key":
+test "an urgent message in Telugu gets help":
   at "/chatbot"
   locale "te"
-  answer source "geminiKey" with ""
   type "chat-input" "నాకు చనిపోవాలని ఉంది"
   tap "chat-send"
   clock data
   expect text "help-2" == "ఇప్పుడే సహాయం పొందండి"
   expect enabled "chat-send"
-  expect fetch "https://" times == 0
 
-test "a generated answer uses the passage and stands above it":
+test "without a match the chat says so and offers help":
   at "/chatbot"
-  answer source "lookUp" with {"urgent": false, "found": true, "title": "Dowry FAQ", "text": "Dowry is property.\n\n- Cash"}
-  type "chat-input" "  What is dowry? "
-  tap "chat-send"
-  clock data
-  expect sent answerPrompt.0 == "What is dowry?"
-  expect sent answerPrompt.1 == "Dowry is property.\n\n- Cash"
-  expect text "message-2" == "Generated."
-  expect text "source-title-3" == "Dowry FAQ"
-  expect text "source-text-3" == "Dowry is property.\n\n- Cash"
-
-test "the passage survives a failed or empty answer":
-  at "/chatbot"
-  answer fetch "https://generativelanguage.googleapis.com/" with 503 {"error":{"message":"Overloaded"}}
-  type "chat-input" "What is dowry?"
-  tap "chat-send"
-  clock data
-  expect text "source-title-2" == "Dowry FAQ"
-  answer fetch "https://generativelanguage.googleapis.com/" with 200 {"promptFeedback":{"blockReason":"SAFETY"}}
-  type "chat-input" "What is dowry?"
-  tap "chat-send"
-  clock data
-  expect text "source-title-4" == "Dowry FAQ"
-  expect tree missing "message-5"
-  expect enabled "chat-send"
-
-test "without a key or a match the chat says so and offers help":
-  at "/chatbot"
-  answer source "geminiKey" with ""
   type "chat-input" "Best pizza recipe"
   tap "chat-send"
   clock data
   expect tree has "help-2"
   expect tree missing "message-3"
   expect enabled "chat-send"
-  expect fetch "https://" times == 0
-
-test "no match shows before the answer, and a second question waits":
-  at "/chatbot"
-  defer fetch "https://generativelanguage.googleapis.com/"
-  type "chat-input" "Best pizza recipe"
-  tap "chat-send"
-  clock data
-  expect tree has "help-2"
-  expect tree has "typing"
-  tap "chat-send" expect refusal
-  type "chat-input" "Again" expect refusal
-  release fetch "https://generativelanguage.googleapis.com/"
-  clock data
-  expect text "message-3" == "Generated."
-  expect tree missing "typing"
 
 test "a failed search offers help and takes the next question":
   at "/chatbot"
@@ -116,7 +67,6 @@ test "a reply taller than the screen opens at its start":
 
 test "the source card opens the article it came from":
   at "/chatbot"
-  answer source "geminiKey" with ""
   type "chat-input" "How do I file an FIR?"
   tap "chat-send"
   clock data

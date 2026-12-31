@@ -15,7 +15,7 @@ function useCount(endpoint: string) {
     let cancelled = false;
     void (async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}${endpoint}`);
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, { credentials: 'include' });
         const data = await response.json();
         if (!cancelled) {
           setValue(Array.isArray(data) ? data.length : 0);

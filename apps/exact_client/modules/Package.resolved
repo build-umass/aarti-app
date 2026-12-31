@@ -1,0 +1,15 @@
+{
+  "originHash" : "e5df777acaecff7fde138cc7d8b7e54ce5e9469499350f0f844c1689ef1a0318",
+  "pins" : [
+    {
+      "identity" : "swift-litert-lm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/john-rocky/swift-litert-lm.git",
+      "state" : {
+        "revision" : "43dfae2e9c357af435348950a6d83c31cbbe6871",
+        "version" : "0.8.0"
+      }
+    }
+  ],
+  "version" : 3
+}

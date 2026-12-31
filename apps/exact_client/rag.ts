@@ -1,12 +1,6 @@
-/** The prompt for a generated answer. An empty passage means that no document matched. */
+/** The prompt for a generated answer, which must come from the passage alone. */
 export function answerPrompt(question: string, passage: string): string {
-  if (passage === "") return `
-You are a helpful educational assistant for the Aarti learning app, which helps users learn through quizzes and educational content. None of the app's documents matches this question.
-
-User: ${question}
-
-Give a short, general educational answer. Do not state phone numbers, web addresses, sections of law or penalties. Suggest the app's Resources tab for support information.
-`
+  const language = /[\u0C00-\u0C7F]/.test(passage) ? "simple Telugu, in Telugu script" : "simple English"
   return `
 You are a helpful educational assistant for the Aarti learning app. Answer the user's question using only the passage below.
 
@@ -15,6 +9,23 @@ ${passage}
 
 User Question: ${question}
 
-Give a clear, short answer. If the passage does not answer the question, say so. Do not add laws, penalties, phone numbers or advice that the passage does not contain.
+Give a clear, short answer in ${language}. If the passage does not answer the question, say so. Do not add laws, penalties, phone numbers or advice that the passage does not contain.
 `
+}
+
+/** Numbers, in Telugu digits too, and web addresses such as "cybercrime.gov.in". The numbers of a list are none. */
+const facts = (text: string): string[] =>
+  text.toLowerCase()
+    .replace(/[\u0C66-\u0C6F]/g, digit => String(digit.charCodeAt(0) - 0x0C66))
+    .replace(/(\d),(?=\d)/g, "$1")
+    .replace(/^\s*\d{1,2}[.)]\s/gm, "")
+    .match(/\d+|[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,})+/g) ?? []
+
+/**
+ * The answer as it may be shown, or "" when it states a number or a web address that
+ * neither the passage nor the question has. A made-up helpline or penalty can do harm.
+ */
+export function checkedAnswer(answer: string, question: string, passage: string): string {
+  const known = new Set(facts(`${passage} ${question}`))
+  return facts(answer).every(fact => known.has(fact)) ? answer.replace(/\*\*/g, "").trim() : ""
 }

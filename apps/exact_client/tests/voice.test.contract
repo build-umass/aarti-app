@@ -2,7 +2,6 @@
 //   exact test tests --target web --target ios --target android
 stored username "Asha"
 stored onboarded true
-answer source "geminiKey" with "test-key"
 answer events "voices" with [at 0 [{"voiceURI":"far","lang":"te-IN","localService":false},{"voiceURI":"sam","lang":"en-US","localService":true},{"voiceURI":"rishi","lang":"en-IN","localService":true},{"voiceURI":"geeta","lang":"te-IN","localService":true}]]
 answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
 answer call "cancelSpeech" with null
@@ -74,7 +73,6 @@ test "a text without a voice stops the one that is being read":
   at "/chatbot"
   answer events "voices" with [at 0 [{"voiceURI":"rishi","lang":"en-IN","localService":true}]]
   clock settle
-  answer source "geminiKey" with ""
   answer source "lookUp" with {"urgent": false, "found": true, "title": "Dowry FAQ", "text": "Dowry is property."}
   type "chat-input" "dowry"
   tap "chat-send"
@@ -96,7 +94,7 @@ test "an article is read to its last line":
   tap "listen-resource-filing-an-fir"
   tap "voice-overheard-ok"
   clock settle
-  expect sent speak.0.text == "Contact the DGP or the Ministry of Home Affairs"
+  expect sent speak.0.text == "File a complaint with a Magistrate"
   expect name "listen-resource-filing-an-fir" == "Listen"
 
 test "spoken words join the draft and are not sent":

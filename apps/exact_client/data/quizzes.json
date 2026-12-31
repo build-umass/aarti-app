@@ -455,23 +455,23 @@
     "title": "Complaints at work",
     "question": "Which group in a workplace receives sexual harassment complaints?",
     "options": [
-      "Internal Complaints Committee",
+      "Internal Committee",
       "Sales team",
       "Canteen committee"
     ],
-    "correctAnswer": "Internal Complaints Committee",
-    "feedback": "The 2013 law requires an Internal Complaints Committee (ICC). It also protects people who complain from retaliation.",
+    "correctAnswer": "Internal Committee",
+    "feedback": "The 2013 law requires an Internal Committee, earlier called the Internal Complaints Committee (ICC). It also protects people who complain from retaliation.",
     "document": "Harassment at Workplace FAQs",
     "te": {
       "topic": "హక్కులు, ఫిర్యాదులు",
       "title": "పనిచేసే చోట ఫిర్యాదులు",
       "question": "పనిచేసే చోట లైంగిక వేధింపుల ఫిర్యాదులను ఎవరు స్వీకరిస్తారు?",
       "options": [
-        "అంతర్గత ఫిర్యాదుల కమిటీ",
+        "అంతర్గత కమిటీ",
         "అమ్మకాల బృందం",
         "క్యాంటీన్ కమిటీ"
       ],
-      "feedback": "2013 చట్టం ప్రకారం అంతర్గత ఫిర్యాదుల కమిటీ (ICC) ఉండాలి. ఫిర్యాదు చేసినవారిపై ప్రతీకారం నుంచి కూడా ఈ చట్టం రక్షిస్తుంది."
+      "feedback": "2013 చట్టం ప్రకారం అంతర్గత కమిటీ ఉండాలి, దీన్ని ఇంతకు ముందు అంతర్గత ఫిర్యాదుల కమిటీ (ICC) అనేవారు. ఫిర్యాదు చేసినవారిపై ప్రతీకారం నుంచి కూడా ఈ చట్టం రక్షిస్తుంది."
     }
   },
   {
@@ -485,7 +485,7 @@
       "Sharing complaints with all staff"
     ],
     "correctAnswer": "Providing a safe place to work",
-    "feedback": "Employers must provide a safe workplace, form an ICC, display their policies and train employees. Complaints should stay confidential.",
+    "feedback": "Employers must provide a safe workplace, form an Internal Committee, display their policies and train employees. Complaints should stay confidential.",
     "document": "Harassment at Workplace FAQs",
     "te": {
       "topic": "హక్కులు, ఫిర్యాదులు",
@@ -496,7 +496,7 @@
         "సురక్షితమైన పని ప్రదేశం కల్పించడం",
         "ఫిర్యాదులను ఉద్యోగులందరికీ చెప్పడం"
       ],
-      "feedback": "యజమానులు సురక్షితమైన పని ప్రదేశం కల్పించాలి, ICC ఏర్పాటు చేయాలి, నియమాలను ప్రదర్శించాలి, ఉద్యోగులకు శిక్షణ ఇవ్వాలి. ఫిర్యాదులు గోప్యంగా ఉండాలి."
+      "feedback": "యజమానులు సురక్షితమైన పని ప్రదేశం కల్పించాలి, అంతర్గత కమిటీ ఏర్పాటు చేయాలి, నియమాలను ప్రదర్శించాలి, ఉద్యోగులకు శిక్షణ ఇవ్వాలి. ఫిర్యాదులు గోప్యంగా ఉండాలి."
     }
   },
   {

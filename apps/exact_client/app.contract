@@ -6,7 +6,7 @@ use { Home } from "./screens/home.contract"
 use { Resources } from "./screens/resources.contract"
 use { ResourceDetail } from "./screens/resource.contract"
 use { Quizzes } from "./screens/quizzes.contract"
-use { Chat, Prompt, GenerateReply } from "./screens/chat.contract"
+use { Chat } from "./screens/chat.contract"
 use { Profile, LanguageDialog } from "./screens/profile.contract"
 use { Settings } from "./screens/settings.contract"
 use { Help, HelpButton } from "./screens/help.contract"
@@ -16,15 +16,7 @@ use { VoiceHost } from "./screens/voice.contract"
 use speechSynthesisVoices, SpeechSynthesisVoice from "local/speech-synthesis"
 use leavePage from "local/leave"
 use appIcon, AppIcon from "@exact/app-icon"
-
-// Google's Gemini REST API, which only the chat's development path uses. The key travels in a header, never in a URL.
-api gemini:
-  url "https://generativelanguage.googleapis.com/v1beta/models"
-  source generate(key: string, contents: Prompt[]) -> GenerateReply:
-    post "/gemini-flash-latest:generateContent"
-    header "x-goog-api-key" "{key}"
-    body json
-    timeout 60000
+use { ModelHost, ModelStatus } from "./modelhost.contract" by platform
 
 // The request says which version the app has, the same for everyone who has it, and
 // nothing else. A server without news answers 304. No `keep`: it would store and show
@@ -109,6 +101,8 @@ component App:
   state leftAt: number? = none
   state pinNow = 0
   resource icon = appIcon() when page.platform == "ios" || page.platform == "android" as shape AppIcon else empty()
+  // The model that writes chat answers, "" until it is known. Only iOS has one.
+  state model = ModelStatus(state="", percent=0)
   mutation left as shape bool
   // Saved state is there before the first frame, so a launch starts locked.
   derive locked = pinSaved != "" && !unlocked
@@ -124,10 +118,13 @@ component App:
   // shade until comeBack has decided whether to lock, so nothing flashes. A
   // browser has no such picture, and draws hidden pages for other reasons.
   derive shaded = page.platform != "web" && (stale || away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
+  action modelChanged(now: ModelStatus):
+    model = now
   provide:
     pinSaved
     pinLeft
     icon
+    model
     privacySeen
     quickExit
     seePrivacy
@@ -387,6 +384,7 @@ component App:
                   )
         if !covered && !locked:
           LanguageDialog()
+      ModelHost(report=modelChanged)
       if shaded:
         Shade()
       // Keeps the window out of Android's recent apps, and out of screenshots.

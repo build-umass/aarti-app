@@ -1,5 +1,7 @@
-use { Resource } from "../shapes.contract"
-use { ListenButton, MicButton } from "./voice.contract"
+use { Resource, resourceText } from "../shapes.contract"
+use { ModelStatus } from "../modelhost.contract" by platform
+use askGemma from "local/gemma"
+use { ListenButton, MicButton, speechLang } from "./voice.contract"
 
 // A question first goes to lookUp in app.ts, which searches the bundled documents
 // on the device. The passage it finds is shown word for word, and the thread says
@@ -23,37 +25,10 @@ type Message = {
   body: string,
 }
 
-type Part = {
-  text: string,
-}
-
-type Prompt = {
-  role: string,
-  parts: Part[],
-}
-
-type ReplyPart = {
-  text: string?,
-  thought: bool?,
-}
-
-type ReplyContent = {
-  parts: ReplyPart[256]?,
-}
-
-type Candidate = {
-  content: ReplyContent?,
-}
-
-type GenerateReply = {
-  candidates: Candidate[8]?,
-}
+type Page = { platform: string }
 
 // A session shows its latest 500 messages.
 fn append(messages: Message[500], kind: Kind, title: string, body: string) -> Message[500] = messages.slice(-499).concat([Message(id=(messages.at(-1)?.id ?? 0) + 1, kind=kind, title=title, body=body)])
-
-// The last messages of a turn: the answer, when one was generated, and then its source.
-fn close(messages: Message[500], answer: string, passage: Lookup) -> Message[500] = cite(answer.trim() == "" ? messages : append(messages, "answer", "", answer), passage)
 
 fn cite(messages: Message[500], passage: Lookup) -> Message[500] = passage.found ? append(messages, "source", passage.title, passage.text) : messages
 
@@ -89,19 +64,17 @@ style CardLink:
   font-weight=600
   color="brand.primary"
 
-fn ask(prompt: string) -> Prompt[] = [Prompt(role="user", parts=[Part(text=prompt)])]
-
-// The text of the first candidate, or "" when the model sent none.
-fn replyText(reply: GenerateReply) -> string = ((reply.candidates ?? []).at(0)?.content?.parts ?? []).filter(p => !(p.thought ?? false)).map(p => p.text ?? "").join("")
-
 component Chat:
   inject:
     openHelp: action()
     // A download can lack an article that the app shipped with.
     resources: Resource[64]
+    model: ModelStatus
+  resource page = exactPage() as shape Page
   state draft = ""
   state messages: Message[500] = []
   state waiting = false
+  state writing = false
   state question = ""
   state passage = Lookup(urgent=false, found=false, title="", text="")
   // The id of the first message of the reply.
@@ -114,7 +87,7 @@ component Chat:
       scrollIntoView("chat-thread", replyId)
   // The greeting is drawn in the current language, and the dots have the id -1.
   derive greeting = Message(id=0, kind="answer", title="", body=t("chat.initial_message"))
-  derive rows = [greeting].concat(messages).concat(waiting ? [Message(id=-1, kind="typing", title="", body="")] : [])
+  derive rows = [greeting].concat(messages).concat(waiting || writing ? [Message(id=-1, kind="typing", title="", body="")] : [])
   action edit(value: string):
     draft = value
   // Spoken words wait in the field: only the person sends them.
@@ -126,54 +99,51 @@ component Chat:
       question = draft.trim()
       messages = append(messages, "question", "", draft.trim())
       waiting = true
-      send looked = lookUp(draft.trim())
+      writing = false
+      prepared = none
+      generated = none
+      checked = none
+      send looked = lookUp(draft.trim(), t("content.language"))
       draft = ""
       scrollIntoView("chat-thread", -1, block="end")
+  // A long reply opens at its start, so the thread stops following its end until
+  // the next question.
   action show(result: Lookup):
     passage = result
-    if result.urgent:
-      messages = cite(append(messages, "urgent", "", ""), result)
-      waiting = false
-      scrollIntoView("chat-thread", replyId)
-    else:
-      if !result.found:
-        messages = append(messages, "nomatch", "", "")
-      generate()
-  // Ends the turn. The answer is "" when none was generated. A long reply opens at
-  // its start, so the thread stops following its end until the next question.
-  action finish(answer: string):
-    messages = close(messages, answer, passage)
+    messages = cite(result.urgent ? append(messages, "urgent", "", "") : result.found ? messages : append(messages, "nomatch", "", ""), result)
     waiting = false
     scrollIntoView("chat-thread", replyId)
+    if result.found && !result.urgent && model.state == "ready":
+      writing = true
+      send prepared = answerPrompt(question, result.text)
 
-  // The answer generator. `generate` reads `question` and `passage`, and the reply
-  // to its last `send` must call `finish` once. To use a local model, replace this
-  // block down to the view. Gemini is here for development only.
-  state key = ""
-  mutation keyed as shape string
-    then prepare
-    on failed(e):
-      finish("")
+  // The answer generator: Gemma on this phone, once the person has downloaded it in
+  // Settings. It writes only from a passage, which is already on the screen, and its
+  // answer goes below. A failure or an unsafe answer ("") adds nothing. The next
+  // question can be sent at any time and cancels this one.
   mutation prepared as shape string
     then request
     on failed(e):
-      finish("")
-  mutation generated as shape GenerateReply
+      writing = false
+  mutation generated as shape string
     then receive
     on failed(e):
-      finish("")
-  action generate:
-    send keyed = geminiKey()
-  action prepare(value: string):
-    key = value
-    if value == "":
-      finish("")
-    else:
-      send prepared = answerPrompt(question, passage.text)
+      writing = false
+  mutation checked as shape string
+    then finish
+    on failed(e):
+      writing = false
   action request(prompt: string):
-    send generated = gemini.generate(key, ask(prompt))
-  action receive(reply: GenerateReply):
-    finish(replyText(reply))
+    if page.platform == "ios":
+      send generated = askGemma(prompt=prompt)
+    else:
+      receive("")
+  action receive(answer: string):
+    send checked = checkedAnswer(answer, question, passage.text)
+  action finish(answer: string):
+    writing = false
+    if answer != "":
+      messages = append(messages, "answer", "", answer)
   view:
     column(position="absolute", inset=0, background-color="neutral.white"):
       list(id="chat-thread", testId="chat-thread", listStyle="none", virtualized=true, scroll-start="end", scrollFollowEnd=true, flex=1, min-height=0):
@@ -189,7 +159,7 @@ component Chat:
                 row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
                   image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
                   text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
-                text(m.title, testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
+                text((speechLang(m.body) == "te-IN" ? resources.filter(r => r.document == m.title).map(r => resourceText(r, "te").title).at(0) ?? m.title : m.title), testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
                 text(m.body, testId=`source-text-${m.id}`, font-size=16, line-height=1.4, white-space="pre-wrap", overflow-wrap="break-word", color="neutral.ink")
                 row(margin-top=10):
                   ListenButton(text=m.body, id=`message-${m.id}`)
@@ -209,6 +179,8 @@ component Chat:
             else:
               column(max-width="75%", gap=6):
                 text(m.body, testId=`message-${m.id}`, padding=10, box-sizing="border-box", border-radius=(m.kind == "question" ? "10px 10px 0 10px" : "10px 10px 10px 0"), font-size=16, white-space="pre-wrap", overflow-wrap="break-word", color=(m.kind == "question" ? "neutral.white" : "neutral.black"), background-color=(m.kind == "question" ? "brand.pink" : "neutral.divider"))
+                if m.kind == "answer" && m.id != 0:
+                  text(t("chat.generated_label"), testId=`generated-${m.id}`, font-size=14, line-height=1.4, overflow-wrap="break-word", color="gray.n700")
                 if m.kind != "question":
                   ListenButton(text=m.body, id=`message-${m.id}`)
       row(align-items="center", padding=8, border-top="1px solid #e5e5ea", background-color="neutral.white"):
