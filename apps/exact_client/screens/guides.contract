@@ -87,8 +87,7 @@ component DangerCard(help: action()):
 
 component HelpNow(help: action(), id: string):
   view:
-    button(press=help, testId=id, appearance="none", width="100%", min-height=52, box-sizing="border-box", padding="12px 16px", border-radius=10, background-color="brand.primary"):
-      text(t("guides.help"), font-size="max(17px, 1.0625rem)", font-weight=700, text-align="center", color="brand.on-primary")
+    button(t("guides.help"), press=help, testId=id, appearance="none", width="100%", min-height=52, box-sizing="border-box", padding="12px 16px", border-radius=10, background-color="brand.primary", font-size="max(17px, 1.0625rem)", font-weight=700, color="brand.on-primary")
 
 component Tick(label: string, on: bool, toggle: action(), id: string):
   view:

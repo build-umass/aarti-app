@@ -26,8 +26,7 @@ component Profile:
             text(username, role="heading", aria-level=2, color="neutral.black", font-size="max(35px, 2.1875rem)", font-weight=700, margin-top=25, max-width="100%", text-align="center", overflow-wrap="anywhere", testId="profile-username")
           column(align-items="center", margin="20px 20px 0 20px"):
             text(t("profile.language.title"), color="neutral.ink", font-size="max(16px, 1rem)", font-weight=600, margin-bottom=12, text-align="center", testId="language-title")
-            button(appearance="none", commandfor="language", command="show-modal", aria-haspopup="dialog", background-color="brand.pink", padding="12px 32px", min-width=150, max-width="100%", box-sizing="border-box", border-radius=25, box-shadow="0 2px 3px #00000026", testId="language-button"):
-              text((telugu ? "తెలుగు" : "English"), font-size="max(16px, 1rem)", font-weight=600, color="neutral.white", text-align="center")
+            button((telugu ? "తెలుగు" : "English"), appearance="none", commandfor="language", command="show-modal", aria-haspopup="dialog", background-color="brand.pink", padding="12px 32px", min-width=150, max-width="100%", box-sizing="border-box", border-radius=25, box-shadow="0 2px 3px #00000026", testId="language-button", font-size="max(16px, 1rem)", font-weight=600, color="neutral.white")
           row(role="group", margin="20px 24px 0 24px"):
             StatsTab(label=t("profile.tabs.quizzes"), on=!reading, press=show("quizzes"), id="stats-quizzes")
             view(width=2, background-color="gray.n300")

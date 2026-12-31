@@ -33,8 +33,7 @@ component Quizzes:
             row(role="group", aria-label=t("quiz.select_topic_label"), gap=8):
               for item in topics key=item.key:
                 let on = item.key == topic
-                button(press=choose(item.key), aria-pressed=on, testId=`topic-${item.key}`, appearance="none", flex-shrink=0, padding="8px 16px", border-radius=20, border-width=1, border-style="solid", border-color=(on ? "quiz.selected" : "gray.n200"), background-color=(on ? "quiz.selected" : "gray.n100")):
-                  text(item.label, font-size="max(14px, 0.875rem)", font-weight=500, white-space="nowrap", color=(on ? "neutral.white" : "gray.n600"))
+                button(item.label, press=choose(item.key), aria-pressed=on, testId=`topic-${item.key}`, appearance="none", flex-shrink=0, padding="8px 16px", border-radius=20, border-width=1, border-style="solid", border-color=(on ? "quiz.selected" : "gray.n200"), background-color=(on ? "quiz.selected" : "gray.n100"), font-size="max(14px, 0.875rem)", font-weight=500, white-space="nowrap", color=(on ? "neutral.white" : "gray.n600"))
         column(margin-bottom=24):
           ProgressBar(value=percent(correct, shown.length), track="gray.n200", label=t("quiz.correct"))
         column(class=Card, margin-bottom=20, padding=12):
@@ -53,8 +52,7 @@ component QuizCard(quiz: Quiz, chosen: string, reviewing: bool, open: bool, mark
   view:
     column(margin-bottom=12):
       row(class=Card, align-items="center"):
-        button(press=toggle(quiz.id), aria-expanded=open, testId=`quiz-${quiz.id}`, appearance="none", flex=1, min-width=0, padding=16, text-align="left"):
-          text(words.title, font-size="max(14px, 0.875rem)", font-weight=500, color="neutral.black")
+        button(words.title, press=toggle(quiz.id), aria-expanded=open, testId=`quiz-${quiz.id}`, appearance="none", flex=1, min-width=0, padding=16, text-align="left", font-size="max(14px, 0.875rem)", font-weight=500, color="neutral.black")
         button(press=bookmark(quiz.id), aria-pressed=marked, aria-label=t("content.bookmark_label", title=words.title), testId=`bookmark-${quiz.id}`, appearance="none", flex-shrink=0, padding=16):
           image((marked ? "symbol:bookmark-fill" : "symbol:bookmark"), alt="", width=20, height=20, color=(marked ? "quiz.bookmark" : "gray.n400"))
       if open:

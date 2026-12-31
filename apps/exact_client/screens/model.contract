@@ -10,6 +10,10 @@ style Note:
   color="gray.n700"
   overflow-wrap="break-word"
 
+style WideButton:
+  width="100%" min-height=48 padding="14px 12px" box-sizing="border-box"
+  border-radius=8 font-size="max(16px, 1rem)" font-weight=600
+
 // Settings: the optional model that writes chat answers on the phone. Nothing
 // downloads until the person presses the button. Only iOS has it so far.
 component WrittenAnswers:
@@ -34,18 +38,15 @@ component WrittenAnswers:
         if stage == "absent" || stage == "paused" || stage == "failed":
           if stage == "failed":
             text(t("model.failed"), role="alert", style=[Note], margin-bottom=12, testId="model-failed")
-          button(appearance="none", press=download, width="100%", min-height=48, box-sizing="border-box", padding="14px 12px", border-radius=8, background-color="brand.primary", testId="model-download"):
-            text((stage == "absent" ? t("model.download") : t("model.resume")), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+          button((stage == "absent" ? t("model.download") : t("model.resume")), appearance="none", press=download, class=WideButton, background-color="brand.primary", testId="model-download", color="neutral.white")
         elif stage == "downloading":
           text(t("model.downloading", percent=model.percent), role="status", style=[Note], margin-bottom=8, testId="model-progress")
           progress(value=model.percent, max=100, aria-label=t("model.title"), width="100%", margin-bottom=12)
-          button(appearance="none", press=pause, width="100%", min-height=48, box-sizing="border-box", padding="14px 12px", border="1px solid brand.primary", border-radius=8, background-color="neutral.white", testId="model-pause"):
-            text(t("model.pause"), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="brand.primary")
+          button(t("model.pause"), appearance="none", press=pause, class=WideButton, border="1px solid brand.primary", background-color="neutral.white", testId="model-pause", color="brand.primary")
         elif stage == "preparing":
           text(t("model.preparing"), role="status", style=[Note], testId="model-preparing")
         elif stage == "ready":
           text(t("model.ready"), role="status", style=[Note], testId="model-ready")
         if stage == "ready" || stage == "paused" || stage == "failed":
-          button(appearance="none", commandfor="delete-model-dialog", command="show-modal", width="100%", min-height=48, box-sizing="border-box", padding="14px 12px", margin-top=12, border-radius=8, background-color="action.danger", testId="delete-model"):
-            text(t("model.delete"), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+          button(t("model.delete"), appearance="none", commandfor="delete-model-dialog", command="show-modal", class=WideButton, margin-top=12, background-color="action.danger", testId="delete-model", color="neutral.white")
         ConfirmDialog(name="delete-model", title=t("model.delete_title"), message=t("model.delete_message"), confirm=t("model.delete"), press=remove)
