@@ -222,6 +222,7 @@ component PrivacySettings:
   state error: PinError = PinError.Fine
   mutation made as shape string then store
   action show(next: Step):
+    blur()
     pin = ""
     again = ""
     error = PinError.Fine

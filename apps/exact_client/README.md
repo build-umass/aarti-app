@@ -48,4 +48,4 @@ exact --static-web build . --out dist
 
 `app.ts` needs the [TypeScript tools](https://exact.expo.dev/docs/start.md#typescript-tools).
 
-`assets/aarti-icon-opaque.png` is `aarti-logo-app-icon.png` flattened on white, because iOS refuses an icon with transparency.
+`assets/aarti-icon-opaque.png` is `../mobile_client/assets/images/aarti-logo-app-icon.png` flattened on white, because iOS refuses an icon with transparency.

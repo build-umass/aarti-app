@@ -117,10 +117,13 @@ component App:
   // cover stays for half an hour. On a phone, opening the app again ends it.
   derive quietFor = match quietSince { case some(at) => max(clock.epochAtZero - at, at - clock.epochAtZero), case none => 1800000 }
   derive covered = quiet || (page.platform == "web" && quietFor < 1800000)
+  // iOS reopens the page it saved when the app last left the screen. After a quick
+  // exit and a forced close, that is the page she was hiding.
+  derive stale = page.platform != "web" && quietSince != none && !quiet
   // iOS takes the app switcher's picture after the focus goes. `away` holds the
   // shade until comeBack has decided whether to lock, so nothing flashes. A
   // browser has no such picture, and draws hidden pages for other reasons.
-  derive shaded = page.platform != "web" && (away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
+  derive shaded = page.platform != "web" && (stale || away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
   provide:
     pinSaved
     pinLeft
@@ -185,6 +188,10 @@ component App:
   action uncover:
     quiet = false
     quietSince = none
+  action forget:
+    if stale:
+      quietSince = none
+      clearVisit()
   action seePrivacy:
     privacySeen = true
   action savePin(saved: string):
@@ -223,6 +230,10 @@ component App:
     pinTriedAt = 0
     privacySeen = false
     quietSince = none
+    downloaded = noContent()
+    downloadedAt = 0
+    checkedAt = 0
+    contentCheck = ""
     clearVisit()
   action leave:
     away = true
@@ -232,6 +243,8 @@ component App:
     away = false
     if pinSaved != "" && (gone < 0 || gone >= 30000):
       relock()
+  task startOver key=page.platform:
+    change(forget)
   task leaving when page.visibilityState == "hidden" key=page.visibilityState:
     change(leave)
   task returned when leftAt != none && page.visibilityState == "visible" key=page.visibilityState:

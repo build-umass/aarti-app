@@ -114,6 +114,14 @@ test "opening the app again ends the cover, in a browser after half an hour":
     reload
   expect tree has "home"
 
+// iOS reopens the page it saved before a quick exit when the app is then closed by force.
+test "on a phone, opening the app again after a quick exit starts at Home, not at the page it hid":
+  at "/chatbot"
+  stored quietSince 1
+  clock +1
+  on ios
+    expect tree has "home"
+
 test "a new PIN must be valid and repeated, and works after a relaunch":
   at "/settings"
   tap "pin-set"

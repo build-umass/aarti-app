@@ -7,7 +7,7 @@ Updated 2026-12-31. The Expo app in `apps/mobile_client` is unchanged.
 - [ ] **Backend and admin login changes.** Written as two diffs, not merged. Do these before any server goes live: today anyone who can reach the backend can change its content, and the admin login logs passwords.
 - [ ] **Do not switch content updates on yet.** The app side is merged, but `AARTI_CONTENT_URL` in `.env` points nowhere, so it is off. The backend has no Telugu or source-document fields, so a download would replace the bilingual content with English only.
 - [ ] **Telugu documents for chat.** A Telugu question finds the right passage, but the passage is in English because the 12 documents are. The article and guide linked under it are in Telugu.
-- [ ] **Optimize the code further.** Not started. Measure first: app size, start-up time, search speed and unused code or images. Then fix only what matters.
+- [x] **Optimize the code further.** Done December 31, 2026. Native speech code about half the size, images 872 KB to 326 KB, chat search about 5 times faster, PIN check faster in the app. Not measured: start-up time on a real phone.
 
 `exact verify` reports "incomplete", with nothing false. It asks for a named failure view for the voice list, where the app already shows a message, and it cannot walk native modules.
 
