@@ -204,7 +204,7 @@ component PrivacyIntro:
           font-weight=600
         )
         text(t("privacy.intro.leave"), font-size="max(16px, 1rem)")
-        text(t("privacy.intro.return"), font-size="max(16px, 1rem)", font-weight=600)
+        text((page.platform == "android" ? t("privacy.intro.return_android") : t("privacy.intro.return")), font-size="max(16px, 1rem)", font-weight=600)
         if page.platform == "web":
           text(t("privacy.intro.web"), font-size="max(16px, 1rem)")
         PlainButton(label=t("privacy.intro.ok"), press=seePrivacy, id="privacy-ok", strong=true)
@@ -216,6 +216,7 @@ component PrivacySettings:
     savePin: action(string)
     removePin: action()
     pinPassed: action()
+  resource page = exactPage() as shape Page
   state step: Step = Step.Idle
   state pin = ""
   state again = ""
@@ -252,7 +253,7 @@ component PrivacySettings:
   view:
     column(gap=12, margin-bottom=30, testId="privacy-settings"):
       text(t("privacy.title"), role="heading", aria-level=2, style=[SettingsTitle])
-      Note(body=t("privacy.about.exit"))
+      Note(body=(page.platform == "android" ? t("privacy.about.exit_android") : t("privacy.about.exit")))
       Note(body=t("privacy.about.hides"))
       Note(body=t("privacy.about.shows"))
       text(t("privacy.pin.title"), role="heading", aria-level=3, style=[SettingsSubtitle])

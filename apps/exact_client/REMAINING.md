@@ -28,9 +28,23 @@ Not tried there:
 - [ ] Changing the PIN, and the wait after five wrong PINs (automated tests cover these)
 - [ ] The microphone. The simulator has no on-device speech recognition, so the app said to type instead.
 
+## Android emulator
+
+Tried on 2026-12-31 on a Pixel 8 with Android 16, and working:
+
+- Onboarding, Get help now, chat (passage, urgent card, links), an article and Back, a quiz answer and bookmark, guides
+- Quick exit. On Android the shopping list now stays for 30 minutes after Back or closing the app, unless its title is held. Before this, Back and a tap on the icon opened Aarti again.
+- PIN set, wrong PIN, lock on opening and after 30 seconds, and after the cover
+- Listen (warning and Stop) and refusing the microphone, plain icon, Telugu screens, large text, blocked screenshots and a black app switcher card
+
+Not tried there: a typed Telugu question, voice typing, rename, resets, removing the PIN. Nobody has listened to the sound.
+
+- [ ] With the plain icon on, Android's app switcher still shows the Aarti icon. Exact has no setting for it.
+- [ ] Homebrew's Kotlin 2.5.0 does not compile Exact 3 without a small fix in Exact (`ImageStore.kt`, `HoverLook.kt`). Until Exact has it, an Android build with that Kotlin needs the fix.
+
 ## Test on real phones
 
-- [ ] Android: nothing has been built or run. It needs the Android SDK and Exact's `exact-ts-build`.
+- [ ] Android on a real phone. Only the emulator was tried.
 - [ ] Telugu read aloud, and which phones have an offline Telugu voice
 - [ ] Voice questions. Telugu probably will not work on iPhone. On Android they are on-device only, so many older phones will not have them.
 - [ ] PIN speed on a cheap phone, the app icon switch, and the app switcher picture

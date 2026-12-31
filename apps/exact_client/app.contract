@@ -107,13 +107,14 @@ component App:
   // Saved state is there before the first frame, so a launch starts locked.
   derive locked = pinSaved != "" && !unlocked
   derive pinLeft = pinWait(pinMisses, pinTriedAt, max(pinNow, clock.epochAtZero))
-  // A browser's Back can load the app again after a quick exit, so there the
-  // cover stays for half an hour. On a phone, opening the app again ends it.
+  // A browser's Back can load the app again after a quick exit, and Android's Back
+  // closes the app, so there the cover stays for half an hour. On iOS only a forced
+  // close ends the app, and opening it again ends the cover.
   derive quietFor = match quietSince { case some(at) => max(clock.epochAtZero - at, at - clock.epochAtZero), case none => 1800000 }
-  derive covered = quiet || (page.platform == "web" && quietFor < 1800000)
+  derive covered = quiet || (page.platform != "ios" && quietFor < 1800000)
   // iOS reopens the page it saved when the app last left the screen. After a quick
   // exit and a forced close, that is the page she was hiding.
-  derive stale = page.platform != "web" && quietSince != none && !quiet
+  derive stale = page.platform != "web" && quietSince != none && !covered
   // iOS takes the app switcher's picture after the focus goes. `away` holds the
   // shade until comeBack has decided whether to lock, so nothing flashes. A
   // browser has no such picture, and draws hidden pages for other reasons.

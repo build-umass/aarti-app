@@ -1,10 +1,12 @@
 // The saved value is for the PIN 4821. Its hash comes from Node's own PBKDF2, so
-// it also checks privacy.ts. Run this file with --target ios too.
+// it also checks privacy.ts. Run this file with --target ios and android too.
 stored username "Asha"
 stored onboarded true
 on web
   answer call "leavePage" with true
 on ios
+  answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
+on android
   answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
 
 test "a saved PIN covers a deep link, refuses a wrong PIN and lets the right one in":
@@ -104,10 +106,14 @@ test "after a quick exit the PIN is asked for again":
   expect tree has "lock"
   expect tree missing "tabs"
 
-test "opening the app again ends the cover, in a browser after half an hour":
+test "opening the app again ends the cover, in a browser and on Android after half an hour":
   tap "quick-exit"
   reload
   on web
+    expect tree has "quiet-cover"
+    clock +1800000
+    reload
+  on android
     expect tree has "quiet-cover"
     clock +1800000
     reload
