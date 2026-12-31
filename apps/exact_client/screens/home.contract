@@ -17,8 +17,6 @@ component Home:
   derive marked = quizzes.filter(q => bookmarks.some(b => b == q.id)).length
   derive total = quizzes.length
   derive completion = percent(completed, total)
-  action showGuides(tab: string):
-    openGuides()
   view:
     scroll(
       position="absolute", inset=0, overflow-y="auto", background-color="neutral.white", testId="home"
@@ -61,7 +59,7 @@ component Home:
             description=t("guides.home_description"),
             color="brand.primary",
             background="brand.primary-light",
-            open=showGuides
+            open=openGuides
           )
           ExploreCard(
             tab="resources",
@@ -69,7 +67,7 @@ component Home:
             description=t("home.features.resources.description"),
             color="brand.blue",
             background="brand.blue-light",
-            open=openTab
+            open=openTab("resources")
           )
           ExploreCard(
             tab="quizzes",
@@ -77,7 +75,7 @@ component Home:
             description=t("home.features.quizzes.description"),
             color="brand.primary",
             background="brand.primary-light",
-            open=openTab
+            open=openTab("quizzes")
           )
           ExploreCard(
             tab="chatbot",
@@ -85,7 +83,7 @@ component Home:
             description=t("home.features.chat.description"),
             color="brand.green",
             background="brand.green-light",
-            open=openTab
+            open=openTab("chatbot")
           )
           ExploreCard(
             tab="profile",
@@ -93,7 +91,7 @@ component Home:
             description=t("home.features.profile.description"),
             color="brand.orange",
             background="brand.orange-light",
-            open=openTab
+            open=openTab("profile")
           )
 
 component StatCard(value: number, label: string, id: string):
@@ -108,9 +106,9 @@ component StatCard(value: number, label: string, id: string):
         overflow-wrap="break-word"
       )
 
-component ExploreCard(tab: string, title: string, description: string, color: string, background: string, open: action(string)):
+component ExploreCard(tab: string, title: string, description: string, color: string, background: string, open: action()):
   view:
-    button(class=Explore, press=open(tab), testId=`explore-${tab}`):
+    button(class=Explore, press=open, testId=`explore-${tab}`):
       FeatureIcon(name=tab, color=color, background=background)
       column(flex=1, min-width=0):
         text(
