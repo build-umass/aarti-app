@@ -43,7 +43,8 @@ final class GemmaModule: ExactModule {
           Task { @MainActor [weak self] in self?.progressed(fraction) }
         }
         status = GemmaStatus(state: .preparing, percent: 100)
-        try await gemma.load()
+        // The first answer is the slowest, so it is not left to a real question.
+        _ = try await gemma.answer("Hi")
         settle()
       } catch {
         // Pause cancels the task. Everything else is a failure that a new try can mend.

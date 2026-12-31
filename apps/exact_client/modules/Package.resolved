@@ -2,12 +2,12 @@
   "originHash" : "e5df777acaecff7fde138cc7d8b7e54ce5e9469499350f0f844c1689ef1a0318",
   "pins" : [
     {
-      "identity" : "swift-litert-lm",
+      "identity" : "litert-lm",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/john-rocky/swift-litert-lm.git",
+      "location" : "https://github.com/google-ai-edge/LiteRT-LM.git",
       "state" : {
-        "revision" : "43dfae2e9c357af435348950a6d83c31cbbe6871",
-        "version" : "0.8.0"
+        "revision" : "a38b9962f8f24a65b23d2d870770e43d7da2c8f6",
+        "version" : "0.21.0"
       }
     }
   ],

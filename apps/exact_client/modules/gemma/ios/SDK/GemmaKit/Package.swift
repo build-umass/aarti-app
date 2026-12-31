@@ -6,11 +6,11 @@ let package = Package(
   platforms: [.iOS(.v16), .macOS(.v13)],
   products: [.library(name: "GemmaKit", targets: ["GemmaKit"])],
   dependencies: [
-    .package(url: "https://github.com/john-rocky/swift-litert-lm.git", exact: "0.8.0")
+    .package(url: "https://github.com/google-ai-edge/LiteRT-LM.git", exact: "0.21.0")
   ],
   targets: [
     .target(
       name: "GemmaKit",
-      dependencies: [.product(name: "LiteRTFoundation", package: "swift-litert-lm")])
+      dependencies: [.product(name: "LiteRTLM", package: "LiteRT-LM")])
   ]
 )
