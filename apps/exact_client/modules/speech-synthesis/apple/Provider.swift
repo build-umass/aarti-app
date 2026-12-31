@@ -28,7 +28,7 @@ final class SpeechSynthesisModule: ExactModule {
       listener.yield([])
       // Listing the voices is too slow for the main thread.
       let watch = Task.detached {
-        var changes = NotificationCenter.default.notifications(
+        let changes = NotificationCenter.default.notifications(
           named: AVSpeechSynthesizer.availableVoicesDidChangeNotification
         ).makeAsyncIterator()
         repeat {
@@ -55,7 +55,8 @@ private final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
     let hold: ExactAudioHold
   }
 
-  private let voice = AVSpeechSynthesizer()
+  // Made at the first Listen: this object exists from launch, when the app asks for the voices.
+  private lazy var voice = AVSpeechSynthesizer()
   private var current: Reading?
   private var waiting: [CheckedContinuation<SpeechSynthesisEnd, Never>] = []
   /// The last text read to its end, for a caller that asks later.
@@ -112,15 +113,11 @@ private final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
     }
   }
 
-  // Compare identity only. Retain the object until delivery so its address cannot be reused.
-  private struct Identity: @unchecked Sendable {
-    let utterance: AVSpeechUtterance
-  }
-
   private nonisolated func ended(_ words: AVSpeechUtterance, error: String? = nil) {
-    let key = Identity(utterance: words)
+    // Only compared by identity. The capture keeps it alive, so its address cannot be reused.
+    nonisolated(unsafe) let words = words
     DispatchQueue.main.async { [weak self] in
-      guard let self, current?.words === key.utterance else { return }
+      guard let self, current?.words === words else { return }
       finish(error: error)
     }
   }
