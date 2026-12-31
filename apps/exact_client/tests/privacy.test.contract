@@ -79,7 +79,6 @@ test "leaving the app hides it, and half a minute away locks it with its dialogs
   expect tree missing "tabs"
 
 test "a quick exit clears the chat at once, and holding the title comes back":
-  answer source "geminiKey" with ""
   tap "tab-chatbot"
   type "chat-input" "Is dowry legal?"
   tap "chat-send"

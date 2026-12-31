@@ -187,5 +187,19 @@
   "updates.checking": "Checking...",
   "updates.updated": "New content has been added.",
   "updates.current": "You have the latest content.",
-  "updates.failed": "Could not check now. What you have still works. Try again later."
+  "updates.failed": "Could not check now. What you have still works. Try again later.",
+  "chat.generated_label": "Written by AI on this phone. It can be wrong, so check it against the passage above.",
+  "model.title": "Written answers in chat",
+  "model.about": "Chat always shows passages from Aarti's documents. You can also download an AI model (Gemma) that writes a short answer from the passage. Your questions stay on this phone. The download is 2.5 GB: use Wi-Fi, and keep the app open.",
+  "model.unsupported": "This phone does not have enough memory for written answers. Chat still shows passages from Aarti's documents.",
+  "model.download": "Download (2.5 GB)",
+  "model.resume": "Continue the download",
+  "model.downloading": "Downloading: {percent}%",
+  "model.pause": "Pause",
+  "model.preparing": "Getting ready. This can take a few minutes.",
+  "model.ready": "Written answers are on.",
+  "model.failed": "The download did not finish. Check your connection and free space, then try again.",
+  "model.delete": "Delete the model",
+  "model.delete_title": "Delete the model?",
+  "model.delete_message": "This frees the space on this phone. Chat will still show passages."
 }

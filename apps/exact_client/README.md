@@ -11,18 +11,19 @@ The Aarti mobile client written in Contract, for the [Exact](https://exact.expo.
 | `status*.contract` | Light status bar icons over the purple header, by platform |
 | `app.ts` | The TypeScript functions that the chat calls |
 | `search.ts` | The chat's search of the bundled documents, which runs on the device |
-| `rag.ts` | The prompt for a generated answer |
+| `rag.ts` | The prompt for a written answer, and the check of that answer |
 | `updates.contract`, `updates.ts` | Content updates from a server, off for now |
 | `modules/speech/` | Voice typing, on the device only |
+| `modules/gemma/` | The optional on-device model, iPhone only |
 | `strings/` | English and Telugu text |
 | `data/` | Quizzes, articles, guides, helplines and the chat's documents |
-| `tests/` | Tests, one file for each part |
+| `tests/`, `tests-ios/` | Tests, one file for each part |
 
 ## Chat
 
 Each question searches `data/documents.json` on the device. Search reads the English text (`content`). A question in Telugu letters, or any question while the app is in Telugu, shows the same block of the Telugu text (`te`), so the two must keep the same blocks and lines. The chat shows the matching passage word for word with its document's title, or says that nothing matches. A message that sounds urgent gets a card with a **Get help now** button first, and it never goes to a model.
 
-With `GOOGLE_GEMINI_API_KEY` set (see `.env.example`), Gemini also writes an answer above the passage. This works only in a development build, until a local model replaces it: a release build ignores the key, because `geminiKey` in `app.ts` checks `NODE_ENV`. Every web build ignores it too. The generator is the last block before the view in `screens/chat.contract`.
+On iPhone a person can also download Gemma 4 E2B (2.5 GB, Apache 2.0) in Settings. It then writes a short answer below the passage, on the phone. It gets a question only when a passage was found, `checkedAnswer` in `rag.ts` drops an answer with a number or web address that the passage does not have, and a label says that AI wrote it. It needs a phone with about 8 GB of memory: iPhone 15 Pro and later. `modules/gemma/` holds the download and the engine, [Swift LiteRT LM](https://github.com/john-rocky/swift-litert-lm) 0.8.0, which uses Google's LiteRT-LM. `modelhost*.contract` tells the screens what state the model is in.
 
 ## Other features
 
@@ -42,6 +43,7 @@ Run these in this folder.
 exact check          # compile
 exact check web      # compile the web build
 exact test tests     # run the tests without a device
+exact test tests-ios --target ios
 exact dev web        # serve it and rebuild on save
 exact --static-web build . --out dist
 ```

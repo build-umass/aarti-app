@@ -37,7 +37,10 @@ Not tried there:
 
 ## Before release
 
-- [ ] Choose and add the small local model. Candidates checked 2026-12-31, both Apache 2.0 with LiteRT-LM files: Gemma 4 E2B (2.48 GB) and Qwen3.5-2B (2.0 to 2.1 GB). Neither has a published Telugu score that we found, so compare them on our own questions first. It needs a download that can resume and is checked. Until then chat shows passages without a written answer. Settings promises that chat stays on the phone, so the model must run there too. A development build with a Gemini key is the one exception.
+- [x] Add the small local model. Done 2026-12-31 for iPhone: Gemma 4 E2B, an optional download in Settings.
+- [ ] Try Gemma on a real iPhone 15 Pro or later: speed, heat, and whether iOS closes the app for using too much memory. Exact cannot ask iOS for a higher memory limit. Only the simulator was tried.
+- [ ] A native Telugu speaker rates Gemma's Telugu answers.
+- [ ] Android has no model yet. Chat shows passages there.
 - [ ] Try the search with real questions, names removed. On 40 new test questions it found 29, missed 10 and got 1 wrong (since fixed).
 - [ ] Decide on a neutral store name. The installed name is still "Aarti".
 - [ ] Decide whether to move existing users' data from the Expo app. Nothing is moved now.

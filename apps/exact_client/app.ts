@@ -1,4 +1,4 @@
-import { answerPrompt } from "./rag"
+import { answerPrompt, checkedAnswer } from "./rag"
 import { findPassage, isUrgent, type Passage } from "./search"
 import { opensPin, sealPin } from "./privacy"
 import { allowedServer, review } from "./updates"
@@ -20,10 +20,7 @@ type ResourceText = { topic: string; title: string; sections: Section[] }
 type Resource = ResourceText & { id: string; document: string; te: ResourceText | null }
 type LearningContent = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
 
-export { answerPrompt }
-
-// The build sets this: "production" for a release.
-declare const process: { env: { NODE_ENV?: string } }
+export { answerPrompt, checkedAnswer }
 
 type Lookup = Passage & { urgent: boolean }
 
@@ -37,15 +34,6 @@ export function lookUp(question: string, language: string): Lookup {
     if (urgent) return { urgent, found: false, title: "", text: "" }
     throw error
   }
-}
-
-/**
- * The key for the development path, or "" when there is none. A release build has
- * no key, whatever is set: only a development build can reach Gemini.
- */
-export function geminiKey(): string {
-  if (process.env.NODE_ENV !== "development") return ""
-  return import.meta.env.GOOGLE_GEMINI_API_KEY ?? ""
 }
 
 /** Random salts for the app lock. */

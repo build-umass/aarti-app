@@ -1,0 +1,6 @@
+// Tells the app what the on-device model is doing. Only iOS has the model, in modelhost.ios.contract.
+type ModelStatus = { state: string, percent: number }
+
+component ModelHost(report: action(ModelStatus)):
+  view:
+    view(display="none")
