@@ -10,6 +10,7 @@ import android.speech.tts.UtteranceProgressListener
 import exact.android.ExactCallFailure
 import exact.android.ExactModuleContext
 import java.util.UUID
+import kotlin.concurrent.thread
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.startCoroutine
@@ -86,17 +87,23 @@ private class VoiceChanges : Application.ActivityLifecycleCallbacks {
             main.post {
                 if (loading !== reply) return@post
                 val tts = engine ?: return@post
-                val list = runCatching {
-                    check(status == TextToSpeech.SUCCESS) { "Speech engine unavailable" }
-                    tts.voices.orEmpty().sortedBy { it.name }.map {
-                        SpeechSynthesisVoice(voiceURI = it.name, lang = it.locale.toLanguageTag(),
-                            localService = !it.isNetworkConnectionRequired)
+                // Listing the voices waits for the engine's process, which is too slow for the main thread.
+                thread {
+                    val list = runCatching {
+                        check(status == TextToSpeech.SUCCESS) { "Speech engine unavailable" }
+                        tts.voices.orEmpty().sortedBy { it.name }.map {
+                            SpeechSynthesisVoice(voiceURI = it.name, lang = it.locale.toLanguageTag(),
+                                localService = !it.isNetworkConnectionRequired)
+                        }
+                    }
+                    main.post {
+                        if (loading !== reply) return@post
+                        tts.shutdown()
+                        engine = null
+                        loading = null
+                        reply.resumeWith(list)
                     }
                 }
-                tts.shutdown()
-                engine = null
-                loading = null
-                reply.resumeWith(list)
             }
         }
     }
