@@ -48,7 +48,15 @@ routes nav:
     helpSettings "/settings/help"
   notfound render=build
 
+fn timeNow(launched: number) -> number = launched + performanceNow()
+
 fn isHelp(name: string) -> bool = name.startsWith("help")
+
+fn tabIcon(tab: string) -> string = match tab { case "home" => "symbol:home", case "resources" => "symbol:book", case "quizzes" => "symbol:icon.quizzes", case "chatbot" => "symbol:messages", case "profile" => "symbol:person", case _ => "symbol:settings" }
+
+fn tabLabel(tab: string) -> string = match tab { case "home" => t("navigation.tabs.home"), case "resources" => t("navigation.tabs.resources"), case "quizzes" => t("navigation.tabs.quizzes"), case "chatbot" => t("navigation.tabs.chat"), case "profile" => t("navigation.tabs.profile"), case _ => t("navigation.tabs.settings") }
+
+fn tabTitle(tab: string) -> string = match tab { case "resources" => t("navigation.headers.resources"), case "quizzes" => t("navigation.headers.quizzes"), case "chatbot" => t("navigation.headers.chat"), case "profile" => t("navigation.headers.profile"), case "settings" => t("navigation.headers.settings"), case _ => t("navigation.headers.home") }
 
 type Viewport = { keyboardHeight: number }
 type Page = { platform: string, visibilityState: string, hasFocus: bool }
@@ -186,7 +194,7 @@ component App:
   action quickExit:
     blur()
     quiet = true
-    quietSince = some(clock.epochAtZero + performanceNow())
+    quietSince = some(timeNow(clock.epochAtZero))
     clearVisit()
     if page.platform == "web":
       send left = leavePage()
@@ -208,7 +216,7 @@ component App:
     pinMisses = 0
   // Counted before the check runs, so closing the app cannot save a wrong guess.
   action pinTried:
-    let at = clock.epochAtZero + performanceNow()
+    let at = timeNow(clock.epochAtZero)
     pinMisses = pinMisses + 1
     pinTriedAt = at
     pinNow = at
@@ -217,7 +225,7 @@ component App:
     unlocked = true
     lockHelp = false
   action pinTick:
-    let at = clock.epochAtZero + performanceNow()
+    let at = timeNow(clock.epochAtZero)
     pinNow = at
     // A clock turned back would stretch the wait, so it starts again from here.
     if at < pinTriedAt:
@@ -243,9 +251,9 @@ component App:
     clearVisit()
   action leave:
     away = true
-    leftAt = some(clock.epochAtZero + performanceNow())
+    leftAt = some(timeNow(clock.epochAtZero))
   action comeBack:
-    let gone = clock.epochAtZero + performanceNow() - (leftAt ?? 0)
+    let gone = timeNow(clock.epochAtZero) - (leftAt ?? 0)
     away = false
     if pinSaved != "" && (gone < 0 || gone >= 30000):
       relock()
@@ -261,7 +269,7 @@ component App:
     if !pending(fetched) && !pending(reviewed):
       send fetched = content.latest(versionTag(haveVersion))
   action checkQuietly:
-    let since = clock.epochAtZero + performanceNow() - checkedAt
+    let since = timeNow(clock.epochAtZero) - checkedAt
     if checkedAt == 0 || since < 0 || since > 86400000:
       requestContent()
   action checkContent:
@@ -275,11 +283,11 @@ component App:
     answers = answers.filter(a => (same.find(q => q.id == a.id)?.options ?? []).some(o => o == a.option))
     bookmarks = bookmarks.filter(b => same.some(q => q.id == b))
     downloaded = next
-    downloadedAt = clock.epochAtZero + performanceNow()
+    downloadedAt = timeNow(clock.epochAtZero)
     endCheck("updated")
   action endCheck(result: string):
     if result != "failed":
-      checkedAt = clock.epochAtZero + performanceNow()
+      checkedAt = timeNow(clock.epochAtZero)
     if contentCheck == "checking":
       contentCheck = result
   action pick(name: string):
@@ -341,7 +349,7 @@ component App:
                     let guide = guideTitle(e.params.id, clock.resolvedLocale == "te")
                     let pushed = match e.name { case "resource" => shownResources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources"), case "guides" => t("guides.title"), case "guide" => guide == "" ? t("guides.title") : guide, case _ => "" }
                     // A guide opened from the chat keeps the chat's header.
-                    let title = tab.name == "chatbot" && e.name.startsWith("guide") ? t("navigation.headers.chat") : match e.name { case "resources" => t("navigation.headers.resources"), case "resource" => t("navigation.headers.resources"), case "quizzes" => t("navigation.headers.quizzes"), case "chatbot" => t("navigation.headers.chat"), case "profile" => t("navigation.headers.profile"), case "settings" => t("navigation.headers.settings"), case _ => t("navigation.headers.home") }
+                    let title = e.name == "resource" ? t("navigation.headers.resources") : tabTitle(tab.name)
                     if !isHelp(e.name):
                       ScreenHeader(title=title, level=(pushed == "" ? 1 : 2), help=openHelp)
                     if pushed != "":
@@ -383,15 +391,10 @@ component App:
                   align-items="center", gap=2,
                   color=(nav.tab == tab.name ? "brand.pink" : "neutral.black")
                 ):
-                  image(
-                    (tab.name == "home" ? "symbol:home" : tab.name == "resources" ? "symbol:book" : tab.name == "quizzes" ? "symbol:icon.quizzes" : tab.name == "chatbot" ? "symbol:messages" : tab.name == "profile" ? "symbol:person" : "symbol:settings"),
-                    alt="", width=29, height=29
-                  )
-                  text(
-                    (tab.name == "home" ? t("navigation.tabs.home") : tab.name == "resources" ? t("navigation.tabs.resources") : tab.name == "quizzes" ? t("navigation.tabs.quizzes") : tab.name == "chatbot" ? t("navigation.tabs.chat") : tab.name == "profile" ? t("navigation.tabs.profile") : t("navigation.tabs.settings")),
-                    font-size="10px", white-space="nowrap"
-                  )
-        if !covered && !locked:
+                  image(tabIcon(tab.name), alt="", width=29, height=29)
+                  text(tabLabel(tab.name), font-size="10px", white-space="nowrap")
+        // Only Profile opens it.
+        if !covered && !locked && nav.tab == "profile":
           LanguageDialog()
       ModelHost(report=modelChanged)
       if shaded:
