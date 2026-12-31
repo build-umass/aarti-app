@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// Gemma 4 E2B as one file on the phone: fetched in parts, then checked.
-enum ModelFile {
+public enum ModelFile {
   static let name = "gemma-4-E2B-it.litertlm"
   /// One commit, so the file cannot change. Change these three together.
   private static let source = URL(
@@ -21,8 +21,8 @@ enum ModelFile {
   private static let partial = folder.appending(path: name + ".part")
 
   /// The file gets its name only after the check, so a file with the name is whole.
-  static var isReady: Bool { FileManager.default.fileExists(atPath: whole.path) }
-  static var isPartial: Bool { !isReady && length(partial) > 0 }
+  public static var isReady: Bool { FileManager.default.fileExists(atPath: whole.path) }
+  public static var isPartial: Bool { !isReady && length(partial) > 0 }
 
   private static func length(_ file: URL) -> Int64 {
     let facts = try? FileManager.default.attributesOfItem(atPath: file.path)
@@ -30,7 +30,7 @@ enum ModelFile {
   }
 
   /// Fetches what is missing. A download that stopped goes on from where it was.
-  static func download(progress: @Sendable (Double) -> Void) async throws {
+  public static func download(progress: @Sendable (Double) -> Void) async throws {
     if isReady { return }
     try prepareFolder()
     var have = length(partial)

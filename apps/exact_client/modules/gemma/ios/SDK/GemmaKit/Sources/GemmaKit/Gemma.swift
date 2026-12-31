@@ -12,17 +12,11 @@ public actor Gemma {
 
   /// Phones sold with 8 GB report a little less.
   public static var supported: Bool { ProcessInfo.processInfo.physicalMemory >= 7_000_000_000 }
-  public static var isReady: Bool { ModelFile.isReady }
-  public static var isPartial: Bool { ModelFile.isPartial }
-
-  public nonisolated func download(progress: @escaping @Sendable (Double) -> Void) async throws {
-    try await ModelFile.download(progress: progress)
-  }
 
   /// The first load after a download prepares the model for this phone and can take a minute.
   private func load() async throws -> Engine {
     if let engine { return engine }
-    guard Self.isReady else { throw Trouble.notReady }
+    guard ModelFile.isReady else { throw Trouble.notReady }
     let task = loading ?? Task {
       let engine = Engine(
         engineConfig: try EngineConfig(

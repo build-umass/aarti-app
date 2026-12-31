@@ -39,8 +39,8 @@ final class GemmaModule: ExactModule {
         UIApplication.shared.isIdleTimerDisabled = false
       }
       do {
-        try await gemma.download { fraction in
-          Task { @MainActor [weak self] in self?.progressed(fraction) }
+        try await ModelFile.download { fraction in
+          Task { @MainActor in self.progressed(fraction) }
         }
         status = GemmaStatus(state: .preparing, percent: 100)
         // The first answer is the slowest, so it is not left to a real question.
@@ -68,7 +68,7 @@ final class GemmaModule: ExactModule {
   }
 
   func askGemma(context: CallContext, args: LocalGemma_AskGemmaArgs) async throws -> String {
-    guard status.state == .ready || (status.state == .checking && Gemma.isReady), Gemma.supported else {
+    guard status.state == .ready || (status.state == .checking && ModelFile.isReady), Gemma.supported else {
       throw ModuleCallError.declaredRefusal(reason: "The model is not on this phone.")
     }
     // The chat waits only for its latest question.
@@ -101,7 +101,7 @@ final class GemmaModule: ExactModule {
   /// What the files on the phone say.
   private func settle() {
     let state: GemmaState =
-      !Gemma.supported ? .unsupported : Gemma.isReady ? .ready : Gemma.isPartial ? .paused : .absent
+      !Gemma.supported ? .unsupported : ModelFile.isReady ? .ready : ModelFile.isPartial ? .paused : .absent
     status = GemmaStatus(state: state, percent: state == .paused ? status.percent : 0)
   }
 

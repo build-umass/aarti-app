@@ -7,7 +7,7 @@ import Foundation
 final class SpeechModule: ExactModule {
   private let engine = AVAudioEngine()
   private var recognition: SFSpeechRecognitionTask?
-  private var input: AudioInput?
+  private var input: SFSpeechAudioBufferRecognitionRequest?
   private var stops: [CheckedContinuation<String, Error>] = []
   private var starting = false
   private var transcript = ""
@@ -62,11 +62,11 @@ final class SpeechModule: ExactModule {
       finish()
       throw ModuleCallError.declaredRefusal(reason: "Microphone unavailable.")
     }
-    let request = AudioInput()
+    let request = SFSpeechAudioBufferRecognitionRequest()
     self.input = request
-    request.audio.requiresOnDeviceRecognition = true
-    request.audio.shouldReportPartialResults = true
-    recognition = recognizer.recognitionTask(with: request.audio) { [weak self] result, error in
+    request.requiresOnDeviceRecognition = true
+    request.shouldReportPartialResults = true
+    recognition = recognizer.recognitionTask(with: request) { [weak self] result, error in
       // The recognizer calls back on the main queue.
       guard let self, self.generation == current else { return }
       if let result { self.transcript = result.bestTranscription.formattedString }
@@ -77,7 +77,7 @@ final class SpeechModule: ExactModule {
       if error != nil || result?.isFinal == true { self.finish() }
     }
     input.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable buffer, _ in
-      request.audio.append(buffer)
+      request.append(buffer)
     }
     do {
       try engine.start()
@@ -136,7 +136,7 @@ final class SpeechModule: ExactModule {
     self.input = nil
     engine.stop()
     engine.inputNode.removeTap(onBus: 0)
-    input.audio.endAudio()
+    input.endAudio()
   }
 
   private func discard() {
@@ -147,9 +147,4 @@ final class SpeechModule: ExactModule {
   override func destroy() {
     discard()
   }
-}
-
-// The audio callback sends buffers directly to the recognition request.
-private final class AudioInput: @unchecked Sendable {
-  let audio = SFSpeechAudioBufferRecognitionRequest()
 }
