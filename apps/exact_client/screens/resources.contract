@@ -2,8 +2,9 @@ use { Resource, ResourceText, resourceText } from "../shapes.contract"
 
 fn words(text: ResourceText) -> string = `${text.topic} ${text.title} ${text.sections.map(s => `${s.header} ${s.content}`).join(" ")}`
 
-// Both languages count, because many people type English words in Telugu.
-fn matches(r: Resource, query: string) -> bool = `${words(resourceText(r, "en"))} ${words(resourceText(r, "te"))}`.toLowerCase().includes(query)
+// Both languages count, because many people type English words in Telugu. Without a
+// query nothing is read: this screen is drawn at launch, long before anyone types.
+fn matches(r: Resource, query: string) -> bool = query == "" || `${words(resourceText(r, "en"))} ${words(resourceText(r, "te"))}`.toLowerCase().includes(query)
 
 component Resources:
   inject:
