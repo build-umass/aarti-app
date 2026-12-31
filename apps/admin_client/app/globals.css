@@ -29,9 +29,7 @@
     --ring: 325 45% 40%;
     --radius: 0.625rem;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
@@ -59,7 +57,6 @@
 .rise-1 { animation-delay: 0.05s; }
 .rise-2 { animation-delay: 0.12s; }
 .rise-3 { animation-delay: 0.19s; }
-.rise-4 { animation-delay: 0.26s; }
 
 /* Atmosphere for the sign-in screen: plum mesh under film grain. */
 .atmosphere {
