@@ -16,7 +16,8 @@ const DIGIT = '[0-9\\u0966-\\u096f\\u0c66-\\u0c6f\\uff10-\\uff19]';
 const PHONE = new RegExp(`${DIGIT}(?:[ \\t\\u00a0().\\-\\u2010-\\u2015]{0,3}${DIGIT}){6,}`);
 const YEARS = /\b(?:19|20)\d\d ?[-\u2010-\u2015] ?(?:19|20)\d\d\b/g;
 const LINK = /https?:|www\.|tel:|sms:|mailto:/i;
-const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+// Control characters other than tab and newline, and marks that reorder text.
+const HIDDEN = /(?![\t\n])\p{Cc}|[\u202a-\u202e\u2066-\u2069]/u;
 
 const fits = (text: string, max: number) =>
   text.trim() !== '' &&
