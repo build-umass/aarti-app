@@ -55,7 +55,10 @@ type Page = { platform: string, visibilityState: string, hasFocus: bool }
 
 component App:
   resource viewport = exactViewport() as shape Viewport
-  resource voices = speechSynthesisVoices() as shape SpeechSynthesisVoice[]
+  // The first screen does not wait for the voices or for app.ts, which loads the whole
+  // chat search. They start two seconds later, or at once on a page that needs them.
+  state settled = false
+  resource voices = speechSynthesisVoices() when settled || ["chatbot", "guide", "resource"].includes(top(nav).name) as shape SpeechSynthesisVoice[]
   state username = "" persist
   state onboarded = false persist
   state answers: Answer[64] = [] persist
@@ -67,7 +70,7 @@ component App:
   state checkedAt = 0 persist
   // What the person who pressed the button reads. A check at launch says nothing.
   state contentCheck = ""
-  resource server = contentServer() as shape string else empty()
+  resource server = contentServer() when settled || nav.tab == "settings" as shape string else empty()
   derive useDownload = downloaded.version > bundledVersion()
   derive shownQuizzes = useDownload ? downloaded.quizzes : quizzes
   derive shownResources = useDownload ? downloaded.resources : resources
@@ -80,9 +83,11 @@ component App:
     then adopt
     on failed(e):
       endCheck(e.code == "E_OLD" ? "current" : "failed")
-  // Once a day at most, after the first screen has settled.
-  task lookForContent when onboarded && server != "":
-    after(2s, checkQuietly)
+  task settling when onboarded:
+    after(2s, settle)
+  // Once a day at most.
+  task lookForContent when settled && server != "" key=server:
+    change(checkQuietly)
   // Guide checklists. Never `persist` or `restore`, and not state of the guide's
   // screen, which a browser keeps: the next person on a shared phone could read it.
   state ticks: string[16] = []
@@ -119,6 +124,8 @@ component App:
   // shade until comeBack has decided whether to lock, so nothing flashes. A
   // browser has no such picture, and draws hidden pages for other reasons.
   derive shaded = page.platform != "web" && (stale || away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
+  action settle:
+    settled = true
   action modelChanged(now: ModelStatus):
     model = now
   provide:
@@ -232,6 +239,7 @@ component App:
     downloadedAt = 0
     checkedAt = 0
     contentCheck = ""
+    settled = false
     clearVisit()
   action leave:
     away = true
