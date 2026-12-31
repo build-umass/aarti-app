@@ -16,7 +16,8 @@ import documents from "./data/documents.json"
 
 export type Passage = { found: boolean; title: string; text: string }
 
-type Section = { text: string; heading: string; counts: Map<string, number>; length: number }
+type Document = { title: string; content: string; te: string }
+type Section = { heading: string; counts: Map<string, number>; length: number }
 type Rule = {
   /** One phrase from every group must occur, in any order. */
   all: string[][]
@@ -306,6 +307,7 @@ const ACTION_HEADINGS = [
 const TELUGU: [string, string][] = [
   // Filing an FIR
   ["ఎఫ్ఐఆర్|ఎఫ్ఐర్|ఎఫ్ ఐ ఆర్|ప్రథమ సమాచార నివేదిక", "fir"],
+  ["నమోదు|namodu", "file"],
   ["పోలీసు|పోలీస్|policelu|policelaku", "police"],
   ["ఫిర్యాద|కంప్లైంట్|కంప్లయింట్|firyadu|phiryadu", "complaint"],
   ["నిరాకరి*|తీసుకోవడం లేదు|తీసుకోవట్లేదు|తీసుకోకపోతే|తీసుకోలేదు|నమోదు చేయడం లేదు|నమోదు చేయలేదు|నమోదు చేయకపోతే|నమోదు చేసుకోలేదు", "refuse"],
@@ -551,7 +553,7 @@ function sectionsOf(content: string): Section[] {
     const counts = new Map<string, number>()
     for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1)
     for (const term of stems(heading)) counts.set(term, (counts.get(term) ?? 0) + HEADING_WEIGHT - 1)
-    return { text, heading, counts, length: terms.length }
+    return { heading, counts, length: terms.length }
   })
 }
 
@@ -584,27 +586,30 @@ function indexOfMax(values: number[]): number {
  * writes about themselves gets the section that says what to do or whom to call.
  * Otherwise it is the introduction, which defines the topic, with the section after it.
  */
-function bestSection(content: string, line: string, used: Set<string>): string {
-  const sections = sectionsOf(content)
+function bestSection(document: Document, line: string, used: Set<string>, telugu: boolean): string {
+  const sections = sectionsOf(document.content)
+  // The Telugu text has the same blocks in the same order.
+  const text = (from: number, to: number) => (telugu ? document.te : document.content).split("\n\n").slice(from, to).join("\n\n")
   const own = line.trim().split(" ").filter(term => !STOPWORDS.has(term) && !GENERIC.has(term) && !used.has(term))
   const wanted = INTENTS.filter(intent => matches(line, intent.any)).flatMap(intent => stems(intent.add))
   const scores = rank(sections, [...own, ...wanted])
   const best = indexOfMax(scores)
   const personal = matches(line, PERSONAL)
-  if (scores[+best] > 0 && !(personal && best === 0)) return sections[+best].text
+  if (scores[+best] > 0 && !(personal && best === 0)) return text(best, best + 1)
 
   if (personal) {
     for (const pattern of ACTION_HEADINGS) {
-      const action = sections.find(section => pattern.test(section.heading))
-      if (action !== undefined) return action.text
+      const action = sections.findIndex(section => pattern.test(section.heading))
+      if (action !== -1) return text(action, action + 1)
     }
   }
-  return sections.slice(0, 2).map(section => section.text).join("\n\n")
+  return text(0, 2)
 }
 
 // ---------------------------------------------------------------- Search
 
-export function findPassage(question: string): Passage {
+/** The title is always the English one: articles are linked by it. */
+export function findPassage(question: string, telugu = false): Passage {
   const line = lineOf(questionWords(question))
   const content = [...new Set(line.trim().split(" ").filter(term => term !== "" && !STOPWORDS.has(term)))]
   if (content.length === 0) return NOTHING
@@ -621,7 +626,7 @@ export function findPassage(question: string): Passage {
   if (weights[+topical] > 0) {
     const hits = pointing[+topical].flatMap(topic => topic.all.flat()).filter(phrase => line.includes(phrase))
     const used = new Set([...hits.flatMap(phrase => phrase.trim().split(" ")), ...TITLES[+topical]])
-    return { found: true, title: documents[+topical].title, text: bestSection(documents[+topical].content, line, used) }
+    return { found: true, title: documents[+topical].title, text: bestSection(documents[+topical], line, used, telugu) }
   }
 
   // 2. No topic: the documents' own words, such as "restitution of conjugal rights".
@@ -635,5 +640,5 @@ export function findPassage(question: string): Passage {
   const best = indexOfMax(scores)
   const second = Math.max(...scores.filter((_, i) => i !== best))
   if (scores[+best] === 0 || scores[+best] < second * MIN_LEAD) return NOTHING
-  return { found: true, title: documents[+best].title, text: bestSection(documents[+best].content, line, new Set()) }
+  return { found: true, title: documents[+best].title, text: bestSection(documents[+best], line, new Set(), telugu) }
 }

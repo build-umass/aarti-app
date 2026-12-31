@@ -132,6 +132,12 @@ test("finds the right section of the right document, word for word and whole", (
   expect(wrong).toEqual([])
 })
 
+test("shows the same section in Telugu", () => {
+  const passage = findPassage("ఎఫ్‌ఐఆర్ ఎలా నమోదు చేయాలి?", true)
+  expect(passage.title).toBe("Process of Filing an FIR")
+  expect(passage.text).toStartWith("ఎఫ్‌ఐఆర్ నమోదు చేసే విధానం:")
+})
+
 test("finds nothing when no document answers the question", () => {
   expect(UNANSWERED.filter(question => Bun.deepEquals(findPassage(question), NOTHING) === false)).toEqual([])
 })

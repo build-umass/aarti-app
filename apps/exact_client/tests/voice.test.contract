@@ -96,7 +96,7 @@ test "an article is read to its last line":
   tap "listen-resource-filing-an-fir"
   tap "voice-overheard-ok"
   clock settle
-  expect sent speak.0.text == "Contact the DGP or the Ministry of Home Affairs"
+  expect sent speak.0.text == "File a complaint with a Magistrate"
   expect name "listen-resource-filing-an-fir" == "Listen"
 
 test "spoken words join the draft and are not sent":

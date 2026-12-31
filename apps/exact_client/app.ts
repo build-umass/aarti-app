@@ -28,10 +28,10 @@ declare const process: { env: { NODE_ENV?: string } }
 type Lookup = Passage & { urgent: boolean }
 
 /** What the documents hold on a question, and whether the person may need help now. */
-export function lookUp(question: string): Lookup {
+export function lookUp(question: string, language: string): Lookup {
   const urgent = isUrgent(question)
   try {
-    return { urgent, ...findPassage(question) }
+    return { urgent, ...findPassage(question, language === "te" || /[\u0C00-\u0C7F]/.test(question)) }
   } catch (error) {
     // The help card must show even when the search fails.
     if (urgent) return { urgent, found: false, title: "", text: "" }

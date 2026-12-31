@@ -1,6 +1,12 @@
 # Corrections for the 12 source documents
 
-Working list for the clean-up before release. `data/documents.json` has NOT been changed. Checked 2026-12-30; an official page saying something is not a legal review. Resources, quizzes and guides are written from the same documents, so carry each correction there too.
+**Applied on 2026-12-31** to `data/documents.json`, `data/resources.json` and `data/quizzes.json`, in English and Telugu. The tables below are the record of what changed and why. "Says now" means before that day. An official page saying something is not a legal review: a lawyer must still approve the result.
+
+- Claims that an official source contradicts were corrected. Claims with no source were removed: the FIR as a public document, complaints to the State Human Rights Commission or DGP, no court fee for domestic violence applications, the PCPNDT helpline, a share in the husband's property, and the two Andhra Pradesh land Acts.
+- Penalties for dowry (sections 3, 4 and 6) and sex selection (section 23) were read again in the Acts linked below.
+- New section numbers (BNS, BNSS) stand beside the old ones. The old ones still apply to acts before 1 July 2024.
+- From the documents to check with a lawyer: grounds for divorce, custody ("Mother's preference"), restraining orders, and the government schemes. No source was opened for these.
+- The Telugu text of the 12 documents was written by a machine. A native reader must check it.
 
 Keep the 12 titles as they are if possible: search and article links use them.
 

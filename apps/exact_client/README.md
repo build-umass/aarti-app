@@ -20,7 +20,7 @@ The Aarti mobile client written in Contract, for the [Exact](https://exact.expo.
 
 ## Chat
 
-Each question searches `data/documents.json` on the device. The chat shows the matching passage word for word with its document's title, or says that nothing matches. A message that sounds urgent gets a card with a **Get help now** button first, and it never goes to a model.
+Each question searches `data/documents.json` on the device. Search reads the English text (`content`). A question in Telugu letters, or any question while the app is in Telugu, shows the same block of the Telugu text (`te`), so the two must keep the same blocks and lines. The chat shows the matching passage word for word with its document's title, or says that nothing matches. A message that sounds urgent gets a card with a **Get help now** button first, and it never goes to a model.
 
 With `GOOGLE_GEMINI_API_KEY` set (see `.env.example`), Gemini also writes an answer above the passage. This works only in a development build, until a local model replaces it: a release build ignores the key, because `geminiKey` in `app.ts` checks `NODE_ENV`. Every web build ignores it too. The generator is the last block before the view in `screens/chat.contract`.
 
@@ -32,7 +32,7 @@ With `GOOGLE_GEMINI_API_KEY` set (see `.env.example`), Gemini also writes an ans
 - **Voice**: Listen reads text aloud with the phone's voices. The microphone needs on-device recognition for the chosen language, and otherwise the app says to type.
 - **Content updates** are off until `AARTI_CONTENT_URL` names a server. See `REMAINING.md` first.
 
-`REMAINING.md` lists what is left, and `CORRECTIONS.md` lists errors found in the source documents.
+`REMAINING.md` lists what is left, and `CORRECTIONS.md` lists what was corrected in the source documents and what a lawyer still has to check.
 
 ## Commands
 

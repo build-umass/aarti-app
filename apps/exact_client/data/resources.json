@@ -19,11 +19,11 @@
       },
       {
         "header": "How to apply",
-        "content": "You can file an application in the Magistrate's court where you live or work. No court fees are required. The court can also give interim orders."
+        "content": "You can file an application in the Magistrate's court where you live or work. The court can also give interim orders."
       },
       {
         "header": "Where to get help",
-        "content": "• Police: 100\n• Women helpline: 181\n• One Stop Centres (Sakhi)\n• Short Stay Homes\n• Legal aid services and counselling centres"
+        "content": "• Emergency: 112 (police: 100)\n• Women helpline: 181\n• One Stop Centres (Sakhi)\n• Short Stay Homes\n• Legal aid services and counselling centres"
       }
     ],
     "te": {
@@ -44,11 +44,11 @@
         },
         {
           "header": "ఎలా దరఖాస్తు చేయాలి",
-          "content": "మీరు నివసించే లేదా పనిచేసే చోట ఉన్న మేజిస్ట్రేట్ కోర్టులో దరఖాస్తు చేయవచ్చు. కోర్టు ఫీజు అవసరం లేదు. కోర్టు మధ్యంతర ఆదేశాలు కూడా ఇవ్వగలదు."
+          "content": "మీరు నివసించే లేదా పనిచేసే చోట ఉన్న మేజిస్ట్రేట్ కోర్టులో దరఖాస్తు చేయవచ్చు. కోర్టు మధ్యంతర ఆదేశాలు కూడా ఇవ్వగలదు."
         },
         {
           "header": "సహాయం ఎక్కడ దొరుకుతుంది",
-          "content": "• పోలీసులు: 100\n• మహిళా హెల్ప్‌లైన్: 181\n• వన్ స్టాప్ సెంటర్లు (సఖి)\n• షార్ట్ స్టే హోమ్‌లు\n• న్యాయ సహాయ సేవలు, కౌన్సెలింగ్ కేంద్రాలు"
+          "content": "• అత్యవసర సహాయం: 112 (పోలీసులు: 100)\n• మహిళా హెల్ప్‌లైన్: 181\n• వన్ స్టాప్ సెంటర్లు (సఖి)\n• షార్ట్ స్టే హోమ్‌లు\n• న్యాయ సహాయ సేవలు, కౌన్సెలింగ్ కేంద్రాలు"
         }
       ]
     }
@@ -69,7 +69,7 @@
       },
       {
         "header": "If dowry leads to violence",
-        "content": "Cruelty is covered by Section 498A of the Indian Penal Code (IPC). The Domestic Violence Act can also apply. The harm is never the fault of the person who faces it."
+        "content": "Cruelty is covered by Sections 85 and 86 of the Bharatiya Nyaya Sanhita (BNS), earlier Section 498A of the IPC. The Domestic Violence Act can also apply. The harm is never the fault of the person who faces it."
       },
       {
         "header": "Steps you can take",
@@ -90,7 +90,7 @@
         },
         {
           "header": "వరకట్నం హింసకు దారితీస్తే",
-          "content": "క్రూరత్వం భారతీయ శిక్షాస్మృతి (IPC) సెక్షన్ 498A కిందకు వస్తుంది. గృహ హింస చట్టం కూడా వర్తించవచ్చు. హింసను ఎదుర్కొనేవారిది ఎప్పుడూ తప్పు కాదు."
+          "content": "క్రూరత్వం భారతీయ న్యాయ సంహిత (BNS) సెక్షన్లు 85, 86 (ఇంతకు ముందు IPC సెక్షన్ 498A) కిందకు వస్తుంది. గృహ హింస చట్టం కూడా వర్తించవచ్చు. హింసను ఎదుర్కొనేవారిది ఎప్పుడూ తప్పు కాదు."
         },
         {
           "header": "మీరు తీసుకోగల చర్యలు",
@@ -115,7 +115,7 @@
       },
       {
         "header": "Money and property",
-        "content": "Maintenance can be sought under Section 125 of the Code of Criminal Procedure (CrPC), the Hindu Adoption and Maintenance Act, 1956 and the Domestic Violence Act, 2005. Stridhan is the woman's own property. The guide also lists a right to the matrimonial home."
+        "content": "Maintenance can be sought under Section 144 of the Bharatiya Nagarik Suraksha Sanhita (BNSS), earlier Section 125 of the CrPC, the Hindu Adoption and Maintenance Act, 1956 and the Domestic Violence Act, 2005. Stridhan is the woman's own property. The Domestic Violence Act also gives a right to live in the shared home."
       },
       {
         "header": "Children",
@@ -140,7 +140,7 @@
         },
         {
           "header": "డబ్బు, ఆస్తి",
-          "content": "క్రిమినల్ ప్రొసీజర్ కోడ్ (CrPC) సెక్షన్ 125, హిందూ దత్తత మరియు భరణ చట్టం, 1956, గృహ హింస చట్టం, 2005 కింద భరణం కోరవచ్చు. స్త్రీధనం మహిళ సొంత ఆస్తి. వైవాహిక ఇంటిపై హక్కు కూడా ఈ మార్గదర్శిలో ఉంది."
+          "content": "భారతీయ నాగరిక్ సురక్షా సంహిత (BNSS) సెక్షన్ 144 (ఇంతకు ముందు CrPC సెక్షన్ 125), హిందూ దత్తత మరియు భరణ చట్టం, 1956, గృహ హింస చట్టం, 2005 కింద భరణం కోరవచ్చు. స్త్రీధనం మహిళ సొంత ఆస్తి. గృహ హింస చట్టం ఉమ్మడి ఇంట్లో నివసించే హక్కును కూడా ఇస్తుంది."
         },
         {
           "header": "పిల్లలు",
@@ -169,7 +169,7 @@
       },
       {
         "header": "How to report",
-        "content": "• Childline: 1098\n• Local police or the Special Juvenile Police Unit\n• Women and Child Development Department\nTeachers, doctors and police must report abuse. People who report in good faith are protected."
+        "content": "• Childline: 1098\n• Local police or the Special Juvenile Police Unit\n• Women and Child Development Department\nAnyone who knows about abuse must report it, including teachers and doctors. People who report in good faith are protected."
       },
       {
         "header": "Care afterwards",
@@ -190,7 +190,7 @@
         },
         {
           "header": "ఎలా తెలియజేయాలి",
-          "content": "• చైల్డ్‌లైన్: 1098\n• స్థానిక పోలీసులు లేదా ప్రత్యేక జువెనైల్ పోలీసు యూనిట్\n• మహిళా, శిశు అభివృద్ధి శాఖ\nఉపాధ్యాయులు, వైద్యులు, పోలీసులు వేధింపుల గురించి తప్పనిసరిగా తెలియజేయాలి. మంచి ఉద్దేశంతో తెలియజేసేవారికి రక్షణ ఉంటుంది."
+          "content": "• చైల్డ్‌లైన్: 1098\n• స్థానిక పోలీసులు లేదా ప్రత్యేక జువెనైల్ పోలీసు యూనిట్\n• మహిళా, శిశు అభివృద్ధి శాఖ\nవేధింపుల గురించి తెలిసిన ఎవరైనా తప్పనిసరిగా తెలియజేయాలి, ఉపాధ్యాయులు, వైద్యులు కూడా. మంచి ఉద్దేశంతో తెలియజేసేవారికి రక్షణ ఉంటుంది."
         },
         {
           "header": "ఆ తర్వాత సంరక్షణ",
@@ -211,7 +211,7 @@
       },
       {
         "header": "If a child marriage has happened",
-        "content": "A court can declare a child marriage void. People involved in arranging it can face penalties. Protection for a child bride can include:\n• Residence orders\n• Maintenance orders\n• Continuing her education\n• Protection from domestic violence"
+        "content": "A court can declare a child marriage void if the person who was a child asks within two years of becoming an adult. People involved in arranging it can face penalties. Protection for a child bride can include:\n• Residence orders\n• Maintenance orders\n• Continuing her education\n• Protection from domestic violence"
       },
       {
         "header": "Who to tell",
@@ -232,7 +232,7 @@
         },
         {
           "header": "బాల్య వివాహం జరిగిపోతే",
-          "content": "బాల్య వివాహం చెల్లదని కోర్టు ప్రకటించగలదు. దానిలో పాల్గొన్నవారికి శిక్ష పడవచ్చు. బాల వధువుకు ఈ రక్షణలు ఉండవచ్చు:\n• నివాస ఆదేశాలు\n• భరణం ఆదేశాలు\n• చదువు కొనసాగించడం\n• గృహ హింస నుంచి రక్షణ"
+          "content": "పెళ్లి నాటికి చిన్న వయసులో ఉన్న వ్యక్తి, యుక్తవయసు వచ్చిన రెండేళ్లలోపు కోరితే, బాల్య వివాహం చెల్లదని కోర్టు ప్రకటించగలదు. దానిలో పాల్గొన్నవారికి శిక్ష పడవచ్చు. బాల వధువుకు ఈ రక్షణలు ఉండవచ్చు:\n• నివాస ఆదేశాలు\n• భరణం ఆదేశాలు\n• చదువు కొనసాగించడం\n• గృహ హింస నుంచి రక్షణ"
         },
         {
           "header": "ఎవరికి చెప్పాలి",
@@ -261,7 +261,7 @@
       },
       {
         "header": "Penalties",
-        "content": "• Imprisonment of up to 5 years\n• A fine of up to ₹100,000\n• Cancellation of the medical licence\n• Sealing of the clinic"
+        "content": "• Imprisonment of up to 3 years, or up to 5 years for a repeat offence\n• A fine. The highest is ₹100,000, for people who seek sex selection again\n• Cancellation of the medical licence\n• Sealing of the clinic"
       },
       {
         "header": "How to report",
@@ -282,7 +282,7 @@
         },
         {
           "header": "శిక్షలు",
-          "content": "• 5 ఏళ్ల వరకు జైలు శిక్ష\n• ₹100,000 వరకు జరిమానా\n• వైద్య లైసెన్స్ రద్దు\n• క్లినిక్‌కు సీలు వేయడం"
+          "content": "• 3 ఏళ్ల వరకు జైలు శిక్ష, మళ్లీ చేస్తే 5 ఏళ్ల వరకు\n• జరిమానా. లింగ ఎంపికను మళ్లీ కోరేవారికి అత్యధికంగా ₹100,000\n• వైద్య లైసెన్స్ రద్దు\n• క్లినిక్‌కు సీలు వేయడం"
         },
         {
           "header": "ఎలా ఫిర్యాదు చేయాలి",
@@ -303,7 +303,7 @@
       },
       {
         "header": "The law",
-        "content": "Stalking is covered by Section 354D of the Indian Penal Code (IPC). The Domestic Violence Act, 2005 and, for cyberstalking, the Information Technology Act, 2000 can also apply."
+        "content": "Stalking is covered by Section 78 of the Bharatiya Nyaya Sanhita (BNS), earlier Section 354D of the IPC. The Domestic Violence Act, 2005 and, for cyberstalking, the Information Technology Act, 2000 can also apply."
       },
       {
         "header": "Steps that can help",
@@ -311,7 +311,7 @@
       },
       {
         "header": "Numbers to call",
-        "content": "• Police: 100\n• Women helpline: 1091\n• Cyber crime helpline: 1930"
+        "content": "• Emergency: 112 (police: 100)\n• Women helpline: 181\n• Cyber crime helpline: 1930"
       }
     ],
     "te": {
@@ -324,7 +324,7 @@
         },
         {
           "header": "చట్టం",
-          "content": "స్టాకింగ్ భారతీయ శిక్షాస్మృతి (IPC) సెక్షన్ 354D కిందకు వస్తుంది. గృహ హింస చట్టం, 2005, ఆన్‌లైన్ వేధింపులకు సమాచార సాంకేతిక చట్టం, 2000 కూడా వర్తించవచ్చు."
+          "content": "స్టాకింగ్ భారతీయ న్యాయ సంహిత (BNS) సెక్షన్ 78 (ఇంతకు ముందు IPC సెక్షన్ 354D) కిందకు వస్తుంది. గృహ హింస చట్టం, 2005, ఆన్‌లైన్ వేధింపులకు సమాచార సాంకేతిక చట్టం, 2000 కూడా వర్తించవచ్చు."
         },
         {
           "header": "సహాయపడే చర్యలు",
@@ -332,7 +332,7 @@
         },
         {
           "header": "కాల్ చేయాల్సిన నంబర్లు",
-          "content": "• పోలీసులు: 100\n• మహిళా హెల్ప్‌లైన్: 1091\n• సైబర్ క్రైమ్ హెల్ప్‌లైన్: 1930"
+          "content": "• అత్యవసర సహాయం: 112 (పోలీసులు: 100)\n• మహిళా హెల్ప్‌లైన్: 181\n• సైబర్ క్రైమ్ హెల్ప్‌లైన్: 1930"
         }
       ]
     }
@@ -361,7 +361,7 @@
       },
       {
         "header": "The law",
-        "content": "The guide lists the Information Technology Act, 2000, Sections 354A and 509 of the Indian Penal Code (IPC) and, for children, the POCSO Act, 2012."
+        "content": "The guide lists the Information Technology Act, 2000, Sections 75 and 79 of the Bharatiya Nyaya Sanhita (BNS), earlier Sections 354A and 509 of the IPC and, for children, the POCSO Act, 2012."
       }
     ],
     "te": {
@@ -386,7 +386,7 @@
         },
         {
           "header": "చట్టం",
-          "content": "సమాచార సాంకేతిక చట్టం, 2000, భారతీయ శిక్షాస్మృతి (IPC) సెక్షన్లు 354A, 509, పిల్లల కోసం POCSO చట్టం, 2012 ఈ మార్గదర్శిలో ఉన్నాయి."
+          "content": "సమాచార సాంకేతిక చట్టం, 2000, భారతీయ న్యాయ సంహిత (BNS) సెక్షన్లు 75, 79 (ఇంతకు ముందు IPC సెక్షన్లు 354A, 509), పిల్లల కోసం POCSO చట్టం, 2012 ఈ మార్గదర్శిలో ఉన్నాయి."
         }
       ]
     }
@@ -449,15 +449,15 @@
       },
       {
         "header": "Your protection",
-        "content": "The law on sexual harassment of women at work was passed in 2013. It requires an Internal Complaints Committee (ICC) and protects people who complain from retaliation."
+        "content": "The law on sexual harassment of women at work was passed in 2013. It requires an Internal Committee (earlier called the Internal Complaints Committee, ICC) and protects people who complain from retaliation."
       },
       {
         "header": "Making a complaint",
-        "content": "Approach the Internal Complaints Committee within 3 months. If the ICC fails, you can approach the Local Complaints Committee. The matter should be kept confidential."
+        "content": "Approach the Internal Committee within 3 months. It can allow up to 3 more months. If the workplace has fewer than ten workers, or the complaint is against the employer, approach the Local Committee. The matter should be kept confidential."
       },
       {
         "header": "What employers must do",
-        "content": "• Form an ICC\n• Provide a safe place to work\n• Display anti-harassment policies\n• Train employees on prevention"
+        "content": "• Form an Internal Committee\n• Provide a safe place to work\n• Display anti-harassment policies\n• Train employees on prevention"
       },
       {
         "header": "Support",
@@ -474,15 +474,15 @@
         },
         {
           "header": "మీకున్న రక్షణ",
-          "content": "పనిచేసే చోట మహిళలపై లైంగిక వేధింపుల చట్టం 2013లో వచ్చింది. దీని ప్రకారం అంతర్గత ఫిర్యాదుల కమిటీ (ICC) ఉండాలి. ఫిర్యాదు చేసినవారిపై ప్రతీకారం తీర్చుకోకుండా ఇది రక్షిస్తుంది."
+          "content": "పనిచేసే చోట మహిళలపై లైంగిక వేధింపుల చట్టం 2013లో వచ్చింది. దీని ప్రకారం అంతర్గత కమిటీ (ఇంతకు ముందు అంతర్గత ఫిర్యాదుల కమిటీ, ICC) ఉండాలి. ఫిర్యాదు చేసినవారిపై ప్రతీకారం తీర్చుకోకుండా ఇది రక్షిస్తుంది."
         },
         {
           "header": "ఫిర్యాదు చేయడం",
-          "content": "3 నెలల్లోపు అంతర్గత ఫిర్యాదుల కమిటీని సంప్రదించండి. ICC విఫలమైతే స్థానిక ఫిర్యాదుల కమిటీని సంప్రదించవచ్చు. విషయాన్ని గోప్యంగా ఉంచాలి."
+          "content": "3 నెలల్లోపు అంతర్గత కమిటీని సంప్రదించండి. కమిటీ మరో 3 నెలల వరకు అనుమతించవచ్చు. పదిమంది కంటే తక్కువ పనివారు ఉంటే, లేదా ఫిర్యాదు యజమానిపైనే అయితే, స్థానిక కమిటీని సంప్రదించండి. విషయాన్ని గోప్యంగా ఉంచాలి."
         },
         {
           "header": "యజమానులు చేయాల్సినవి",
-          "content": "• ICC ఏర్పాటు చేయాలి\n• సురక్షితమైన పని ప్రదేశం కల్పించాలి\n• వేధింపుల వ్యతిరేక నియమాలను ప్రదర్శించాలి\n• నివారణపై ఉద్యోగులకు శిక్షణ ఇవ్వాలి"
+          "content": "• అంతర్గత కమిటీ ఏర్పాటు చేయాలి\n• సురక్షితమైన పని ప్రదేశం కల్పించాలి\n• వేధింపుల వ్యతిరేక నియమాలను ప్రదర్శించాలి\n• నివారణపై ఉద్యోగులకు శిక్షణ ఇవ్వాలి"
         },
         {
           "header": "సహాయం",
@@ -511,11 +511,11 @@
       },
       {
         "header": "Your rights",
-        "content": "• Police must register the FIR immediately\n• You get a copy free of cost\n• You can know how the investigation is going\n• You can apply for further investigation"
+        "content": "• Police register the FIR. For some offences they can first make an enquiry of up to 14 days\n• You get a copy free of cost\n• You can know how the investigation is going\n• You can apply for further investigation"
       },
       {
         "header": "If the police refuse",
-        "content": "• Approach the Superintendent of Police\n• File a complaint with a Magistrate\n• Approach the State Human Rights Commission\n• Contact the DGP or the Ministry of Home Affairs"
+        "content": "• Approach the Superintendent of Police\n• File a complaint with a Magistrate"
       }
     ],
     "te": {
@@ -536,11 +536,11 @@
         },
         {
           "header": "మీ హక్కులు",
-          "content": "• పోలీసులు వెంటనే FIR నమోదు చేయాలి\n• మీకు ఉచితంగా ఒక కాపీ ఇస్తారు\n• దర్యాప్తు ఎలా సాగుతుందో తెలుసుకోవచ్చు\n• మరింత దర్యాప్తు కోసం దరఖాస్తు చేయవచ్చు"
+          "content": "• పోలీసులు FIR నమోదు చేస్తారు. కొన్ని నేరాలకు ముందుగా 14 రోజుల వరకు విచారణ చేయవచ్చు\n• మీకు ఉచితంగా ఒక కాపీ ఇస్తారు\n• దర్యాప్తు ఎలా సాగుతుందో తెలుసుకోవచ్చు\n• మరింత దర్యాప్తు కోసం దరఖాస్తు చేయవచ్చు"
         },
         {
           "header": "పోలీసులు నిరాకరిస్తే",
-          "content": "• పోలీసు సూపరింటెండెంట్‌ను సంప్రదించండి\n• మేజిస్ట్రేట్‌కు ఫిర్యాదు చేయండి\n• రాష్ట్ర మానవ హక్కుల కమిషన్‌ను సంప్రదించండి\n• డీజీపీ లేదా హోం మంత్రిత్వ శాఖను సంప్రదించండి"
+          "content": "• పోలీసు సూపరింటెండెంట్‌ను సంప్రదించండి\n• మేజిస్ట్రేట్‌కు ఫిర్యాదు చేయండి"
         }
       ]
     }
@@ -553,7 +553,7 @@
     "sections": [
       {
         "header": "Inheritance",
-        "content": "Women have an equal share with their brothers in ancestral property. The guide lists the Hindu Succession Act, 1956, amended in 2005. It also lists rights in a husband's property."
+        "content": "Women have an equal share with their brothers in ancestral property. The guide lists the Hindu Succession Act, 1956, amended in 2005. Ask a legal aid lawyer about rights in a husband's property."
       },
       {
         "header": "Property that is yours",
@@ -578,7 +578,7 @@
       "sections": [
         {
           "header": "వారసత్వం",
-          "content": "పూర్వీకుల ఆస్తిలో సోదరులతో సమానంగా మహిళలకు వాటా ఉంది. 2005లో సవరించిన హిందూ వారసత్వ చట్టం, 1956 ఈ మార్గదర్శిలో ఉంది. భర్త ఆస్తిలో హక్కులను కూడా ఇది ప్రస్తావిస్తుంది."
+          "content": "పూర్వీకుల ఆస్తిలో సోదరులతో సమానంగా మహిళలకు వాటా ఉంది. 2005లో సవరించిన హిందూ వారసత్వ చట్టం, 1956 ఈ మార్గదర్శిలో ఉంది. భర్త ఆస్తిలో హక్కుల గురించి న్యాయ సహాయ లాయర్‌ను అడగండి."
         },
         {
           "header": "మీ సొంత ఆస్తి",

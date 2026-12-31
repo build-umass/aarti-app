@@ -1,5 +1,5 @@
-use { Resource } from "../shapes.contract"
-use { ListenButton, MicButton } from "./voice.contract"
+use { Resource, resourceText } from "../shapes.contract"
+use { ListenButton, MicButton, speechLang } from "./voice.contract"
 
 // A question first goes to lookUp in app.ts, which searches the bundled documents
 // on the device. The passage it finds is shown word for word, and the thread says
@@ -126,7 +126,7 @@ component Chat:
       question = draft.trim()
       messages = append(messages, "question", "", draft.trim())
       waiting = true
-      send looked = lookUp(draft.trim())
+      send looked = lookUp(draft.trim(), t("content.language"))
       draft = ""
       scrollIntoView("chat-thread", -1, block="end")
   action show(result: Lookup):
@@ -189,7 +189,7 @@ component Chat:
                 row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
                   image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
                   text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
-                text(m.title, testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
+                text((speechLang(m.body) == "te-IN" ? resources.filter(r => r.document == m.title).map(r => resourceText(r, "te").title).at(0) ?? m.title : m.title), testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
                 text(m.body, testId=`source-text-${m.id}`, font-size=16, line-height=1.4, white-space="pre-wrap", overflow-wrap="break-word", color="neutral.ink")
                 row(margin-top=10):
                   ListenButton(text=m.body, id=`message-${m.id}`)

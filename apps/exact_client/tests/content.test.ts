@@ -19,6 +19,17 @@ test("every article links to its document and exists in both languages", () => {
   }
 })
 
+test("every document says the same in Telugu, block by block", () => {
+  // Search picks a block of the English text and shows the block with the same number.
+  const shape = (text: string) => text.split("\n\n").map(block => block.split("\n").map(line => line.startsWith("- ")))
+  const numbers = (text: string) => (text.replace(/,(?=\d)/g, "").match(/\d+/g) ?? []).filter(n => n.length > 2).sort()
+  for (const d of documents) {
+    expect(d.te).toMatch(telugu)
+    expect(shape(d.te)).toEqual(shape(d.content))
+    expect(numbers(d.te)).toEqual(numbers(d.content))
+  }
+})
+
 test("every question has a new id, an answer among its options, an article and both languages", () => {
   expect(quizzes.length).toBeLessThanOrEqual(64)
   expect(duplicates(quizzes.map(q => q.id))).toEqual([])
