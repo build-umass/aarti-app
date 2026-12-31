@@ -141,7 +141,7 @@
   "privacy.title": "Stay private on a shared phone",
   "privacy.about.exit": "Tap the X at the top to hide the app behind a shopping list. To come back, press and hold the words “Shopping list”, or close the app fully and open it again.",
   "privacy.about.hides": "This helps when someone picks up your phone or looks over your shoulder. The app also hides its screen when you switch to another app.",
-  "privacy.about.shows": "It does not hide everything. The name Aarti stays on the phone and in its app lists. Calls you make stay in the call history. Chat questions are sent over the internet. It cannot stop someone who has put a tracking app on your phone.",
+  "privacy.about.shows": "It does not hide everything. The name Aarti stays on the phone and in its app lists. Calls you make stay in the call history. Chat questions stay on this phone and are not saved. It cannot stop someone who has put a tracking app on your phone.",
   "privacy.pin.title": "PIN lock",
   "privacy.pin.about": "The app asks for the PIN when it opens, and when you return after 30 seconds. “Get help now” works without it. Six or more digits are harder to guess. A PIN slows down a curious person. It does not stop someone with time and technical skill. If you forget it, the only way in is to erase everything in the app.",
   "privacy.pin.set": "Set a PIN",
@@ -188,5 +188,13 @@
   "voice.mic_refused": "Aarti is not allowed to use the microphone or speech recognition. You can allow both in the phone's settings, or type your question.",
   "voice.mic_refused_or_missing": "Voice typing could not start. The microphone may not be allowed for Aarti, or this phone may have no speech recognition. You can type your question instead.",
   "voice.mic_unavailable": "This phone cannot turn English speech into text here. Please type your question.",
-  "voice.mic_nothing": "No words were recognised. Try again closer to the phone, or type your question. Some phones cannot recognise this language."
+  "voice.mic_nothing": "No words were recognised. Try again closer to the phone, or type your question. Some phones cannot recognise this language.",
+  "updates.title": "Quizzes and resources",
+  "updates.bundled": "You have the content that came with the app.",
+  "updates.last_updated": "Last updated: {date}",
+  "updates.check": "Check for updates",
+  "updates.checking": "Checking...",
+  "updates.updated": "New content has been added.",
+  "updates.current": "You have the latest content.",
+  "updates.failed": "Could not check now. What you have still works. Try again later."
 }

@@ -1,8 +1,10 @@
-use { Answer, quizzes, resources, quizText, topicsOf, done, percent } from "../shapes.contract"
+use { Quiz, Resource, Answer, quizText, topicsOf, done, percent } from "../shapes.contract"
 use { ProgressBar } from "../ui.contract"
 
 component Profile:
   inject:
+    quizzes: Quiz[64]
+    resources: Resource[64]
     username: string
     answers: Answer[64]
     openTab: action(string)

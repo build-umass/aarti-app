@@ -1,0 +1,36 @@
+use { Quiz, Resource } from "./shapes.contract"
+
+// Quizzes and resources that a server can replace between releases. Helpline numbers
+// and the step-by-step guides are not part of this type and must never join it: a
+// changed phone number could send someone in danger to the wrong person.
+type LearningContent = {
+  schema: number,
+  version: number,
+  quizzes: Quiz[64],
+  resources: Resource[64],
+}
+
+// The version of data/quizzes.json and data/resources.json, in Unix seconds as the
+// server counts. Set it to the release date when they change, so that a new release
+// also replaces older downloaded content.
+fn bundledVersion() -> number = 1
+
+fn versionTag(version: number) -> string = `"c1-${version}"`
+
+fn noContent() -> LearningContent = LearningContent(schema=1, version=0, quizzes=[], resources=[])
+
+// Settings shows this only when the build names a server.
+component ContentUpdates:
+  inject:
+    contentUpdatedAt: number
+    contentCheck: string
+    checkContent: action()
+  resource time = exactTime()
+  view:
+    column(margin-bottom=30):
+      text(t("updates.title"), role="heading", aria-level=2, font-size="max(18px, 1.125rem)", font-weight=600, color="gray.n750", margin-bottom=12)
+      text((contentUpdatedAt == 0 ? t("updates.bundled") : t("updates.last_updated", date=formatDate(contentUpdatedAt, time.timeZone, "medium"))), font-size="max(16px, 1rem)", line-height=1.5, color="gray.n700", margin-bottom=12, testId="updates-last")
+      button(appearance="none", press=checkContent, disabled=(contentCheck == "checking"), width="100%", min-height=48, box-sizing="border-box", padding="14px 12px", border-radius=8, background-color="brand.primary", opacity=(contentCheck == "checking" ? 0.7 : 1), testId="updates-check"):
+        text((contentCheck == "checking" ? t("updates.checking") : t("updates.check")), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+      if contentCheck != "" && contentCheck != "checking":
+        text((contentCheck == "updated" ? t("updates.updated") : contentCheck == "current" ? t("updates.current") : t("updates.failed")), role="status", margin-top=12, font-size="max(16px, 1rem)", line-height=1.5, color="gray.n700", testId="updates-status")

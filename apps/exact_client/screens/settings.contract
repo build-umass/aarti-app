@@ -1,4 +1,5 @@
 use { PrivacySettings } from "./privacy.contract"
+use { ContentUpdates } from "../updates.contract"
 
 enum Notice = Empty | Unchanged | Renamed | QuizReset | BookmarksDeleted
 
@@ -8,6 +9,7 @@ component Settings:
     rename: action(string)
     resetAnswers: action()
     resetBookmarks: action()
+    contentServer: string
   // None until the person types, so the field follows a name set elsewhere.
   state draft: string? = none
   state notice: Notice = Notice.Empty
@@ -54,6 +56,8 @@ component Settings:
             button(appearance="none", commandfor="delete-bookmarks-dialog", command="show-modal", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="center", gap=8, padding="14px 12px", margin-bottom=12, border-radius=8, background-color="action.danger", testId="delete-bookmarks"):
               image("symbol:delete", alt="", width=20, height=20, flex-shrink=0, color="neutral.white")
               text(t("settings.delete_bookmarks.button"), min-width=0, font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
+          if contentServer != "":
+            ContentUpdates()
           PrivacySettings()
       dialog(id="reset-quiz-dialog", role="alertdialog", aria-label=t("settings.reset_quiz.confirm_title"), testId="reset-quiz-dialog"):
         text(t("settings.reset_quiz.confirm_message"))

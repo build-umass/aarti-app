@@ -1,8 +1,10 @@
-use { resources, resourceText } from "../shapes.contract"
+use { Resource, resourceText } from "../shapes.contract"
 use { ListenButton } from "./voice.contract"
 
 // The app draws the header and Back above this screen.
 component ResourceDetail(id: string):
+  inject:
+    resources: Resource[64]
   derive found = resources.find(r => r.id == id)
   view:
     scroll(position="absolute", inset=0, background-color="neutral.white"):

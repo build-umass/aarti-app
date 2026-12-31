@@ -1,4 +1,5 @@
-use { Answer, resources, resourceText } from "./shapes.contract"
+use { Answer, quizzes, resources, resourceText } from "./shapes.contract"
+use { LearningContent, bundledVersion, versionTag, noContent } from "./updates.contract"
 use { ScreenHeader, DetailHeader } from "./ui.contract"
 use { Onboarding } from "./screens/onboarding.contract"
 use { Home } from "./screens/home.contract"
@@ -24,6 +25,16 @@ api gemini:
     header "x-goog-api-key" "{key}"
     body json
     timeout 60000
+
+// The request says which version the app has, the same for everyone who has it, and
+// nothing else. A server without news answers 304. No `keep`: it would store and show
+// an answer before app.ts has reviewed it.
+api content:
+  url "{env:AARTI_CONTENT_URL}"
+  source latest(tag: string) -> LearningContent:
+    get "/content"
+    header "If-None-Match" "{tag}"
+    timeout 20000
 
 // The view below draws every stack itself, so the shell owns both headers.
 routes nav:
@@ -57,6 +68,29 @@ component App:
   state onboarded = false persist
   state answers: Answer[64] = [] persist
   state bookmarks: number[64] = [] persist
+  // The last download that passed review. The bundled content stands in for it
+  // until there is one, and again when a release brings something newer.
+  state downloaded: LearningContent = noContent() persist
+  state downloadedAt = 0 persist
+  state checkedAt = 0 persist
+  // What the person who pressed the button reads. A check at launch says nothing.
+  state contentCheck = ""
+  resource server = contentServer() as shape string else empty()
+  derive useDownload = downloaded.version > bundledVersion()
+  derive shownQuizzes = useDownload ? downloaded.quizzes : quizzes
+  derive shownResources = useDownload ? downloaded.resources : resources
+  derive haveVersion = max(downloaded.version, bundledVersion())
+  mutation fetched as shape LearningContent
+    then reviewDownload
+    on failed(e):
+      endCheck(e.message.includes("HTTP 304") ? "current" : "failed")
+  mutation reviewed as shape LearningContent
+    then adopt
+    on failed(e):
+      endCheck(e.code == "E_OLD" ? "current" : "failed")
+  // Once a day at most, after the first screen has settled.
+  task lookForContent when onboarded && server != "":
+    after(2s, checkQuietly)
   // Guide checklists. Never `persist` or `restore`, and not state of the guide's
   // screen, which a browser keeps: the next person on a shared phone could read it.
   state ticks: string[16] = []
@@ -108,6 +142,12 @@ component App:
     resetAnswers
     resetBookmarks
     openTab = pick
+    quizzes = shownQuizzes
+    resources = shownResources
+    contentServer = server
+    contentUpdatedAt = useDownload ? downloadedAt : 0
+    contentCheck
+    checkContent
     ticks
     toggleTick
     openGuides
@@ -129,6 +169,7 @@ component App:
   // Leaving the tree drops each screen's own state: the chat, drafts and dialogs.
   // VoiceHost stops speech and the microphone when the cover appears.
   action quickExit:
+    blur()
     quiet = true
     quietSince = some(clock.epochAtZero + performanceNow())
     unlocked = false
@@ -197,6 +238,29 @@ component App:
     change(comeBack)
   task waiting when pinLeft > 0:
     every(1000, pinTick)
+  action checkQuietly:
+    let since = clock.epochAtZero + performanceNow() - checkedAt
+    if (checkedAt == 0 || since < 0 || since > 86400000) && !pending(fetched) && !pending(reviewed):
+      send fetched = content.latest(versionTag(haveVersion))
+  action checkContent:
+    contentCheck = "checking"
+    if !pending(fetched) && !pending(reviewed):
+      send fetched = content.latest(versionTag(haveVersion))
+  action reviewDownload(download: LearningContent):
+    send reviewed = reviewContent(download, haveVersion)
+  action adopt(next: LearningContent):
+    // An answer or bookmark must not move to another question that reuses its id.
+    let same = next.quizzes.filter(q => shownQuizzes.some(old => old.id == q.id && old.question == q.question))
+    answers = answers.filter(a => (same.find(q => q.id == a.id)?.options ?? []).some(o => o == a.option))
+    bookmarks = bookmarks.filter(b => same.some(q => q.id == b))
+    downloaded = next
+    downloadedAt = clock.epochAtZero + performanceNow()
+    endCheck("updated")
+  action endCheck(result: string):
+    if result != "failed":
+      checkedAt = clock.epochAtZero + performanceNow()
+    if contentCheck == "checking":
+      contentCheck = result
   action pick(name: string):
     nav = select(nav, name)
   action follow(url: string):
@@ -254,13 +318,13 @@ component App:
                   ):
                     if !isHelp(e.name):
                       ScreenHeader(
-                        title=(e.name == "home" || e.name == "guides" || e.name == "guide" ? t("navigation.headers.home") : e.name == "quizzes" ? t("navigation.headers.quizzes") : e.name == "chatbot" ? t("navigation.headers.chat") : e.name == "profile" ? t("navigation.headers.profile") : e.name == "settings" ? t("navigation.headers.settings") : t("navigation.headers.resources")),
+                        title=(tab.name == "chatbot" && (e.name == "guides" || e.name == "guide") ? t("navigation.headers.chat") : e.name == "home" || e.name == "guides" || e.name == "guide" ? t("navigation.headers.home") : e.name == "quizzes" ? t("navigation.headers.quizzes") : e.name == "chatbot" ? t("navigation.headers.chat") : e.name == "profile" ? t("navigation.headers.profile") : e.name == "settings" ? t("navigation.headers.settings") : t("navigation.headers.resources")),
                         level=(e.name == "resource" || e.name == "guides" || e.name == "guide" ? 2 : 1),
                         help=openHelp
                       )
                     if e.name == "resource":
                       DetailHeader(
-                        title=(resources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources")),
+                        title=(shownResources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources")),
                         back=goBack
                       )
                     if e.name == "guides":

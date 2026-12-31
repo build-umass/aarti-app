@@ -182,7 +182,7 @@ component ListenButton(text: string, id: string):
       voiceListen(id, text)
   view:
     column(align-items="flex-start"):
-      button(press=toggle, disabled=(voiceMic != Mic.Idle), testId=`listen-${id}`, appearance="none", min-height=44, min-width=44, padding="8px 14px", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", gap=8, border-radius=22, background-color="brand.primary-light", opacity=(voiceMic == Mic.Idle ? 1 : 0.5)):
+      button(press=toggle, disabled=(voiceMic != Mic.Idle), testId=`listen-${id}`, appearance="none", min-height=44, min-width=44, padding="8px 14px", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", gap=8, border-radius=22, border="1px solid brand.primary", background-color="neutral.white", opacity=(voiceMic == Mic.Idle ? 1 : 0.5)):
         if on:
           box(width=14, height=14, border-radius=2, background-color="brand.primary", aria-hidden=true)
         else:

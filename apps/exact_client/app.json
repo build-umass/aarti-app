@@ -25,7 +25,7 @@
   ],
   "packages": ["@exact/app-icon", "local/leave", "local/speech-synthesis", "local/speech"],
   "modules": ["app-sources"],
-  "env": ["GOOGLE_GEMINI_API_KEY"],
+  "env": ["GOOGLE_GEMINI_API_KEY", "AARTI_CONTENT_URL"],
   "grants": ["clipboard.write", "speech.recognize", "media.microphone"],
   "apple": {
     "permissions": {

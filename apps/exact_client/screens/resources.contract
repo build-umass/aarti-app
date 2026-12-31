@@ -1,4 +1,4 @@
-use { Resource, ResourceText, resources, resourceText } from "../shapes.contract"
+use { Resource, ResourceText, resourceText } from "../shapes.contract"
 
 fn words(text: ResourceText) -> string = `${text.topic} ${text.title} ${text.sections.map(s => `${s.header} ${s.content}`).join(" ")}`
 
@@ -6,6 +6,8 @@ fn words(text: ResourceText) -> string = `${text.topic} ${text.title} ${text.sec
 fn matches(r: Resource, query: string) -> bool = `${words(resourceText(r, "en"))} ${words(resourceText(r, "te"))}`.toLowerCase().includes(query)
 
 component Resources:
+  inject:
+    resources: Resource[64]
   // Kept only while the screen is open: a search can say a lot about a person.
   state query = ""
   derive shown = resources.filter(r => matches(r, query.trim().toLowerCase()))

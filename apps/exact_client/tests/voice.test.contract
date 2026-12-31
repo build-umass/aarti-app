@@ -5,7 +5,6 @@ stored onboarded true
 answer source "geminiKey" with "test-key"
 answer events "voices" with [at 0 [{"voiceURI":"far","name":"Far","lang":"te-IN","quality":"default","localService":false,"default":false},{"voiceURI":"sam","name":"Sam","lang":"en-US","quality":"default","localService":true,"default":true},{"voiceURI":"rishi","name":"Rishi","lang":"en-IN","quality":"default","localService":true,"default":false},{"voiceURI":"geeta","name":"Geeta","lang":"te-IN","quality":"default","localService":true,"default":false}]]
 answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
-answer call "leavePage" with true
 answer call "cancelSpeech" with null
 answer call "speak" with {"id":"now"}
 // The end of an older text, which must not move the current one on.
@@ -22,6 +21,8 @@ test "an article is read by an Indian English voice, after the warning, until qu
   expect sent speak times == 1
   expect sent speak.0.lang == "en-IN"
   expect sent speak.0.voice == "rishi"
+  on web
+    answer call "leavePage" with true
   tap "quick-exit"
   clock settle
   expect sent cancelSpeech times == 1

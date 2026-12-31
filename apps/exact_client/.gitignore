@@ -4,6 +4,6 @@ dist/
 build/
 target/
 *.log
-.env
+!.env
 .env.local
 .exact/

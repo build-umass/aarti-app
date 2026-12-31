@@ -2,6 +2,24 @@ import { answerPrompt } from "./rag"
 import { findPassage, isUrgent, type Passage } from "./search"
 import { opensPin, sealPin } from "./privacy"
 
+type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
+type Quiz = {
+  id: number
+  topic: string
+  title: string
+  question: string
+  options: string[]
+  correctAnswer: string
+  feedback: string
+  document: string
+  te: QuizText | null
+}
+type Section = { header: string; content: string }
+type ResourceText = { topic: string; title: string; sections: Section[] }
+type Resource = ResourceText & { id: string; document: string; te: ResourceText | null }
+type LearningContent = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
+import { allowedServer, review } from "./updates"
+
 export { answerPrompt }
 
 // The build sets this: "production" for a release.
@@ -40,4 +58,13 @@ export function makePin(pin: string): string {
 
 export function checkPin(pin: string, saved: string): boolean {
   return opensPin(pin, saved)
+}
+
+/** Where newer quizzes and resources come from, or "" when this build has no server. */
+export function contentServer(): string {
+  return allowedServer(import.meta.env.AARTI_CONTENT_URL ?? "")
+}
+
+export function reviewContent(download: LearningContent, have: number): LearningContent {
+  return review(download, have)
 }

@@ -89,6 +89,8 @@ component PinEntry(label: string, submit: string, passed: action()):
     if pinLeft > 0 || pending(checked):
       wrong = false
     elif isPin(draft):
+      // On iOS a field removed with its keyboard open leaves `keyboardHeight` set, which hides the tabs.
+      blur()
       pinTried()
       send checked = checkPin(draft, pinSaved)
       draft = ""

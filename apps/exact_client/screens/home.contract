@@ -1,10 +1,11 @@
-use { Answer, quizzes, done, percent } from "../shapes.contract"
+use { Quiz, Answer, done, percent } from "../shapes.contract"
 use { FeatureIcon } from "./onboarding.contract"
 use { PrivacyIntro } from "./privacy.contract"
 
 // The dashboard. Every figure is read from what the app keeps.
 component Home:
   inject:
+    quizzes: Quiz[64]
     username: string
     answers: Answer[64]
     bookmarks: number[64]

@@ -1,4 +1,4 @@
-use { resources } from "../shapes.contract"
+use { Resource } from "../shapes.contract"
 use { ListenButton, MicButton } from "./voice.contract"
 
 // A question first goes to lookUp in app.ts, which searches the bundled documents
@@ -88,6 +88,8 @@ fn replyText(reply: GenerateReply) -> string = ((reply.candidates ?? []).at(0)?.
 component Chat:
   inject:
     openHelp: action()
+    // A download can lack an article that the app shipped with.
+    resources: Resource[64]
   state draft = ""
   state messages: Message[500] = []
   state waiting = false

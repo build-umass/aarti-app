@@ -1,4 +1,4 @@
-use { Quiz, Answer, quizzes, quizText, topicsOf, chosenFor, done, percent } from "../shapes.contract"
+use { Quiz, Answer, quizText, topicsOf, chosenFor, done, percent } from "../shapes.contract"
 use { ProgressBar } from "../ui.contract"
 
 type Topic = {
@@ -8,6 +8,7 @@ type Topic = {
 
 component Quizzes:
   inject:
+    quizzes: Quiz[64]
     answers: Answer[64]
     bookmarks: number[64]
     answer: action(number, string)

@@ -1,26 +1,32 @@
 # What is left to do
 
-Written 2026-12-30. The Expo app in `apps/mobile_client` is unchanged.
+Updated 2026-12-31. The Expo app in `apps/mobile_client` is unchanged.
 
 ## Finish the build
 
-- [ ] **Merge content updates.** Built and tested in a separate copy, not in this app yet. Follow section A of its `MERGE.md`. It stays off until there is a server.
-- [ ] **Do not switch updates on yet.** The backend has no Telugu or source-document fields, so a download would replace the bilingual content with English only.
-- [ ] **Backend and admin login changes.** Written as two diffs, not merged. Do these before any server goes live.
-- [ ] **Explain the one unproven `exact verify` item** and any unknown items that voice added.
-- [ ] **Update `README.md`** for the six new features.
+- [ ] **Backend and admin login changes.** Written as two diffs, not merged. Do these before any server goes live: today anyone who can reach the backend can change its content, and the admin login logs passwords.
+- [ ] **Do not switch content updates on yet.** The app side is merged, but `AARTI_CONTENT_URL` in `.env` points nowhere, so it is off. The backend has no Telugu or source-document fields, so a download would replace the bilingual content with English only.
+- [ ] **Telugu documents for chat.** A Telugu question finds the right passage, but the passage is in English because the 12 documents are. The article and guide linked under it are in Telugu.
+- [ ] **Optimize the code further.** Not started. Measure first: app size, start-up time, search speed and unused code or images. Then fix only what matters.
 
-## Test in the iOS Simulator
+`exact verify` reports "incomplete", with nothing false. It asks for a named failure view for the voice list, where the app already shows a message, and it cannot walk native modules.
 
-Seen working: Home with the guides card and Help button, and chat (matching passage, no match, urgent help card). Not yet tried there:
+## iOS Simulator
 
-- [ ] Get help now: open from every tab, onboarding and the lock screen; Copy; Back. Do not place real calls.
-- [ ] Chat to article and chat to guide links, and Telugu questions
-- [ ] Articles, filter and quizzes in both languages
-- [ ] Guides: ticks clear on leaving
-- [ ] Quick exit, holding the title to return, PIN set, change, remove and wrong tries, app switcher cover
-- [ ] Listen and the microphone. The build with the speech modules has not been opened yet.
-- [ ] Rename, quiz reset, and whether the Settings notice closes after OK
+Tried on 2026-12-31 on an iPhone 18 Pro (iOS 27.3), and working:
+
+- Onboarding, Get help now before a name and from the lock screen
+- Chat: passage, no match, urgent card, links to the article and guide, a Telugu question
+- Quizzes and bookmarks, quiz reset and its notice, language switch
+- Guides: ticks clear on leaving
+- Quick exit, also while typing; PIN set, wrong PIN, removal, lock on opening and after 30 seconds; blank app switcher card; plain icon
+- Listen: the warning and the Stop button, in both languages. Nobody has listened to the sound.
+
+Not tried there:
+
+- [ ] Copy on the help cards, Help from every tab, article filter, rename, deleting bookmarks
+- [ ] Changing the PIN, and the wait after five wrong PINs (automated tests cover these)
+- [ ] The microphone. The simulator has no on-device speech recognition, so the app said to type instead.
 
 ## Test on real phones
 
@@ -31,11 +37,16 @@ Seen working: Home with the guides card and Help button, and chat (matching pass
 
 ## Before release
 
+- [ ] Choose and add the small local model. Test Gemma 4 E2B first (about 2.5 to 3.1 GB), against Gemma 3 4B for Telugu. It needs a download that can resume and is checked. Until then chat shows passages without a written answer. Settings promises that chat stays on the phone, so the model must run there too. A development build with a Gemini key is the one exception.
+- [ ] Try the search with real questions, names removed. On 40 new test questions it found 29, missed 10 and got 1 wrong (since fixed).
+- [ ] Decide on a neutral store name. The installed name is still "Aarti".
+- [ ] Decide whether to move existing users' data from the Expo app. Nothing is moved now.
+
+## On hold: content review
+
+Paused for now. Still needed before release.
+
 - [ ] Clean the 12 documents using `CORRECTIONS.md`, and carry each change into the articles, quizzes and guides. Then rerun the search tests.
 - [ ] Lawyer's review of the documents, articles, quizzes and guides, then set `reviewed` in `data/guides.json`
 - [ ] Aarti staff confirm every helpline, then set `verified` in `data/helplines.json`
 - [ ] A fluent Telugu speaker reviews all Telugu text, including the search words in `search.ts`
-- [ ] Choose and add the small local model. Test Gemma 4 E2B first (about 2.5 to 3.1 GB), against Gemma 3 4B for Telugu. It needs a download that can resume and is checked. Until then chat shows passages without a written answer.
-- [ ] Try the search with real questions, names removed. On 40 new test questions it found 29, missed 10 and got 1 wrong (since fixed).
-- [ ] Decide on a neutral store name. The installed name is still "Aarti".
-- [ ] Decide whether to move existing users' data from the Expo app. Nothing is moved now.
