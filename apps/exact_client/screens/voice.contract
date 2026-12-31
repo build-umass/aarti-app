@@ -106,12 +106,10 @@ component VoiceHost(place: string, voices: SpeechSynthesisVoice[], voicesFailed:
         // Always name the voice. Asked only for te-IN, Apple can answer with an English one.
         match localVoice(voices, lang):
           case some(uri):
-            if page.platform == "ios":
-              // Plays in silent mode: the person pressed Listen and was told about headphones.
-              send reading = speak(text=words, lang=lang, voice=uri, audioSession="voicePrompt")
-            else:
-              send reading = speak(text=words, lang=lang, voice=uri)
+            send reading = speak(text=words, lang=lang, voice=uri)
           case none:
+            // Another text may still be read, and Stop and quick exit act only while `speaking` is set.
+            cancelSpeech()
             speaking = ""
             troubleId = id
             trouble = voices.length == 0 && !voicesFailed ? Trouble.Loading : lang == "te-IN" ? Trouble.NoTelugu : Trouble.NoEnglish

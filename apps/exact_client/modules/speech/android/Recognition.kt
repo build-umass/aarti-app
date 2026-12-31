@@ -44,14 +44,12 @@ private class Speech(private val input: ExactMicrophone) : AutoCloseable {
         pending = context
         words = ""
         try {
-            val local = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
             // Aarti: never the system recogniser, which may send the sound to its provider.
-            if (!local) return false
+            if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) return false
             if (!context.requestPermission(RECORD_AUDIO) || pending !== context ||
                 context.androidContext == null || !context.resumed) return false
 
-            val engine = if (local) SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
-                else SpeechRecognizer.createSpeechRecognizer(activity)
+            val engine = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
             val take = Take(activity, engine)
             current = take
             activity.registerActivityLifecycleCallbacks(take)
