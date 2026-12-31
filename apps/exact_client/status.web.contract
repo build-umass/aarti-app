@@ -1,0 +1,4 @@
+// A browser has no status bar to colour.
+component LightStatusBar:
+  view:
+    view(display="none")
