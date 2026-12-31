@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, HelpCircle, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-
-const API_BASE_URL = 'http://localhost:3002';
+import { API_BASE_URL } from '@/lib/api';
 
 function useCount(endpoint: string) {
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
