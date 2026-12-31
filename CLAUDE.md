@@ -145,7 +145,7 @@ HTTP Request → Route → Controller → Service → Model → MongoDB
 
 ### Admin Client (Next.js)
 
-**Key Technologies:** Next 16, shadcn/ui, React Hook Form, Tailwind 4, JWT (jose)
+**Key Technologies:** Next 16, shadcn/ui, Tailwind 4, JWT (jose)
 
 **Architecture Pattern:** App Router + JWT Authentication
 
