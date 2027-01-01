@@ -8,6 +8,8 @@ Updated 2026-12-31. The old Expo app, `apps/mobile_client`, was removed from thi
 - [ ] **Do not switch content updates on yet.** The app side is merged, but `AARTI_CONTENT_URL` in `.env` points nowhere, so it is off. The backend has no Telugu or source-document fields, so a download would replace the bilingual content with English only.
 - [ ] **Native check of the Telugu documents.** Telugu questions now show Telugu passages. A machine wrote them on 2026-12-31, so a native reader must check them.
 - [x] **Optimize the code further.** Done December 31, 2026. Native speech code about half the size, images 872 KB to 326 KB, chat search about 5 times faster, PIN check faster in the app. Not measured: start-up time on a real phone.
+- [x] **Second clean-up, app, backend and admin site.** Done December 31, 2026. The admin pages download about half as much. Cold start on the Android emulator did not change measurably.
+- [ ] **Upload old PDFs again.** The backend now saves the text of an uploaded PDF. Resources uploaded before that have none. Not tried: a PDF locked with a password, and a real MongoDB.
 
 `exact verify` reports "incomplete", with nothing false. It asks for a named failure view for the voice list, where the app already shows a message, and it cannot walk native modules.
 
