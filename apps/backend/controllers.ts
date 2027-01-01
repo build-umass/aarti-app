@@ -1,262 +1,140 @@
 import { Request, Response } from 'express';
 import multer from 'multer';
 import * as services from './services';
-import { IQuizItem } from './models/QuizItem';
-import { ResourceInput } from './models/Resource';
+import { pdfText } from './pdf';
+import { QuizItem, QuizItemInput } from './models/QuizItem';
+import { Resource, ResourceInput } from './models/Resource';
 
-const resourceUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+type Handler = (req: Request, res: Response) => Promise<void>;
+
+/** Runs a handler. When it throws, logs what was being done and answers 500 without details. */
+const guard = (task: string, handler: Handler): Handler => async (req, res) => {
+  try {
+    await handler(req, res);
+  } catch (error) {
+    console.error(`Error ${task}:`, error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+/** Answers with the one item that `find` gives, or 404 with the message `missing`. */
+const one = (task: string, missing: string, find: (req: Request) => PromiseLike<unknown>) =>
+  guard(task, async (req, res) => {
+    const item = await find(req);
+    if (item) res.json(item);
+    else res.status(404).json({ error: missing });
+  });
+
+const byId = (req: Request) => ({ id: parseInt(req.params.id as string) });
+
+// Only these fields of a request reach the database.
+function quizFields(req: Request): Omit<QuizItemInput, 'id'> {
+  const { topic, title, question, options, correctAnswer, feedback } = req.body;
+  return { topic, title, question, options, correctAnswer, feedback };
+}
+
+function resourceFields(req: Request): ResourceInput {
+  const { topic, title, content, isPublished } = req.body;
+  return { topic, title, content, isPublished };
+}
+
+const NO_QUIZ = 'No quiz item with that id found';
+const NO_RESOURCE = 'No resource with that id found';
+
+export const createQuizItem = guard('creating quiz item', async (req, res) => {
+  res.status(201).json(await services.create(QuizItem, quizFields(req)));
 });
 
-export async function createQuizItem(req: Request, res: Response) {
-  try {
-    const { id, topic, title, question, options, correctAnswer, feedback } = req.body as IQuizItem;
+export const updateQuizItem = guard('updating quiz item', async (req, res) => {
+  const quizItem = await services.update(QuizItem, byId(req), quizFields(req));
+  // Unlike the other routes, this one answers 500 for an unknown id.
+  if (!quizItem) throw new Error(NO_QUIZ);
+  res.json(quizItem);
+});
 
-    const newQuizItem = await services.createQuizItem({ id, topic, title, question, options, correctAnswer, feedback });
+export const deleteQuizItem = one('deleting quiz item', NO_QUIZ, (req) => QuizItem.findOneAndDelete(byId(req)));
 
-    res.status(201).json(newQuizItem);
-  } catch (error) {
-    console.error('Error creating quiz item:', error);
-    res.status(500).json({ error: 'Internal server error' });
+export const getAllQuizItems = guard('getting all quiz items', async (_req, res) => {
+  res.json(await QuizItem.find().sort({ id: 1 }));
+});
+
+export const getQuizItemsByTopic = guard('getting quiz items by topic', async (req, res) => {
+  res.json(await QuizItem.find({ topic: req.params.topic as string }));
+});
+
+export const getQuizItemById = one('getting quiz item by id', 'No quiz item  with that id found', (req) =>
+  QuizItem.findOne(byId(req))
+);
+
+export const createResource = guard('creating resource', async (req, res) => {
+  const fields = resourceFields(req);
+  if (!fields.topic || !fields.title) {
+    res.status(400).json({ error: 'topic and title are required' });
+    return;
   }
-}
 
-export async function updateQuizItem(req: Request, res: Response) {
   try {
-    const {topic, title, question, options, correctAnswer, feedback } = req.body as IQuizItem;
-    const quizItemId = parseInt(req.params.id);
-    const updatedQuizItem = await services.updateQuizItem(quizItemId, { topic, title, question, options, correctAnswer, feedback });
-
-    if (!updatedQuizItem) {
-      res.status(404).json({ error: 'No quiz item with that id found' });
-      return;
-    }
-
-    res.status(200).json(updatedQuizItem);
+    res.status(201).json(await services.create(Resource, fields));
   } catch (error) {
-    console.error('Error updating quiz item:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    if ((error as { name?: string })?.name !== 'ValidationError') throw error;
+    res.status(400).json({ error: 'Validation failed' });
   }
-}
+});
 
-export async function deleteQuizItem(req: Request, res: Response) {
-  try {
-    const quizItemId = parseInt(req.params.id);
-    const deletedQuizItem = await services.deleteQuizItem(quizItemId);
+export const getAllResources = guard('getting all resources', async (_req, res) => {
+  res.json(await Resource.find().sort({ id: 1 }));
+});
 
-    if (!deletedQuizItem) {
-      res.status(404).json({ error: 'No quiz item with that id found' });
-      return;
-    }
+export const getResourceById = one('getting resource by id', NO_RESOURCE, (req) => Resource.findOne(byId(req)));
 
-    res.status(200).json(deletedQuizItem);
-  } catch (error) {
-    console.error('Error deleting quiz item:', error);
-    res.status(500).json({ error: 'Internal server error' });
+export const getResourceByTitle = one('getting resource by title', 'No resource with that title found', (req) =>
+  Resource.findOne({ title: req.params.title as string })
+);
+
+export const updateResource = one('updating resource', NO_RESOURCE, (req) =>
+  services.update(Resource, byId(req), resourceFields(req))
+);
+
+export const deleteResource = one('deleting resource', NO_RESOURCE, (req) => Resource.findOneAndDelete(byId(req)));
+
+export const publishResource = one('publishing resource', NO_RESOURCE, (req) =>
+  services.update(Resource, byId(req), { isPublished: true })
+);
+
+export const resourceUploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+}).single('pdf');
+
+export const uploadResource = guard('uploading resource', async (req, res) => {
+  const { topic, title } = req.body as { topic?: string; title?: string };
+  const refuse = (error: string) => void res.status(400).json({ error });
+
+  if (!req.file) return refuse('A PDF file is required');
+  if (req.file.mimetype !== 'application/pdf') return refuse('Only PDF files are accepted');
+  if (!topic || !title) return refuse('topic and title are required');
+
+  const content = await pdfText(req.file.buffer);
+  if (content === null) return refuse('This PDF could not be read. It may be damaged or locked with a password');
+  if (!content) return refuse('This PDF has no text, only pictures. Type the content in instead');
+
+  res.status(201).json(await services.create(Resource, { topic, title, content, isPublished: false }));
+});
+
+/** Public and read-only. The app sends the version it has, and nothing about the person. */
+export const getContent = guard('getting the public content', async (req, res) => {
+  const content = await services.getPublicContent();
+
+  const tag = `"c${content.schema}-${content.version}"`;
+  res.set('ETag', tag);
+  res.set('Cache-Control', 'public, max-age=300');
+
+  // A browser adds Cache-Control: no-cache to a request that names a tag itself,
+  // and Express then never answers 304, so compare the tag here.
+  const known = (req.get('If-None-Match') ?? '').split(',').map((value) => value.trim().replace(/^W\//, ''));
+  if (known.includes(tag)) {
+    res.status(304).end();
+    return;
   }
-}
-
-export async function getAllQuizItems(_req: Request, res: Response) {
-  try {
-    const quizItems = await services.getAllQuizItems();
-
-    if (!quizItems) {
-      res.status(400).json({ error: 'No quiz items found' });
-      return;
-    }
-
-    res.status(200).json(quizItems);
-  } catch (error) {
-    console.error('Error getting all quiz items:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function getQuizItemsByTopic(req: Request, res: Response) {
-  try {
-    const topic = req.params.topic as string;
-
-    const quizItems = await services.getQuizItemsByTopic(topic);
-
-    if (!quizItems) {
-      res.status(404).json({ error: 'No quiz items with that topic found' });
-      return;
-    }
-
-    res.status(200).json(quizItems);
-  } catch (error) {
-    console.error('Error getting quiz items by topic:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function getQuizItemById(req: Request, res: Response) {
-  try {
-    const id = parseInt(req.params.id);
-
-    const quizItem = await services.getQuizItemById(id);
-
-    if (!quizItem) {
-      res.status(404).json({ error: 'No quiz item  with that id found' });
-      return;
-    }
-
-    res.status(200).json(quizItem);
-  } catch (error) {
-    console.error('Error getting quiz item by id:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function createResource(req: Request, res: Response) {
-  try {
-    const { topic, title, content, isPublished } = req.body as ResourceInput;
-
-    if (!topic || !title) {
-      res.status(400).json({ error: 'topic and title are required' });
-      return;
-    }
-
-    const newResource = await services.createResource({ topic, title, content, isPublished });
-
-    res.status(201).json(newResource);
-  } catch (error) {
-    if ((error as { name?: string })?.name === 'ValidationError') {
-      res.status(400).json({ error: 'Validation failed' });
-      return;
-    }
-    console.error('Error creating resource:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function getAllResources(_req: Request, res: Response) {
-  try {
-    const resources = await services.getAllResources();
-
-    res.status(200).json(resources);
-  } catch (error) {
-    console.error('Error getting all resources:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function getResourceById(req: Request, res: Response) {
-  try {
-    const id = parseInt(req.params.id);
-
-    const resource = await services.getResourceById(id);
-
-    if (!resource) {
-      res.status(404).json({ error: 'No resource with that id found' });
-      return;
-    }
-
-    res.status(200).json(resource);
-  } catch (error) {
-    console.error('Error getting resource by id:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function getResourceByTitle(req: Request, res: Response) {
-  try {
-    const title = req.params.title as string;
-
-    const resource = await services.getResourceByTitle(title);
-
-    if (!resource) {
-      res.status(404).json({ error: 'No resource with that title found' });
-      return;
-    }
-
-    res.status(200).json(resource);
-  } catch (error) {
-    console.error('Error getting resource by title:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function updateResource(req: Request, res: Response) {
-  try {
-    const { topic, title, content, isPublished } = req.body as ResourceInput;
-    const resourceId = parseInt(req.params.id);
-    const updatedResource = await services.updateResource(resourceId, { topic, title, content, isPublished });
-
-    if (!updatedResource) {
-      res.status(404).json({ error: 'No resource with that id found' });
-      return;
-    }
-
-    res.status(200).json(updatedResource);
-  } catch (error) {
-    console.error('Error updating resource:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function deleteResource(req: Request, res: Response) {
-  try {
-    const resourceId = parseInt(req.params.id);
-    const deletedResource = await services.deleteResource(resourceId);
-
-    if (!deletedResource) {
-      res.status(404).json({ error: 'No resource with that id found' });
-      return;
-    }
-
-    res.status(200).json(deletedResource);
-  } catch (error) {
-    console.error('Error deleting resource:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function publishResource(req: Request, res: Response) {
-  try {
-    const resourceId = parseInt(req.params.id);
-    const publishedResource = await services.publishResource(resourceId);
-
-    if (!publishedResource) {
-      res.status(404).json({ error: 'No resource with that id found' });
-      return;
-    }
-
-    res.status(200).json(publishedResource);
-  } catch (error) {
-    console.error('Error publishing resource:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export async function uploadResource(req: Request, res: Response) {
-  try {
-    const file = req.file;
-    const { topic, title } = req.body as { topic?: string; title?: string };
-
-    if (!file) {
-      res.status(400).json({ error: 'A PDF file is required' });
-      return;
-    }
-
-    if (file.mimetype !== 'application/pdf') {
-      res.status(400).json({ error: 'Only PDF files are accepted' });
-      return;
-    }
-
-    if (!topic || !title) {
-      res.status(400).json({ error: 'topic and title are required' });
-      return;
-    }
-
-    const newResource = await services.createResource({ topic, title, content: '', isPublished: false });
-
-    res.status(201).json(newResource);
-  } catch (error) {
-    console.error('Error uploading resource:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-}
-
-export const resourceUploadMiddleware = resourceUpload.single('pdf');
+  res.json(content);
+});

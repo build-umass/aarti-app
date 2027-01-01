@@ -1,0 +1,18 @@
+stored username "Asha"
+stored onboarded true
+
+test "the language buttons switch the app, and long Telugu text fits a narrow phone":
+  size 320x568
+  at "/profile"
+  tap "language-button"
+  tap "language-te"
+  clock settle
+  expect text "language-title" == "భాష ప్రాధాన్యత"
+  expect text "topic-stat-Staying safe" == "• సురక్షితంగా ఉండటం వారీగా: 0/6"
+  expect layout "stats-quizzes" left >= 0
+  expect layout "stats-resources" right <= 320
+  expect layout "topic-stat-Rights and reporting" right <= 300
+  tap "language-button"
+  tap "language-en"
+  clock settle
+  expect text "language-title" == "Language Preference"

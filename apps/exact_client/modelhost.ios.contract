@@ -1,0 +1,12 @@
+use gemmaStatus, GemmaStatus from "local/gemma"
+
+type ModelStatus = { state: string, percent: number }
+
+component ModelHost(report: action(ModelStatus)):
+  resource gemma = gemmaStatus() as shape GemmaStatus else empty()
+  task follow key=`${gemma.state} ${gemma.percent}`:
+    change(tell)
+  action tell:
+    report(ModelStatus(state=`${gemma.state}`, percent=gemma.percent))
+  view:
+    view(display="none")

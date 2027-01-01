@@ -1,0 +1,76 @@
+use { Quiz, Answer, quizText, topicsOf, chosenFor, done, percent, ReadingColumn } from "../shapes.contract"
+use { ProgressBar } from "../ui.contract"
+
+type Topic = {
+  key: string,
+  label: string,
+}
+
+component Quizzes:
+  inject:
+    quizzes: Quiz[64]
+    answers: Answer[64]
+    bookmarks: number[64]
+    answer: action(number, string)
+    toggleBookmark: action(number)
+  state topic = "All"
+  state expanded = 0
+  derive topics = [Topic(key="All", label=t("content.topic_all")), Topic(key="Bookmarked", label=t("content.topic_bookmarked"))].concat(topicsOf(quizzes).map(q => Topic(key=q.topic, label=quizText(q, t("content.language")).topic)))
+  derive shown = quizzes.filter(q => topic == "All" || (topic == "Bookmarked" ? bookmarks.some(b => b == q.id) : q.topic == topic))
+  derive completed = shown.filter(q => done(q, answers)).length
+  derive correct = shown.filter(q => chosenFor(q, answers) == q.correctAnswer).length
+  derive reviewing = shown.length > 0 && completed == shown.length
+  action choose(name: string):
+    topic = name
+  action toggle(id: number):
+    expanded = expanded == id ? 0 : id
+  view:
+    scroll(position="absolute", inset=0, background-color="neutral.page"):
+      column(class=ReadingColumn, font-size="max(14px, 0.875rem)"):
+        column(margin-bottom=20):
+          text(t("quiz.select_topic_label"), font-size="max(16px, 1rem)", font-weight=500, margin-bottom=8, color="gray.n700")
+          scroll(overflow-x="auto", overflow-y="hidden", scrollbar-width="none", flex-shrink=0):
+            row(role="group", aria-label=t("quiz.select_topic_label"), gap=8):
+              for item in topics key=item.key:
+                let on = item.key == topic
+                button(item.label, press=choose(item.key), aria-pressed=on, testId=`topic-${item.key}`, appearance="none", flex-shrink=0, padding="8px 16px", border-radius=20, border-width=1, border-style="solid", border-color=(on ? "quiz.selected" : "gray.n200"), background-color=(on ? "quiz.selected" : "gray.n100"), font-size="max(14px, 0.875rem)", font-weight=500, white-space="nowrap", color=(on ? "neutral.white" : "gray.n600"))
+        column(margin-bottom=24):
+          ProgressBar(value=percent(correct, shown.length), track="gray.n200", label=t("quiz.correct"))
+        column(class=Card, margin-bottom=20, padding=12):
+          text(t("quiz.questions_completed", completed=completed, total=shown.length), font-size="max(16px, 1rem)", font-weight=500, color="gray.n700", testId="quiz-completed")
+          if reviewing:
+            text(t("quiz.review_note"), margin-top=4, font-size="max(14px, 0.875rem)", font-style="italic", color="gray.n500", testId="quiz-review")
+        for q in shown key=q.id:
+          QuizCard(quiz=q, chosen=chosenFor(q, answers), reviewing=reviewing, open=(expanded == q.id), marked=bookmarks.some(b => b == q.id), toggle=toggle, answer=answer, bookmark=toggleBookmark)
+
+component QuizCard(quiz: Quiz, chosen: string, reviewing: bool, open: bool, marked: bool, toggle: action(number), answer: action(number, string), bookmark: action(number)):
+  // `chosen` and `correctAnswer` are English in every language, so an answer outlives a switch.
+  derive words = quizText(quiz, t("content.language"))
+  derive answered = chosen != ""
+  derive locked = answered && !reviewing
+  derive right = chosen == quiz.correctAnswer
+  view:
+    column(margin-bottom=12):
+      row(class=Card, align-items="center"):
+        button(words.title, press=toggle(quiz.id), aria-expanded=open, testId=`quiz-${quiz.id}`, appearance="none", flex=1, min-width=0, padding=16, text-align="left", font-size="max(14px, 0.875rem)", font-weight=500, color="neutral.black")
+        button(press=bookmark(quiz.id), aria-pressed=marked, aria-label=t("content.bookmark_label", title=words.title), testId=`bookmark-${quiz.id}`, appearance="none", flex-shrink=0, padding=16):
+          image((marked ? "symbol:bookmark-fill" : "symbol:bookmark"), alt="", width=20, height=20, color=(marked ? "quiz.bookmark" : "gray.n400"))
+      if open:
+        column(class=Card, margin-top=8, padding=16):
+          text(words.question, font-size="max(14px, 0.875rem)", margin-bottom=16, color="gray.n800")
+          column(gap=8, role="group", aria-label=words.question):
+            for option, i in quiz.options key=option:
+              let label = words.options.at(i) ?? option
+              let good = answered && option == quiz.correctAnswer
+              let bad = chosen == option && !right
+              button(press=answer(quiz.id, option), disabled=locked, aria-pressed=(chosen == option), aria-label=(good ? `${label}, ${t("quiz.correct")}` : bad ? `${label}, ${t("quiz.incorrect")}` : label), testId=`option-${quiz.id}-${i}`, appearance="none", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="space-between", padding=12, border-radius=8, background-color=(good ? "quiz.right" : bad ? "quiz.wrong" : "neutral.page"), opacity=(locked ? 0.7 : 1)):
+                text(label, flex=1, min-width=0, text-align="left", font-size="max(14px, 0.875rem)", color="gray.n700")
+                if good || bad:
+                  text((good ? "✓" : "✗"), font-size="max(20px, 1.25rem)", font-weight=700, margin="0 4px", color=(good ? "brand.green" : "brand.error"), testId=`mark-${quiz.id}-${i}`)
+          if answered:
+            column(role="status", margin-top=16, padding=12, border-radius=8, border-left="4px solid quiz.selected", background-color="quiz.feedback"):
+              text(right ? t("quiz.correct") : t("quiz.incorrect"), font-size="max(13px, 0.8125rem)", font-weight=600, margin-bottom=6, color=(right ? "brand.green" : "brand.error"), testId=`verdict-${quiz.id}`)
+              text(words.feedback, font-size="max(14px, 0.875rem)", line-height=1.43, color="quiz.feedback-ink", testId=`feedback-${quiz.id}`)
+
+style Card:
+  border-radius=8 background-color="neutral.white" box-shadow="0 1px 1px rgba(0, 0, 0, 0.05)"

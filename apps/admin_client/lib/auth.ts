@@ -17,8 +17,6 @@ export async function encodeToken(payload: Omit<UserPayload, 'iat' | 'exp'>): Pr
   const issuedAt = Math.floor(Date.now() / 1000);
   const expirationTime = issuedAt + 60 * 60; // 1 hour in seconds
 
-  console.log(`Encoding token for sub: ${payload.sub}, role: ${payload.role}`);
-
   return await new jose.SignJWT({ ...payload }) // Pass the custom payload
     .setProtectedHeader({ alg: algorithm })
     .setIssuedAt(issuedAt)
@@ -30,13 +28,11 @@ export async function encodeToken(payload: Omit<UserPayload, 'iat' | 'exp'>): Pr
 // Function to decode and validate a JWT using jose
 export async function decodeToken(token: string): Promise<UserPayload | null> {
   try {
-    console.log('Attempting to decode/verify token...');
     const { payload } = await jose.jwtVerify<UserPayload>(
         token,
         secretKey,
         { algorithms: [algorithm] } // Specify expected algorithms
     );
-    console.log('Token verified successfully. Payload:', payload);
 
     // Basic check for expected structure after verification
     if (!payload || typeof payload.sub !== 'string' || payload.role !== 'admin') {

@@ -5,7 +5,7 @@
 - you can copy this script or you can install the packages in each of the apps
 
 ```
-(cd apps/mobile_client && npm i) && (cd apps/admin_client && npm i) && (cd apps/backend && npm i)
+(cd apps/admin_client && npm i) && (cd apps/backend && npm i)
 ```
 
 2. Update .env
@@ -23,25 +23,14 @@ npm run start
 
 ## To run the mobile app:
 
-``` bash
-cd apps/mobile_client
+Install the Exact CLI and its TypeScript tools from the [start guide](https://exact.expo.dev/docs/start.md). You also need Xcode for iOS, or the Android SDK for Android.
+
+```bash
+cd apps/exact_client
+exact dev web          # or: exact dev ios, exact dev android
 ```
 
-1. if you want to run in the android simulator
-
-```
-npx expo prebuild
-npx expo run:android
-```
-If you want to run it in an ios simulator with Xcode
-
-2. if you want to run on the web
-
-```
-npx expo start
-w
-```
-
+The first iOS build downloads about 2.7 GB for the on-device model. See `apps/exact_client/README.md`.
 
 ## To run the admin client:
 
@@ -49,13 +38,3 @@ w
 cd apps/admin_client
 npm run dev
 ```
-
-# Troubleshooting:
-
-if the mobile app isn't working, here are some things you can try:
-
-`npx expo-doctor` is a suite of tests that will help you diagnose potential issues with your expo app
-
-`npx expo install --check` will make sure your packages are up to date and are the right versions to work with each other
-
-If you make major changes or add new packages, it is best to prebuild again

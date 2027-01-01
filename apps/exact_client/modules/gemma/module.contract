@@ -1,0 +1,10 @@
+// Gemma 4 E2B on the phone. The person chooses to download it, and no question leaves the phone.
+enum GemmaState = "checking" | "unsupported" | "absent" | "downloading" | "paused" | "preparing" | "ready" | "failed"
+type GemmaStatus = { state: GemmaState, percent: number }
+
+module:
+  stream gemmaStatus: GemmaStatus latest-value
+  async downloadGemma() -> unit
+  async pauseGemma() -> unit
+  async deleteGemma() -> unit
+  async askGemma(prompt: string) -> string

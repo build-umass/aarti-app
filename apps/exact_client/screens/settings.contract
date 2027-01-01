@@ -1,0 +1,78 @@
+use { PrivacySettings, ConfirmDialog, SettingsTitle } from "./privacy.contract"
+use { WrittenAnswers } from "./model.contract"
+use { ContentUpdates } from "../updates.contract"
+
+component Settings:
+  inject:
+    username: string
+    rename: action(string)
+    resetAnswers: action()
+    resetBookmarks: action()
+    contentServer: string
+  // None until the person types, so the field follows a name set elsewhere.
+  state draft: string? = none
+  state noticeTitle = ""
+  state notice = ""
+  derive name = draft ?? username
+  action edit(value: string):
+    draft = some(value)
+  action tell(title: string, message: string):
+    noticeTitle = title
+    notice = message
+    showModal("settings-notice")
+  action save:
+    let next = name.trim()
+    if next == "":
+      tell(t("settings.alerts.error"), t("settings.alerts.username_empty"))
+    elif next == username:
+      draft = none
+      tell(t("settings.alerts.info"), t("settings.alerts.no_changes"))
+    else:
+      rename(next)
+      draft = none
+      tell(t("settings.alerts.success"), t("settings.alerts.username_updated"))
+  action resetQuiz:
+    resetAnswers()
+    tell(t("settings.alerts.success"), t("settings.reset_quiz.success"))
+  action deleteBookmarks:
+    resetBookmarks()
+    tell(t("settings.alerts.success"), t("settings.delete_bookmarks.success"))
+  view:
+    column(position="absolute", inset=0, background-color="neutral.white", color="neutral.ink"):
+      scroll(flex=1, min-height=0, width="100%", keyboardDismissMode="on-drag"):
+        column(width="100%", box-sizing="border-box", padding="20px 20px 0 20px"):
+          column(margin-bottom=30):
+            text(t("settings.username.title"), role="heading", aria-level=2, style=[SettingsTitle], margin-bottom=12, testId="username-title")
+            row(align-items="center", gap=10):
+              input(value=name, input=edit, submit=save, placeholder=t("settings.username.placeholder"), aria-label=t("settings.username.title"), autocomplete="nickname", enterkeyhint="done", flex=1, min-width=0, box-sizing="border-box", padding="12px 16px", font-size="max(16px, 1rem)", border="1px solid #dddddd", border-radius=8, background-color="gray.n50", color="neutral.ink", testId="username-input"):
+                ::placeholder:
+                  color="gray.n450"
+              button(t("settings.username.save"), appearance="none", press=save, max-width="50%", padding="12px 20px", box-sizing="border-box", border-radius=8, background-color="brand.pink", testId="save-username", font-size="max(16px, 1rem)", font-weight=600, color="neutral.white")
+          column(margin-bottom=30):
+            text(t("settings.data_management.title"), role="heading", aria-level=2, style=[SettingsTitle], margin-bottom=12)
+            DangerButton(name="reset-quiz", icon="symbol:refresh", label=t("settings.reset_quiz.button"))
+            DangerButton(name="delete-bookmarks", icon="symbol:delete", label=t("settings.delete_bookmarks.button"))
+          if contentServer != "":
+            ContentUpdates()
+          WrittenAnswers()
+          PrivacySettings()
+      ConfirmDialog(
+        name="reset-quiz", title=t("settings.reset_quiz.confirm_title"),
+        message=t("settings.reset_quiz.confirm_message"),
+        confirm=t("settings.reset_quiz.confirm_button"), press=resetQuiz
+      )
+      ConfirmDialog(
+        name="delete-bookmarks", title=t("settings.delete_bookmarks.confirm_title"),
+        message=t("settings.delete_bookmarks.confirm_message"),
+        confirm=t("settings.delete_bookmarks.confirm_button"), press=deleteBookmarks
+      )
+      dialog(id="settings-notice", role="alertdialog", aria-label=noticeTitle, testId="settings-notice"):
+        text(notice, testId="settings-notice-message")
+        button("OK", commandfor="settings-notice", command="close", testId="settings-notice-ok")
+
+// Opens the dialog that asks first.
+component DangerButton(name: string, icon: string, label: string):
+  view:
+    button(appearance="none", commandfor=`${name}-dialog`, command="show-modal", width="100%", box-sizing="border-box", display="flex", flex-direction="row", align-items="center", justify-content="center", gap=8, padding="14px 12px", margin-bottom=12, border-radius=8, background-color="action.danger", testId=name):
+      image(icon, alt="", width=20, height=20, flex-shrink=0, color="neutral.white")
+      text(label, min-width=0, font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")

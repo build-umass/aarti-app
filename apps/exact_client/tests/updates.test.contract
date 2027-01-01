@@ -1,0 +1,86 @@
+stored username "Asha"
+stored onboarded true
+answer source "contentServer" with "https://content.test"
+answer fetch "{env:AARTI_CONTENT_URL}/content" with 200 {"schema": 1, "version": 2000000000, "quizzes": [{"id": 1, "topic": "Geography", "title": "Capital Cities", "question": "What is the capital of France?", "options": ["London", "Paris"], "correctAnswer": "Paris", "feedback": "Paris is the capital of France."}, {"id": 2, "topic": "Safety", "title": "Your rights", "question": "Who can report a crime to the police?", "options": ["Only the victim", "Anyone who knows of it"], "correctAnswer": "Anyone who knows of it", "feedback": "A family member, a friend or a witness can report it too."}], "resources": [{"id": "9", "title": "Staying safe online", "sections": [{"header": "Privacy", "content": "Keep your password to yourself."}]}]}
+
+test "a download replaces the content for good, and answers stay with their question":
+  at "/settings"
+  tap "updates-check"
+  clock settle
+  tap "tab-quizzes"
+  tap "quiz-1"
+  tap "option-1-1"
+  tap "bookmark-1"
+  tap "quiz-2"
+  tap "option-2-1"
+  tap "bookmark-2"
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 200 {"schema": 1, "version": 2000000001, "quizzes": [{"id": 1, "topic": "Geography", "title": "Capital Cities", "question": "What is the capital of France?", "options": ["London", "Paris"], "correctAnswer": "Paris", "feedback": "Paris is the capital of France."}, {"id": 2, "topic": "Safety", "title": "Calling for help", "question": "Is it all right to ask for help?", "options": ["No", "Anyone who knows of it"], "correctAnswer": "Anyone who knows of it", "feedback": "A family member, a friend or a witness can report it too."}], "resources": [{"id": "10", "title": "Staying safe online", "sections": [{"header": "Privacy", "content": "Keep your password to yourself."}]}]}
+  tap "tab-settings"
+  tap "updates-check"
+  clock settle
+  expect fetch "{env:AARTI_CONTENT_URL}/content" method GET has header "If-None-Match"
+  reload
+  expect state answers.length == 1
+  expect state bookmarks == [1]
+  tap "tab-quizzes"
+  tap "quiz-1"
+  expect text "verdict-1" == "Correct"
+  tap "tab-resources"
+  expect tree has "resource-10"
+  expect tree missing "resource-9"
+
+test "a broken, invalid, older or missing answer changes nothing":
+  at "/settings"
+  tap "updates-check"
+  clock settle
+  expect state downloaded.version == 2000000000
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 200 "{\"schema\": 1, \"version\": 2000000001, \"quizzes\": [{\"id\": 1, \"topic\": \"Geography\", \"title\": \"Capital Cities\", \"question\": \"What is the capital of France?\", \"options\": [\"London\", \"Paris\"], \"correctAnswer\": \"Paris\", \"feedback\": \"Paris is the capital of France.\"}, {\"id\": 2, \"topic\": \"Safety\", \"title\": \"Your rights\", \"question\": \"Who can report a"
+  tap "updates-check"
+  clock settle
+  expect state contentCheck == "failed"
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 200 {"schema": 1, "version": 2000000001, "quizzes": [{"id": 1, "topic": "Geography", "title": "Capital Cities", "question": "What is the capital of France?", "options": ["London", "Paris"], "correctAnswer": "Rome", "feedback": "Paris is the capital of France."}, {"id": 2, "topic": "Safety", "title": "Your rights", "question": "Who can report a crime to the police?", "options": ["Only the victim", "Anyone who knows of it"], "correctAnswer": "Anyone who knows of it", "feedback": "A family member, a friend or a witness can report it too."}], "resources": [{"id": "9", "title": "Staying safe online", "sections": [{"header": "Privacy", "content": "Keep your password to yourself."}]}]}
+  tap "updates-check"
+  clock settle
+  expect state contentCheck == "failed"
+  fail fetch "{env:AARTI_CONTENT_URL}/content" times 1
+  tap "updates-check"
+  clock settle
+  expect state contentCheck == "failed"
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 200 {"schema": 1, "version": 1999999999, "quizzes": [{"id": 1, "topic": "Geography", "title": "Capital Cities", "question": "What is the capital of France?", "options": ["London", "Paris"], "correctAnswer": "Paris", "feedback": "Paris is the capital of France."}, {"id": 2, "topic": "Safety", "title": "Your rights", "question": "Who can report a crime to the police?", "options": ["Only the victim", "Anyone who knows of it"], "correctAnswer": "Anyone who knows of it", "feedback": "A family member, a friend or a witness can report it too."}], "resources": [{"id": "9", "title": "Staying safe online", "sections": [{"header": "Privacy", "content": "Keep your password to yourself."}]}]}
+  tap "updates-check"
+  clock settle
+  expect state contentCheck == "current"
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 304 ""
+  tap "updates-check"
+  clock settle
+  expect state contentCheck == "current"
+  expect state downloaded.version == 2000000000
+
+test "a launch without a connection stays silent, and one good check a day is enough":
+  at "/settings"
+  before data
+  fail fetch "{env:AARTI_CONTENT_URL}/content" times 1
+  clock data
+  clock +2000
+  clock data
+  expect fetch "{env:AARTI_CONTENT_URL}/content" times == 1
+  expect tree missing "updates-status"
+  answer fetch "{env:AARTI_CONTENT_URL}/content" with 304 ""
+  reload
+  clock data
+  clock +2000
+  clock data
+  reload
+  clock data
+  clock +2000
+  clock data
+  expect fetch "{env:AARTI_CONTENT_URL}/content" times == 2
+
+test "without a server nothing is sent and Settings has no button":
+  answer source "contentServer" with ""
+  at "/settings"
+  clock +5000
+  clock settle
+  expect tree has "delete-bookmarks"
+  expect tree missing "updates-check"
+  expect fetch "{env:AARTI_CONTENT_URL}/content" times == 0

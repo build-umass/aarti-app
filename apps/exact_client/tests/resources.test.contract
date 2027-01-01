@@ -1,0 +1,22 @@
+stored onboarded true
+
+test "The filter finds an English word in Telugu and opens the Telugu article":
+  locale "te"
+  at "/resources"
+  type "resource-filter" " Stridhan "
+  expect tree has "resource-abandonment"
+  expect tree has "resource-property-rights"
+  expect tree missing "resource-stalking"
+  expect tree missing "resource-topic-Staying safe"
+  tap "resource-property-rights"
+  expect text "resource-title" == "ఆంధ్రప్రదేశ్‌లో మహిళల ఆస్తి హక్కులు"
+  expect text "detail-header" == "ఆంధ్రప్రదేశ్‌లో మహిళల ఆస్తి హక్కులు"
+  back
+  type "resource-filter" "zzz"
+  expect tree has "resource-no-matches"
+  type "resource-filter" ""
+  expect tree has "resource-stalking"
+
+test "An unknown resource says so":
+  at "/resources/nope"
+  expect text "resource-title" == "Resource not found."

@@ -1,0 +1,34 @@
+use { Resource, ResourceText, resourceText } from "../shapes.contract"
+
+fn words(text: ResourceText) -> string = `${text.topic} ${text.title} ${text.sections.map(s => `${s.header} ${s.content}`).join(" ")}`
+
+// Both languages count, because many people type English words in Telugu. Without a
+// query nothing is read: this screen is drawn at launch, long before anyone types.
+fn matches(r: Resource, query: string) -> bool = query == "" || `${words(resourceText(r, "en"))} ${words(resourceText(r, "te"))}`.toLowerCase().includes(query)
+
+component Resources:
+  inject:
+    resources: Resource[64]
+  // Kept only while the screen is open: a search can say a lot about a person.
+  state query = ""
+  derive shown = resources.filter(r => matches(r, query.trim().toLowerCase()))
+  derive topics = shown.filter(r => shown.find(o => o.topic == r.topic)?.id == some(r.id))
+  action find(value: string):
+    query = value
+  view:
+    scroll(position="absolute", inset=0, background-color="neutral.white"):
+      column(padding=15):
+        input(type="search", value=query, input=find, aria-label=t("content.filter_label"), placeholder=t("content.filter_label"), autocomplete="off", width="100%", min-height=44, box-sizing="border-box", padding="10px 14px", border-width=1, border-style="solid", border-color="gray.n300", border-radius=8, background-color="neutral.white", color="neutral.ink", font-size="max(16px, 1rem)", testId="resource-filter")
+        if shown.length == 0:
+          text(t("content.no_matches"), role="status", margin-top=20, font-size="max(16px, 1rem)", color="neutral.muted", testId="resource-no-matches")
+        for topic in topics key=topic.topic:
+          column(margin-top=20):
+            if topic.topic != "":
+              text(resourceText(topic, t("content.language")).topic, role="heading", aria-level=2, font-size="max(20px, 1.25rem)", font-weight=700, color="brand.primary", testId=`resource-topic-${topic.topic}`)
+            column(role="list"):
+              for r in shown.filter(r => r.topic == topic.topic) key=r.id:
+                column(role="listitem"):
+                  link(href=path("resource", r.id), testId=`resource-${r.id}`, display="flex", flex-direction="row", align-items="center", justify-content="space-between", gap=8, min-height=44, padding="12px 0", box-sizing="border-box", text-decoration="none"):
+                    text(resourceText(r, t("content.language")).title, flex=1, min-width=0, font-size="max(18px, 1.125rem)", color="brand.blue")
+                    text("→", aria-hidden=true, font-size="max(18px, 1.125rem)", color="gray.n550")
+                  view(height=1, background-color="gray.n150")

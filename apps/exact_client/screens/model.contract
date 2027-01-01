@@ -1,0 +1,52 @@
+use { ModelStatus } from "../modelhost.contract" by platform
+use downloadGemma, pauseGemma, deleteGemma from "local/gemma"
+use { ConfirmDialog, SettingsTitle } from "./privacy.contract"
+
+type Page = { platform: string }
+
+style Note:
+  font-size="max(16px, 1rem)"
+  line-height=1.5
+  color="gray.n700"
+  overflow-wrap="break-word"
+
+style WideButton:
+  width="100%" min-height=48 padding="14px 12px" box-sizing="border-box"
+  border-radius=8 font-size="max(16px, 1rem)" font-weight=600
+
+// Settings: the optional model that writes chat answers on the phone. Nothing
+// downloads until the person presses the button. Only iOS has it so far.
+component WrittenAnswers:
+  inject:
+    model: ModelStatus
+  resource page = exactPage() as shape Page
+  derive stage = model.state
+  action download:
+    if page.platform == "ios":
+      downloadGemma()
+  action pause:
+    if page.platform == "ios":
+      pauseGemma()
+  action remove:
+    if page.platform == "ios":
+      deleteGemma()
+  view:
+    if page.platform == "ios" && stage != "" && stage != "checking":
+      column(margin-bottom=30):
+        text(t("model.title"), role="heading", aria-level=2, style=[SettingsTitle], margin-bottom=12)
+        text((stage == "unsupported" ? t("model.unsupported") : t("model.about")), style=[Note], margin-bottom=12, testId="model-about")
+        if stage == "absent" || stage == "paused" || stage == "failed":
+          if stage == "failed":
+            text(t("model.failed"), role="alert", style=[Note], margin-bottom=12, testId="model-failed")
+          button((stage == "absent" ? t("model.download") : t("model.resume")), appearance="none", press=download, class=WideButton, background-color="brand.primary", testId="model-download", color="neutral.white")
+        elif stage == "downloading":
+          text(t("model.downloading", percent=model.percent), role="status", style=[Note], margin-bottom=8, testId="model-progress")
+          progress(value=model.percent, max=100, aria-label=t("model.title"), width="100%", margin-bottom=12)
+          button(t("model.pause"), appearance="none", press=pause, class=WideButton, border="1px solid brand.primary", background-color="neutral.white", testId="model-pause", color="brand.primary")
+        elif stage == "preparing":
+          text(t("model.preparing"), role="status", style=[Note], testId="model-preparing")
+        elif stage == "ready":
+          text(t("model.ready"), role="status", style=[Note], testId="model-ready")
+        if stage == "ready" || stage == "paused" || stage == "failed":
+          button(t("model.delete"), appearance="none", commandfor="delete-model-dialog", command="show-modal", class=WideButton, margin-top=12, background-color="action.danger", testId="delete-model", color="neutral.white")
+        ConfirmDialog(name="delete-model", title=t("model.delete_title"), message=t("model.delete_message"), confirm=t("model.delete"), press=remove)

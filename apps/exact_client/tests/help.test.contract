@@ -1,0 +1,26 @@
+test "help opens before a name is given, and Back keeps what was typed":
+  type "name-input" "Asha"
+  tap "open-help"
+  expect text "number-112" == "112"
+  expect tree missing "tabs"
+  tap "help-back"
+  expect tree missing "help"
+  expect text "name-input" == "Asha"
+  tap "get-started"
+  expect tree has "tabs"
+
+test "help opens over a tab and Back returns to that tab's screen":
+  stored onboarded true
+  at "/resources/stalking"
+  tap "open-help"
+  expect tree has "help"
+  expect state nav.tab == "resources"
+  tap "help-back"
+  expect tree missing "help"
+  expect tree has "resource-title"
+
+test "a device that cannot call can copy the number that was pressed":
+  at "/help"
+  expect tree missing "help-copied"
+  tap "copy-1098"
+  expect text "help-copied" == "Copied 1098"

@@ -1,0 +1,30 @@
+stored username "Asha"
+stored onboarded true
+
+test "Each Explore card opens its tab":
+  tap "explore-resources"
+  expect state nav.tab == "resources"
+  tap "tab-home"
+  tap "explore-quizzes"
+  expect state nav.tab == "quizzes"
+  tap "tab-home"
+  tap "explore-chatbot"
+  expect state nav.tab == "chatbot"
+  tap "tab-home"
+  tap "explore-profile"
+  expect state nav.tab == "profile"
+
+// Ids 1 and 2 are the old placeholder questions. 102 holds an option it no longer offers.
+test "Only answers and bookmarks of current questions count":
+  stored answers [[1, "Paris"], [2, "Mars"], [102, "Gone"], [101, "Physical, sexual, emotional or economic abuse"]]
+  stored bookmarks [1,2,103]
+  expect text "stat-total" == "24"
+  expect text "stat-completed" == "1"
+  expect text "stat-bookmarks" == "1"
+  expect text "home-percent" == "4%"
+  tap "tab-profile"
+  expect text "profile-completed" == "Quizzes Completed: 1/24"
+  expect text "topic-stat-Home and marriage" == "• by Home and marriage: 1/6"
+  expect text "topic-stat-Staying safe" == "• by Staying safe: 0/6"
+  tap "tab-quizzes"
+  expect text "quiz-completed" == "Questions completed: 1/24"

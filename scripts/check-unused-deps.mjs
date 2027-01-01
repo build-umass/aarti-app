@@ -4,42 +4,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const APPS = ['apps/mobile_client', 'apps/admin_client', 'apps/backend'];
+const APPS = ['apps/admin_client', 'apps/backend'];
 
-const SKIP_DIRS = new Set(['node_modules', '.expo', '.next', 'dist', '.git', '.verify', '.opencode', '.tauri']);
+const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', '.git', '.tauri']);
 const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|css)$/;
 
 const TOOLING = {
-  'apps/mobile_client': {
-    expo: 'CLI + platform runtime',
-    'jest-expo': 'jest preset',
-    '@expo/metro-runtime': 'web runtime peer of expo-router',
-    '@expo/vector-icons': 'icon components',
-    'expo-constants': 'required peer of expo-router',
-    'expo-dev-client': 'native dev builds (expo run:android/ios)',
-    'expo-font': 'font loading in _layout',
-    'expo-linking': 'required peer of expo-router',
-    'expo-localization': 'i18n',
-    'expo-router': 'routing',
-    'expo-splash-screen': 'splash control in _layout',
-    'expo-sqlite': 'local database',
-    'react-native-screens': 'required peer of expo-router',
-    'react-native-web': 'web platform companion',
-    'react-native-worklets': 'peer of react-native-reanimated 4',
-    '@babel/core': 'babel peer',    '@types/jest': 'types',
-    '@types/react': 'types',
-    '@types/react-test-renderer': 'types',
-    jest: 'test runner',
-    typescript: 'type checking',
-    'react-native-gesture-handler': 'expo-router recommended peer',
-    i18next: 'i18n core',
-    'react-i18next': 'i18n react bindings',
-    react: 'framework',
-    'react-dom': 'framework',
-    'react-native': 'framework',
-    'react-native-reanimated': 'animation (TypingIndicator)',
-    'react-native-safe-area-context': 'safe area layout',
-  },
   'apps/admin_client': {
     next: 'framework',
     react: 'framework',
@@ -47,7 +17,6 @@ const TOOLING = {
     postcss: 'css pipeline',
     tailwindcss: 'css framework',
     '@tailwindcss/postcss': 'postcss plugin',
-    autoprefixer: 'postcss plugin',
     'tailwindcss-animate': 'tailwind config',
     'tailwind-merge': 'lib/utils.ts cn()',
     clsx: 'lib/utils.ts cn()',
@@ -58,16 +27,10 @@ const TOOLING = {
     '@types/bcrypt': 'types',
     typescript: 'type checking',
     'lucide-react': 'icons',
-    'react-hook-form': 'forms (quizzes/resources pages)',
     jose: 'JWT (lib/auth.ts)',
     bcrypt: 'password hashing (login route)',
   },
   'apps/backend': {
-    cors: 'CORS middleware (app.ts)',
-    dotenv: 'env loading (db.ts)',
-    express: 'HTTP framework',
-    mongoose: 'MongoDB ODM',
-    multer: 'multipart upload (resource upload)',
     '@types/multer': 'types',
     '@types/cors': 'types',
     '@types/express': 'types',

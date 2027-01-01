@@ -1,0 +1,304 @@
+// Privacy from someone at home who picks up the phone or looks over a shoulder.
+// It is not protection from a forensic search, spyware, or a person who can read
+// the app's storage: the PIN shuts the screens and encrypts nothing.
+//
+// The root keeps the state and decides what shows (app.contract). It draws the
+// cover and the lock in place of the app, so nothing private is left behind them.
+use setAppIcon, AppIcon from "@exact/app-icon"
+
+type Page = { platform: string }
+
+enum Step = Idle | CheckToChange | CheckToRemove | Choose
+enum PinError = Fine | Format | Different
+
+style SettingsTitle:
+  font-size="max(18px, 1.125rem)" font-weight=600 color="gray.n750"
+
+style SettingsSubtitle:
+  font-size="max(16px, 1rem)" font-weight=600 color="gray.n750" margin-top=8
+
+style ErrorText:
+  font-size="max(16px, 1rem)" color="#b91c1c"
+
+// Four wrong guesses are free. Then each one costs more, up to an hour.
+fn pinDelay(misses: number) -> number = misses < 5 ? 0 : ([30000, 60000, 300000, 900000].at(misses - 5) ?? 3600000)
+
+// Moving the phone's clock forward ends a wait early. An offline app has no
+// other clock.
+fn pinWait(misses: number, triedAt: number, now: number) -> number = max(0, min(pinDelay(misses), triedAt + pinDelay(misses) - now))
+
+fn isPin(value: string) -> bool = value.length >= 4 && value.length <= 8 && value.slice(0, 8).split("").every(c => "0123456789".includes(c))
+
+// One tap and no question. An iOS app cannot close itself, so the root shows
+// QuietCover at once.
+component QuickExit:
+  inject:
+    quickExit: action()
+  view:
+    button(
+      press=quickExit, appearance="none", aria-label=t("privacy.exit"), width=44, height=44,
+      padding=0, flex-shrink=0, display="flex", align-items="center", justify-content="center",
+      border-radius=22, background-color="brand.on-primary", color="brand.primary", testId="quick-exit"
+    ):
+      image("symbol:close", alt="", width=22, height=22)
+
+// A plain shopping list. Holding its title goes back. The app cannot say so
+// here, so PrivacyIntro and Settings teach it, and opening the app again works too.
+component QuietCover(comeBack: action()):
+  state ticked: string[8] = []
+  action tick(item: string):
+    ticked = ticked.includes(item) ? ticked.filter(i => i != item) : ticked.concat([item])
+  action hold:
+    preventDefault()
+    comeBack()
+  view:
+    column(
+      flex=1, min-height=0, background-color="neutral.white", color="neutral.ink",
+      padding="calc(20px + env(safe-area-inset-top)) 20px 20px 20px", box-sizing="border-box",
+      testId="quiet-cover"
+    ):
+      box(contextmenu=hold, min-height=56, width="100%", testId="quiet-title"):
+        text(
+          t("privacy.cover.title"), role="heading", aria-level=1, font-size="max(28px, 1.75rem)",
+          font-weight=700, user-select="none"
+        )
+      scroll(flex=1, min-height=0, width="100%"):
+        for item in [t("privacy.cover.rice"), t("privacy.cover.onions"), t("privacy.cover.soap"), t("privacy.cover.tea")] key=item:
+          button(
+            press=tick(item), aria-pressed=ticked.includes(item), appearance="none", width="100%",
+            min-height=48, display="flex", flex-direction="row", align-items="center", gap=12, padding=0
+          ):
+            view(
+              width=20, height=20, flex-shrink=0, box-sizing="border-box", border-radius=4,
+              border="1px solid gray.n500",
+              background-color=(ticked.includes(item) ? "gray.n500" : "neutral.white")
+            )
+            text(item, flex=1, min-width=0, font-size="max(17px, 1.0625rem)", text-align="start")
+
+// Drawn over the app while it is in the background or in the app switcher.
+component Shade:
+  view:
+    view(position="absolute", inset=0, background-color="neutral.white", testId="shade")
+
+// Asks for the saved PIN. The lock and the settings share one count of misses,
+// which the root keeps across launches.
+component PinEntry(label: string, submit: string, passed: action()):
+  inject:
+    pinSaved: string
+    pinLeft: number
+    pinTried: action()
+  state draft = ""
+  state wrong = false
+  mutation checked as shape bool then finish
+  derive waiting = pinLeft > 0 && !pending(checked)
+  action edit(value: string):
+    draft = value
+    wrong = false
+  action send:
+    if pinLeft > 0 || pending(checked):
+      wrong = false
+    elif isPin(draft):
+      // On iOS a field removed with its keyboard open leaves `keyboardHeight` set, which hides the tabs.
+      blur()
+      pinTried()
+      send checked = checkPin(draft, pinSaved)
+      draft = ""
+    elif draft != "":
+      wrong = true
+  action finish(right: bool):
+    wrong = !right
+    if right:
+      passed()
+  view:
+    column(gap=12, width="100%"):
+      PinField(id="pin", label=label, value=draft, edit=edit, submit=send, disabled=waiting)
+      if waiting:
+        text(
+          t("privacy.pin.wait", minutes=floor(ceil(pinLeft / 1000) / 60), seconds=ceil(pinLeft / 1000) % 60),
+          color="gray.n750", font-size="max(16px, 1rem)", testId="pin-wait"
+        )
+      elif wrong:
+        text(t("privacy.pin.wrong"), role="alert", style=[ErrorText], testId="pin-wrong")
+      PlainButton(label=submit, press=send, id="pin-submit", strong=true, disabled=(waiting || pending(checked)))
+
+component PinField(id: string, label: string, value: string, edit: action(string), submit: action(), disabled: bool = false):
+  view:
+    column(gap=6, width="100%"):
+      text(label, font-size="max(16px, 1rem)", font-weight=600, color="gray.n750")
+      // "off" keeps iOS from offering to save the PIN with the phone's passwords.
+      input(
+        type="password", autocomplete="off", inputmode="numeric", maxlength=8, value=value, input=edit,
+        submit=submit, disabled=disabled, aria-label=label, enterkeyhint="done", width="100%",
+        min-height=48, box-sizing="border-box", padding="12px 16px", font-size="max(18px, 1.125rem)",
+        border="1px solid gray.n400", border-radius=8, background-color="gray.n50", color="neutral.ink",
+        testId=id
+      )
+
+component PlainButton(label: string, press: action(), id: string, strong: bool = false, disabled: bool = false):
+  view:
+    button(
+      press=press, disabled=disabled, appearance="none", width="100%", min-height=48,
+      box-sizing="border-box", padding="12px 16px", border-radius=8, border="1px solid gray.n700",
+      opacity=(disabled ? 0.5 : 1), background-color=(strong ? "gray.n700" : "neutral.white"), testId=id
+    ):
+      text(
+        label, font-size="max(16px, 1rem)", font-weight=600, text-align="center",
+        color=(strong ? "neutral.white" : "gray.n800")
+      )
+
+// Says nothing about the app. Help stays one tap away without the PIN.
+component LockScreen(help: action(), erase: action()):
+  inject:
+    pinPassed: action()
+  view:
+    column(flex=1, min-height=0, background-color="neutral.white", color="neutral.ink", testId="lock"):
+      scroll(flex=1, min-height=0, width="100%"):
+        column(
+          gap=20, padding="calc(32px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)) 20px",
+          box-sizing="border-box", width="100%"
+        ):
+          text(
+            t("privacy.lock.title"), role="heading", aria-level=1, font-size="max(26px, 1.625rem)",
+            font-weight=700
+          )
+          PinEntry(label=t("privacy.pin.label"), submit=t("privacy.lock.open"), passed=pinPassed)
+          PlainButton(label=t("privacy.lock.help"), press=help, id="lock-help")
+          button(
+            commandfor="erase-dialog", command="show-modal", appearance="none", min-height=44,
+            padding="10px 0", testId="forgot-pin"
+          ):
+            text(t("privacy.lock.forgot"), font-size="max(16px, 1rem)", color="neutral.link", text-align="center")
+      ConfirmDialog(
+        name="erase", title=t("privacy.erase.title"), message=t("privacy.erase.message"),
+        confirm=t("privacy.erase.confirm"), press=erase
+      )
+
+component ConfirmDialog(name: string, title: string, message: string, confirm: string, press: action()):
+  view:
+    dialog(id=`${name}-dialog`, role="alertdialog", aria-label=title, testId=`${name}-dialog`):
+      text(message)
+      button(t("settings.alerts.cancel"), commandfor=`${name}-dialog`, command="close", testId=`${name}-cancel`)
+      button(
+        confirm, press=press, destructive=true, commandfor=`${name}-dialog`, command="close",
+        testId=`${name}-confirm`
+      )
+
+// Shown once at the top of Home, before anyone needs the way back.
+component PrivacyIntro:
+  inject:
+    privacySeen: bool
+    seePrivacy: action()
+    openTab: action(string)
+  resource page = exactPage() as shape Page
+  action settings:
+    seePrivacy()
+    openTab("settings")
+  view:
+    if !privacySeen:
+      column(
+        gap=12, margin-bottom=24, padding=16, border-radius=12, background-color="brand.primary-light",
+        testId="privacy-intro"
+      ):
+        text(
+          t("privacy.intro.title"), role="heading", aria-level=2, font-size="max(18px, 1.125rem)",
+          font-weight=600
+        )
+        text(t("privacy.intro.leave"), font-size="max(16px, 1rem)")
+        text((page.platform == "android" ? t("privacy.intro.return_android") : t("privacy.intro.return")), font-size="max(16px, 1rem)", font-weight=600)
+        if page.platform == "web":
+          text(t("privacy.intro.web"), font-size="max(16px, 1rem)")
+        PlainButton(label=t("privacy.intro.ok"), press=seePrivacy, id="privacy-ok", strong=true)
+        PlainButton(label=t("privacy.intro.pin"), press=settings, id="privacy-pin")
+
+component PrivacySettings:
+  inject:
+    pinSaved: string
+    savePin: action(string)
+    removePin: action()
+    pinPassed: action()
+  resource page = exactPage() as shape Page
+  state step: Step = Step.Idle
+  state pin = ""
+  state again = ""
+  state error: PinError = PinError.Fine
+  mutation made as shape string then store
+  action show(next: Step):
+    blur()
+    pin = ""
+    again = ""
+    error = PinError.Fine
+    step = next
+  action allowed:
+    pinPassed()
+    show(Step.Choose)
+  action remove:
+    removePin()
+    show(Step.Idle)
+  action editPin(value: string):
+    pin = value
+    error = PinError.Fine
+  action editAgain(value: string):
+    again = value
+    error = PinError.Fine
+  action save:
+    if !isPin(pin):
+      error = PinError.Format
+    elif pin != again:
+      error = PinError.Different
+    elif !pending(made):
+      send made = makePin(pin)
+  action store(saved: string):
+    savePin(saved)
+    show(Step.Idle)
+  view:
+    column(gap=12, margin-bottom=30, testId="privacy-settings"):
+      text(t("privacy.title"), role="heading", aria-level=2, style=[SettingsTitle])
+      Note(body=(page.platform == "android" ? t("privacy.about.exit_android") : t("privacy.about.exit")))
+      Note(body=t("privacy.about.hides"))
+      Note(body=t("privacy.about.shows"))
+      text(t("privacy.pin.title"), role="heading", aria-level=3, style=[SettingsSubtitle])
+      Note(body=t("privacy.pin.about"))
+      match step:
+        case Idle:
+          if pinSaved == "":
+            PlainButton(label=t("privacy.pin.set"), press=show(Step.Choose), id="pin-set", strong=true)
+          else:
+            PlainButton(label=t("privacy.pin.change"), press=show(Step.CheckToChange), id="pin-change", strong=true)
+            PlainButton(label=t("privacy.pin.remove"), press=show(Step.CheckToRemove), id="pin-remove")
+        case CheckToChange:
+          PinEntry(label=t("privacy.pin.current"), submit=t("privacy.pin.next"), passed=allowed)
+        case CheckToRemove:
+          PinEntry(label=t("privacy.pin.current"), submit=t("privacy.pin.remove"), passed=remove)
+        case Choose:
+          PinField(id="pin-new", label=t("privacy.pin.new"), value=pin, edit=editPin, submit=save)
+          PinField(id="pin-again", label=t("privacy.pin.again"), value=again, edit=editAgain, submit=save)
+          if error != PinError.Fine:
+            text(
+              (error == PinError.Format ? t("privacy.pin.format") : t("privacy.pin.different")),
+              role="alert", style=[ErrorText], testId="pin-error"
+            )
+          PlainButton(label=t("privacy.pin.save"), press=save, id="pin-save", strong=true, disabled=pending(made))
+      if step != Step.Idle:
+        PlainButton(label=t("settings.alerts.cancel"), press=show(Step.Idle), id="pin-cancel")
+      IconChoice()
+
+component Note(body: string):
+  view:
+    text(body, font-size="max(15px, 0.9375rem)", line-height=1.5, color="gray.n750")
+
+// The system fixes the name under the icon, so the text says that it stays.
+component IconChoice:
+  inject:
+    icon: AppIcon
+  mutation changed as shape AppIcon
+  derive now = changed ?? icon
+  derive plain = now.icon == some("plain")
+  action change:
+    send changed = setAppIcon(icon=(plain ? none : some("plain")))
+  view:
+    if now.available:
+      text(t("privacy.icon.title"), role="heading", aria-level=3, style=[SettingsSubtitle])
+      Note(body=t("privacy.icon.about"))
+      PlainButton(label=(plain ? t("privacy.icon.original") : t("privacy.icon.plain")), press=change, id=(plain ? "icon-original" : "icon-plain"), disabled=pending(changed))
+      if failed(changed):
+        text(t("privacy.icon.failed"), role="alert", style=[ErrorText])

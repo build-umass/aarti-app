@@ -1,0 +1,149 @@
+use { Quiz, Answer, done, percent } from "../shapes.contract"
+use { Bar } from "../ui.contract"
+use { FeatureIcon } from "./onboarding.contract"
+use { PrivacyIntro } from "./privacy.contract"
+
+// The dashboard. Every figure is read from what the app keeps.
+component Home:
+  inject:
+    quizzes: Quiz[64]
+    username: string
+    answers: Answer[64]
+    bookmarks: number[64]
+    openTab: action(string)
+    openGuides: action()
+  // Answers and bookmarks can outlive their question, so only current ones count.
+  derive completed = quizzes.filter(q => done(q, answers)).length
+  derive marked = quizzes.filter(q => bookmarks.some(b => b == q.id)).length
+  derive total = quizzes.length
+  derive completion = percent(completed, total)
+  view:
+    scroll(
+      position="absolute", inset=0, overflow-y="auto", background-color="neutral.white", testId="home"
+    ):
+      column(padding=20, padding-bottom=40, box-sizing="border-box"):
+        PrivacyIntro()
+        column(margin-bottom=24):
+          text(
+            t("home.welcome_back"), font-size="max(16px, 1rem)", color="neutral.muted", margin-bottom=4
+          )
+          text(
+            username, font-size="max(28px, 1.75rem)", font-weight=700, color="brand.primary",
+            overflow-wrap="break-word", testId="home-username"
+          )
+
+        row(gap=12, margin-bottom=24):
+          StatCard(value=completed, label=t("home.stats.quizzes_completed"), id="stat-completed")
+          StatCard(value=total, label=t("home.stats.total_quizzes"), id="stat-total")
+          StatCard(value=marked, label=t("home.stats.bookmarks"), id="stat-bookmarks")
+
+        column(margin-bottom=24):
+          text(t("home.progress.title"), class=SectionTitle, role="heading", aria-level=2)
+          column(class=Tile, padding=16):
+            row(align-items="center", justify-content="space-between", gap=12, margin-bottom=12):
+              text(
+                t("home.progress.overall_completion"), flex=1, min-width=0,
+                font-size="max(16px, 1rem)", font-weight=500, color="neutral.ink"
+              )
+              text(
+                `${completion}%`, font-size="max(20px, 1.25rem)", font-weight=700, color="brand.primary",
+                testId="home-percent"
+              )
+            Bar(value=completion, track="neutral.divider", label=t("home.progress.overall_completion"))
+
+        column(margin-bottom=20):
+          text(t("home.explore_title"), class=SectionTitle, role="heading", aria-level=2)
+          ExploreCard(
+            tab="guides",
+            title=t("guides.title"),
+            description=t("guides.home_description"),
+            color="brand.primary",
+            background="brand.primary-light",
+            open=openGuides
+          )
+          ExploreCard(
+            tab="resources",
+            title=t("home.features.resources.title"),
+            description=t("home.features.resources.description"),
+            color="brand.blue",
+            background="brand.blue-light",
+            open=openTab("resources")
+          )
+          ExploreCard(
+            tab="quizzes",
+            title=t("home.features.quizzes.title"),
+            description=t("home.features.quizzes.description"),
+            color="brand.primary",
+            background="brand.primary-light",
+            open=openTab("quizzes")
+          )
+          ExploreCard(
+            tab="chatbot",
+            title=t("home.features.chat.title"),
+            description=t("home.features.chat.description"),
+            color="brand.green",
+            background="brand.green-light",
+            open=openTab("chatbot")
+          )
+          ExploreCard(
+            tab="profile",
+            title=t("home.features.profile.title"),
+            description=t("home.features.profile.description"),
+            color="brand.orange",
+            background="brand.orange-light",
+            open=openTab("profile")
+          )
+
+component StatCard(value: number, label: string, id: string):
+  view:
+    column(style=[Tile, Stat]):
+      text(
+        `${value}`, font-size="max(24px, 1.5rem)", font-weight=700, color="brand.primary",
+        text-align="center", margin-bottom=4, testId=id
+      )
+      text(
+        label, font-size="max(12px, 0.75rem)", color="neutral.muted", text-align="center",
+        overflow-wrap="break-word"
+      )
+
+component ExploreCard(tab: string, title: string, description: string, color: string, background: string, open: action()):
+  view:
+    button(class=Explore, press=open, testId=`explore-${tab}`):
+      FeatureIcon(name=tab, color=color, background=background)
+      column(flex=1, min-width=0):
+        text(
+          title, font-size="max(16px, 1rem)", font-weight=600, color="neutral.ink", text-align="start",
+          overflow-wrap="break-word", margin-bottom=2
+        )
+        text(
+          description, font-size="max(13px, 0.8125rem)", line-height=1.385, color="neutral.muted",
+          text-align="start", overflow-wrap="break-word"
+        )
+      svg(
+        width=24, height=24, flex-shrink=0, viewBox="0 0 24 24", fill="none", stroke="neutral.muted",
+        stroke-width=2, stroke-linecap="round", stroke-linejoin="round", aria-hidden=true
+      ):
+        path(d="M9 18l6-6-6-6")
+
+style SectionTitle:
+  font-size="max(20px, 1.25rem)" font-weight=600 color="neutral.ink" margin-bottom=12
+
+style Tile:
+  border-radius=12 background-color="neutral.card"
+  box-shadow="0px 1px 2px rgba(0, 0, 0, 0.1)"
+
+// Narrow phones give the labels the room that the padding would take.
+style Stat:
+  flex=1 min-width=0 padding=16
+  @media (max-width: 400px):
+    padding = "16px 6px"
+
+style Explore:
+  appearance="none" box-sizing="border-box" width="100%"
+  display="flex" flex-direction="row" align-items="center"
+  margin-bottom=12 padding=16
+  border-width=1 border-style="solid" border-color="neutral.divider" border-radius=12
+  background-color="neutral.white"
+  box-shadow="0px 1px 2px rgba(0, 0, 0, 0.05)"
+  :active:
+    opacity=0.7

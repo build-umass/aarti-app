@@ -1,0 +1,47 @@
+{
+  "name": "Aarti",
+  "short_name": "Aarti",
+  "id": "com.romanobro.aartiapp",
+  "lang": "en",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#5f2446",
+  "background_color": "#5f2446",
+  "userInterfaceStyle": "light",
+  "app": {
+    "id": "com.romanobro.aartiapp",
+    "name": "Aarti",
+    "version": "1.0.0"
+  },
+  "icons": [
+    { "src": "assets/favicon.png", "sizes": "48x48", "type": "image/png", "purpose": "any" },
+    { "src": "assets/aarti-icon-opaque.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "assets/aarti-logo-android-adaptive-icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ],
+  "web_mounted_references": true,
+  "alternate_icons": [
+    { "name": "plain", "icons": [{ "src": "assets/icon-plain.png", "sizes": "1024x1024", "type": "image/png" }] }
+  ],
+  "packages": ["@exact/app-icon", "local/leave", "local/speech-synthesis", "local/speech", "local/gemma"],
+  "modules": ["app-sources"],
+  "env": ["AARTI_CONTENT_URL"],
+  "grants": ["clipboard.write", "speech.recognize", "media.microphone"],
+  "apple": {
+    "permissions": {
+      "NSMicrophoneUsageDescription": "Aarti listens only while you speak a question, and only after you press the microphone.",
+      "NSSpeechRecognitionUsageDescription": "Aarti turns your spoken question into text on this phone, so you can check it before you send it."
+    }
+  },
+  "android": { "permissions": ["android.permission.RECORD_AUDIO"] },
+  "strings": { "base": "en" },
+  "host": {
+    "web": {},
+    "ios": {
+      "bundleId": "com.romanobro.aartiapp",
+      "minimumOS": "17.0",
+      "deviceFamily": ["iphone", "ipad"]
+    },
+    "android": { "applicationId": "com.romanobro.aartiapp" }
+  }
+}

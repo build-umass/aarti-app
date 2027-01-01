@@ -1,0 +1,602 @@
+[
+  {
+    "id": 101,
+    "topic": "Home and marriage",
+    "title": "Forms of domestic violence",
+    "question": "Which of these can be domestic violence?",
+    "options": [
+      "Physical abuse only",
+      "Physical, sexual, emotional or economic abuse",
+      "Verbal abuse only"
+    ],
+    "correctAnswer": "Physical, sexual, emotional or economic abuse",
+    "feedback": "Domestic violence can be physical, sexual, verbal, emotional or economic. Harm that leaves no mark counts too.",
+    "document": "Domestic Violence FAQ",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "గృహ హింస రూపాలు",
+      "question": "వీటిలో ఏది గృహ హింస కావచ్చు?",
+      "options": [
+        "శారీరక హింస మాత్రమే",
+        "శారీరక, లైంగిక, మానసిక లేదా ఆర్థిక హింస",
+        "మాటలతో వేధించడం మాత్రమే"
+      ],
+      "feedback": "గృహ హింస శారీరకంగా, లైంగికంగా, మాటలతో, మానసికంగా లేదా ఆర్థికంగా ఉండవచ్చు. పైకి కనిపించని హాని కూడా హింసే."
+    }
+  },
+  {
+    "id": 102,
+    "topic": "Home and marriage",
+    "title": "Asking for protection",
+    "question": "Where can an application under the Domestic Violence Act be filed?",
+    "options": [
+      "In a Magistrate's court",
+      "At a bank",
+      "At a post office"
+    ],
+    "correctAnswer": "In a Magistrate's court",
+    "feedback": "The application goes to a Magistrate's court where the person lives or works. One Stop Centres (Sakhi) and legal aid services can offer support.",
+    "document": "Domestic Violence FAQ",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "రక్షణ కోరడం",
+      "question": "గృహ హింస చట్టం కింద దరఖాస్తు ఎక్కడ చేయవచ్చు?",
+      "options": [
+        "మేజిస్ట్రేట్ కోర్టులో",
+        "బ్యాంకులో",
+        "పోస్టాఫీసులో"
+      ],
+      "feedback": "నివసించే లేదా పనిచేసే చోట ఉన్న మేజిస్ట్రేట్ కోర్టులో దరఖాస్తు చేయాలి. వన్ స్టాప్ సెంటర్లు (సఖి), న్యాయ సహాయ సేవలు తోడ్పడతాయి."
+    }
+  },
+  {
+    "id": 103,
+    "topic": "Home and marriage",
+    "title": "What the dowry law covers",
+    "question": "Which of these does the Dowry Prohibition Act prohibit?",
+    "options": [
+      "Only written demands for dowry",
+      "Only dowry paid in cash",
+      "Giving, taking or demanding dowry"
+    ],
+    "correctAnswer": "Giving, taking or demanding dowry",
+    "feedback": "The Act prohibits giving, taking and demanding dowry, directly or indirectly. Dowry can be cash, jewellery, property, vehicles or other valuables.",
+    "document": "Dowry FAQ",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "వరకట్న చట్టం పరిధి",
+      "question": "వరకట్న నిషేధ చట్టం వీటిలో దేన్ని నిషేధిస్తుంది?",
+      "options": [
+        "రాతపూర్వకంగా వరకట్నం అడగడం మాత్రమే",
+        "డబ్బు రూపంలో ఇచ్చే వరకట్నం మాత్రమే",
+        "వరకట్నం ఇవ్వడం, తీసుకోవడం లేదా అడగడం"
+      ],
+      "feedback": "నేరుగా లేదా పరోక్షంగా వరకట్నం ఇవ్వడం, తీసుకోవడం, అడగడం ఈ చట్టం ప్రకారం నిషేధం. వరకట్నం డబ్బు, నగలు, ఆస్తి, వాహనాలు లేదా ఇతర విలువైన వస్తువులు కావచ్చు."
+    }
+  },
+  {
+    "id": 104,
+    "topic": "Home and marriage",
+    "title": "Help with dowry-related violence",
+    "question": "Who can be approached under the Domestic Violence Act?",
+    "options": [
+      "A bank manager",
+      "A Protection Officer",
+      "A travel agent"
+    ],
+    "correctAnswer": "A Protection Officer",
+    "feedback": "A Protection Officer can be approached under the Act. The police, a Magistrate and the women's helpline are other places to turn.",
+    "document": "Dowry FAQ",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "వరకట్న హింస విషయంలో సహాయం",
+      "question": "గృహ హింస చట్టం కింద ఎవరిని సంప్రదించవచ్చు?",
+      "options": [
+        "బ్యాంకు మేనేజర్",
+        "ప్రొటెక్షన్ ఆఫీసర్",
+        "ట్రావెల్ ఏజెంట్"
+      ],
+      "feedback": "ఈ చట్టం కింద ప్రొటెక్షన్ ఆఫీసర్‌ను సంప్రదించవచ్చు. పోలీసులు, మేజిస్ట్రేట్, మహిళా హెల్ప్‌లైన్ సహాయం కూడా కోరవచ్చు."
+    }
+  },
+  {
+    "id": 105,
+    "topic": "Home and marriage",
+    "title": "Desertion and divorce",
+    "question": "Under the Hindu Marriage Act, how long must desertion continue to be a ground for divorce?",
+    "options": [
+      "6 months",
+      "1 year",
+      "2 years"
+    ],
+    "correctAnswer": "2 years",
+    "feedback": "Desertion without reasonable cause for two years in a row can be a ground for divorce. Legal aid clinics can explain the options.",
+    "document": "Abandonment of Woman by Husband FAQs",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "పరిత్యాగం, విడాకులు",
+      "question": "హిందూ వివాహ చట్టం కింద విడాకులకు కారణం కావాలంటే పరిత్యాగం ఎంతకాలం కొనసాగాలి?",
+      "options": [
+        "6 నెలలు",
+        "1 సంవత్సరం",
+        "2 సంవత్సరాలు"
+      ],
+      "feedback": "సరైన కారణం లేకుండా వరుసగా రెండేళ్లు వదిలివేయడం విడాకులకు కారణం కావచ్చు. న్యాయ సహాయ కేంద్రాలు మీకున్న మార్గాలను వివరించగలవు."
+    }
+  },
+  {
+    "id": 106,
+    "topic": "Home and marriage",
+    "title": "Custody of children",
+    "question": "What comes first in decisions about a child's custody?",
+    "options": [
+      "The child's welfare",
+      "The parents' income",
+      "The relatives' wishes"
+    ],
+    "correctAnswer": "The child's welfare",
+    "feedback": "The child's welfare and best interests come first.",
+    "document": "Abandonment of Woman by Husband FAQs",
+    "te": {
+      "topic": "ఇల్లు, పెళ్లి",
+      "title": "పిల్లల సంరక్షణ",
+      "question": "పిల్లల సంరక్షణ నిర్ణయాల్లో దేనికి మొదటి స్థానం?",
+      "options": [
+        "పిల్లల సంక్షేమం",
+        "తల్లిదండ్రుల ఆదాయం",
+        "బంధువుల కోరికలు"
+      ],
+      "feedback": "పిల్లల సంక్షేమం, మేలుకే మొదటి స్థానం."
+    }
+  },
+  {
+    "id": 107,
+    "topic": "Children and girls",
+    "title": "Who POCSO protects",
+    "question": "The POCSO Act protects children under what age?",
+    "options": [
+      "14",
+      "16",
+      "18"
+    ],
+    "correctAnswer": "18",
+    "feedback": "POCSO protects everyone under 18. Abuse is never the child's fault.",
+    "document": "Child Sexual Abuse FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "POCSO ఎవరిని రక్షిస్తుంది",
+      "question": "POCSO చట్టం ఎన్ని ఏళ్లలోపు పిల్లలను రక్షిస్తుంది?",
+      "options": [
+        "14",
+        "16",
+        "18"
+      ],
+      "feedback": "18 ఏళ్లలోపు వారందరినీ POCSO రక్షిస్తుంది. వేధింపులకు తప్పు ఎప్పుడూ పిల్లలది కాదు."
+    }
+  },
+  {
+    "id": 108,
+    "topic": "Children and girls",
+    "title": "Help for a child",
+    "question": "Which number reaches Childline?",
+    "options": [
+      "1098",
+      "1930",
+      "100"
+    ],
+    "correctAnswer": "1098",
+    "feedback": "Childline is 1098. 1930 is the cyber crime helpline and 100 is the police.",
+    "document": "Child Sexual Abuse FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "పిల్లలకు సహాయం",
+      "question": "చైల్డ్‌లైన్ నంబర్ ఏది?",
+      "options": [
+        "1098",
+        "1930",
+        "100"
+      ],
+      "feedback": "చైల్డ్‌లైన్ నంబర్ 1098. 1930 సైబర్ క్రైమ్ హెల్ప్‌లైన్, 100 పోలీసుల నంబర్."
+    }
+  },
+  {
+    "id": 109,
+    "topic": "Children and girls",
+    "title": "Legal age of marriage",
+    "question": "What is the legal age of marriage for girls?",
+    "options": [
+      "16",
+      "18",
+      "20"
+    ],
+    "correctAnswer": "18",
+    "feedback": "The legal age is 18 for girls and 21 for boys.",
+    "document": "Child Marriage FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "పెళ్లికి చట్టబద్ధ వయసు",
+      "question": "అమ్మాయిల పెళ్లికి చట్టబద్ధమైన వయసు ఎంత?",
+      "options": [
+        "16",
+        "18",
+        "20"
+      ],
+      "feedback": "చట్టబద్ధమైన వయసు అమ్మాయిలకు 18, అబ్బాయిలకు 21 ఏళ్లు."
+    }
+  },
+  {
+    "id": 110,
+    "topic": "Children and girls",
+    "title": "Reporting a child marriage",
+    "question": "Who can a child marriage be reported to?",
+    "options": [
+      "A Child Marriage Prohibition Officer",
+      "A bank manager",
+      "A bus conductor"
+    ],
+    "correctAnswer": "A Child Marriage Prohibition Officer",
+    "feedback": "It can be reported to a Child Marriage Prohibition Officer, the local police or Childline on 1098.",
+    "document": "Child Marriage FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "బాల్య వివాహం గురించి తెలియజేయడం",
+      "question": "బాల్య వివాహం గురించి ఎవరికి తెలియజేయవచ్చు?",
+      "options": [
+        "బాల్య వివాహ నిషేధ అధికారికి",
+        "బ్యాంకు మేనేజర్‌కు",
+        "బస్ కండక్టర్‌కు"
+      ],
+      "feedback": "బాల్య వివాహ నిషేధ అధికారికి, స్థానిక పోలీసులకు లేదా 1098లో చైల్డ్‌లైన్‌కు తెలియజేయవచ్చు."
+    }
+  },
+  {
+    "id": 111,
+    "topic": "Children and girls",
+    "title": "What the PCPNDT Act stops",
+    "question": "What does the PCPNDT Act prohibit?",
+    "options": [
+      "Medical check-ups in pregnancy",
+      "Finding out the sex of a fetus",
+      "Registering a clinic"
+    ],
+    "correctAnswer": "Finding out the sex of a fetus",
+    "feedback": "The Act prohibits finding out the sex of a fetus and sex selection. An ultrasound that is medically needed is allowed.",
+    "document": "PCPNDT FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "PCPNDT చట్టం దేన్ని ఆపుతుంది",
+      "question": "PCPNDT చట్టం దేన్ని నిషేధిస్తుంది?",
+      "options": [
+        "గర్భధారణలో వైద్య పరీక్షలు",
+        "గర్భంలోని శిశువు లింగ నిర్ధారణ",
+        "క్లినిక్ నమోదు"
+      ],
+      "feedback": "గర్భంలోని శిశువు లింగాన్ని నిర్ధారించడం, లింగ ఎంపిక ఈ చట్టం ప్రకారం నిషేధం. వైద్యపరంగా అవసరమైన అల్ట్రాసౌండ్‌కు అనుమతి ఉంది."
+    }
+  },
+  {
+    "id": 112,
+    "topic": "Children and girls",
+    "title": "Ultrasound rules",
+    "question": "Who may carry out an ultrasound during pregnancy?",
+    "options": [
+      "Anyone who owns a machine",
+      "A pharmacy worker",
+      "A registered medical practitioner"
+    ],
+    "correctAnswer": "A registered medical practitioner",
+    "feedback": "Only registered medical practitioners may do it, when there is a medical need. They must keep Form F records.",
+    "document": "PCPNDT FAQs",
+    "te": {
+      "topic": "పిల్లలు, అమ్మాయిలు",
+      "title": "అల్ట్రాసౌండ్ నియమాలు",
+      "question": "గర్భధారణలో అల్ట్రాసౌండ్ ఎవరు చేయవచ్చు?",
+      "options": [
+        "యంత్రం ఉన్న ఎవరైనా",
+        "మందుల దుకాణం ఉద్యోగి",
+        "నమోదిత వైద్యులు"
+      ],
+      "feedback": "వైద్యపరంగా అవసరమైనప్పుడు నమోదిత వైద్యులు మాత్రమే చేయాలి. వారు ఫారం F రికార్డులు ఉంచాలి."
+    }
+  },
+  {
+    "id": 113,
+    "topic": "Staying safe",
+    "title": "Where stalking happens",
+    "question": "Where can stalking happen?",
+    "options": [
+      "Only in person",
+      "Only online",
+      "In person or online"
+    ],
+    "correctAnswer": "In person or online",
+    "feedback": "Stalking can happen in person, online or by watching someone's movements. What matters is that the attention is repeated and unwanted.",
+    "document": "Stalking FAQ",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "స్టాకింగ్ ఎక్కడ జరుగుతుంది",
+      "question": "స్టాకింగ్ ఎక్కడ జరగవచ్చు?",
+      "options": [
+        "నేరుగా మాత్రమే",
+        "ఆన్‌లైన్‌లో మాత్రమే",
+        "నేరుగా లేదా ఆన్‌లైన్‌లో"
+      ],
+      "feedback": "స్టాకింగ్ నేరుగా, ఆన్‌లైన్‌లో లేదా కదలికలను గమనించడం ద్వారా జరగవచ్చు. ఇష్టం లేకపోయినా పదేపదే వెంటపడటమే ఇందులో ముఖ్యమైన విషయం."
+    }
+  },
+  {
+    "id": 114,
+    "topic": "Staying safe",
+    "title": "Keeping a record",
+    "question": "What is useful to write down about each incident?",
+    "options": [
+      "The date, time and details",
+      "Only the day of the week",
+      "Only the weather"
+    ],
+    "correctAnswer": "The date, time and details",
+    "feedback": "Dates, times and details make a clear record. Saved messages help too, and so can telling people you trust.",
+    "document": "Stalking FAQ",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "వివరాలు రాసుకోవడం",
+      "question": "ప్రతి సంఘటన గురించి ఏమి రాసుకోవడం ఉపయోగకరం?",
+      "options": [
+        "తేదీ, సమయం, వివరాలు",
+        "వారం పేరు మాత్రమే",
+        "వాతావరణం మాత్రమే"
+      ],
+      "feedback": "తేదీలు, సమయాలు, వివరాలతో స్పష్టమైన రికార్డు ఉంటుంది. దాచుకున్న సందేశాలు, నమ్మకమైన వారికి చెప్పడం కూడా సహాయపడతాయి."
+    }
+  },
+  {
+    "id": 115,
+    "topic": "Staying safe",
+    "title": "Cyber crime helpline",
+    "question": "Which number is the cyber crime helpline?",
+    "options": [
+      "1098",
+      "1930",
+      "100"
+    ],
+    "correctAnswer": "1930",
+    "feedback": "The cyber crime helpline is 1930. Reports can also be made at cybercrime.gov.in or a local police station.",
+    "document": "Cyber Abuse FAQs",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "సైబర్ క్రైమ్ హెల్ప్‌లైన్",
+      "question": "సైబర్ క్రైమ్ హెల్ప్‌లైన్ నంబర్ ఏది?",
+      "options": [
+        "1098",
+        "1930",
+        "100"
+      ],
+      "feedback": "సైబర్ క్రైమ్ హెల్ప్‌లైన్ 1930. cybercrime.gov.in లో లేదా స్థానిక పోలీస్ స్టేషన్‌లో కూడా ఫిర్యాదు చేయవచ్చు."
+    }
+  },
+  {
+    "id": 116,
+    "topic": "Staying safe",
+    "title": "Evidence of online abuse",
+    "question": "Which step helps keep evidence of online abuse?",
+    "options": [
+      "Taking screenshots",
+      "Deleting the messages",
+      "Changing the phone's wallpaper"
+    ],
+    "correctAnswer": "Taking screenshots",
+    "feedback": "Screenshots, web links and times all help. Do not delete the evidence.",
+    "document": "Cyber Abuse FAQs",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "ఆన్‌లైన్ వేధింపుల ఆధారాలు",
+      "question": "ఆన్‌లైన్ వేధింపుల ఆధారాలు దాచుకోవడానికి ఏది సహాయపడుతుంది?",
+      "options": [
+        "స్క్రీన్‌షాట్‌లు తీయడం",
+        "సందేశాలను తొలగించడం",
+        "ఫోన్ వాల్‌పేపర్ మార్చడం"
+      ],
+      "feedback": "స్క్రీన్‌షాట్‌లు, వెబ్ లింకులు, సమయాలు సహాయపడతాయి. ఆధారాలను తొలగించకండి."
+    }
+  },
+  {
+    "id": 117,
+    "topic": "Staying safe",
+    "title": "Who trafficking affects",
+    "question": "Who can be a victim of trafficking?",
+    "options": [
+      "Only children",
+      "A person of any age or gender",
+      "Only people from other countries"
+    ],
+    "correctAnswer": "A person of any age or gender",
+    "feedback": "Trafficking can happen to people of any age, gender or nationality. The blame lies with those who exploit them.",
+    "document": "Trafficking of Women and Children FAQs",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "అక్రమ రవాణా ఎవరికి జరుగుతుంది",
+      "question": "అక్రమ రవాణా బాధితులు ఎవరు కావచ్చు?",
+      "options": [
+        "పిల్లలు మాత్రమే",
+        "ఏ వయసు, లింగానికి చెందినవారైనా",
+        "ఇతర దేశాల వారు మాత్రమే"
+      ],
+      "feedback": "ఏ వయసు, లింగం, దేశానికి చెందిన వారికైనా ఇది జరగవచ్చు. తప్పు దోపిడీ చేసేవారిదే."
+    }
+  },
+  {
+    "id": 118,
+    "topic": "Staying safe",
+    "title": "How traffickers keep control",
+    "question": "Which of these can traffickers use to control people?",
+    "options": [
+      "Only locked doors",
+      "Only physical force",
+      "Threats, debt or isolation"
+    ],
+    "correctAnswer": "Threats, debt or isolation",
+    "feedback": "Control is not always visible. Threats, debt and isolation are common methods. If you suspect trafficking, contact the local police.",
+    "document": "Trafficking of Women and Children FAQs",
+    "te": {
+      "topic": "సురక్షితంగా ఉండటం",
+      "title": "అదుపులో ఉంచే పద్ధతులు",
+      "question": "అక్రమ రవాణా చేసేవారు మనుషులను అదుపులో ఉంచడానికి ఏవి వాడవచ్చు?",
+      "options": [
+        "తాళం వేసిన తలుపులు మాత్రమే",
+        "శారీరక బలం మాత్రమే",
+        "బెదిరింపులు, అప్పు లేదా ఒంటరిని చేయడం"
+      ],
+      "feedback": "అదుపు ఎప్పుడూ పైకి కనిపించదు. బెదిరింపులు, అప్పు, ఒంటరిని చేయడం తరచుగా వాడే పద్ధతులు. అనుమానం ఉంటే స్థానిక పోలీసులను సంప్రదించండి."
+    }
+  },
+  {
+    "id": 119,
+    "topic": "Rights and reporting",
+    "title": "Complaints at work",
+    "question": "Which group in a workplace receives sexual harassment complaints?",
+    "options": [
+      "Internal Committee",
+      "Sales team",
+      "Canteen committee"
+    ],
+    "correctAnswer": "Internal Committee",
+    "feedback": "The 2013 law requires an Internal Committee, earlier called the Internal Complaints Committee (ICC). It also protects people who complain from retaliation.",
+    "document": "Harassment at Workplace FAQs",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "పనిచేసే చోట ఫిర్యాదులు",
+      "question": "పనిచేసే చోట లైంగిక వేధింపుల ఫిర్యాదులను ఎవరు స్వీకరిస్తారు?",
+      "options": [
+        "అంతర్గత కమిటీ",
+        "అమ్మకాల బృందం",
+        "క్యాంటీన్ కమిటీ"
+      ],
+      "feedback": "2013 చట్టం ప్రకారం అంతర్గత కమిటీ ఉండాలి, దీన్ని ఇంతకు ముందు అంతర్గత ఫిర్యాదుల కమిటీ (ICC) అనేవారు. ఫిర్యాదు చేసినవారిపై ప్రతీకారం నుంచి కూడా ఈ చట్టం రక్షిస్తుంది."
+    }
+  },
+  {
+    "id": 120,
+    "topic": "Rights and reporting",
+    "title": "What employers must do",
+    "question": "Which of these is an employer's duty?",
+    "options": [
+      "Asking people not to complain",
+      "Providing a safe place to work",
+      "Sharing complaints with all staff"
+    ],
+    "correctAnswer": "Providing a safe place to work",
+    "feedback": "Employers must provide a safe workplace, form an Internal Committee, display their policies and train employees. Complaints should stay confidential.",
+    "document": "Harassment at Workplace FAQs",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "యజమానుల బాధ్యత",
+      "question": "వీటిలో యజమాని బాధ్యత ఏది?",
+      "options": [
+        "ఫిర్యాదు చేయవద్దని చెప్పడం",
+        "సురక్షితమైన పని ప్రదేశం కల్పించడం",
+        "ఫిర్యాదులను ఉద్యోగులందరికీ చెప్పడం"
+      ],
+      "feedback": "యజమానులు సురక్షితమైన పని ప్రదేశం కల్పించాలి, అంతర్గత కమిటీ ఏర్పాటు చేయాలి, నియమాలను ప్రదర్శించాలి, ఉద్యోగులకు శిక్షణ ఇవ్వాలి. ఫిర్యాదులు గోప్యంగా ఉండాలి."
+    }
+  },
+  {
+    "id": 121,
+    "topic": "Rights and reporting",
+    "title": "Who can file an FIR",
+    "question": "Who can file an FIR?",
+    "options": [
+      "Only the victim",
+      "Only a lawyer",
+      "The victim, a witness or anyone who knows of the crime"
+    ],
+    "correctAnswer": "The victim, a witness or anyone who knows of the crime",
+    "feedback": "A victim, a witness or anyone who knows about the crime can file an FIR. Police can also file one from what they know.",
+    "document": "Process of Filing an FIR",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "FIR ఎవరు నమోదు చేయవచ్చు",
+      "question": "FIR ఎవరు నమోదు చేయవచ్చు?",
+      "options": [
+        "బాధితులు మాత్రమే",
+        "న్యాయవాది మాత్రమే",
+        "బాధితులు, సాక్షి లేదా నేరం గురించి తెలిసిన ఎవరైనా"
+      ],
+      "feedback": "బాధితులు, సాక్షి లేదా నేరం గురించి తెలిసిన ఎవరైనా FIR నమోదు చేయవచ్చు. పోలీసులు కూడా తమకు తెలిసిన సమాచారంతో నమోదు చేయవచ్చు."
+    }
+  },
+  {
+    "id": 122,
+    "topic": "Rights and reporting",
+    "title": "Your copy of the FIR",
+    "question": "How much does the complainant pay for a copy of the FIR?",
+    "options": [
+      "Nothing, it is free",
+      "₹100",
+      "₹500"
+    ],
+    "correctAnswer": "Nothing, it is free",
+    "feedback": "The person who files the FIR gets a copy free of cost.",
+    "document": "Process of Filing an FIR",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "మీ FIR కాపీ",
+      "question": "ఫిర్యాదు చేసినవారు FIR కాపీకి ఎంత చెల్లించాలి?",
+      "options": [
+        "ఏమీ లేదు, ఉచితం",
+        "₹100",
+        "₹500"
+      ],
+      "feedback": "FIR నమోదు చేసినవారికి ఉచితంగా ఒక కాపీ ఇస్తారు."
+    }
+  },
+  {
+    "id": 123,
+    "topic": "Rights and reporting",
+    "title": "Ancestral property",
+    "question": "What share do women have in ancestral property, compared with their brothers?",
+    "options": [
+      "Half as much",
+      "An equal share",
+      "No share"
+    ],
+    "correctAnswer": "An equal share",
+    "feedback": "Women have an equal share with their brothers. The guide points to the Hindu Succession Act, 1956, amended in 2005.",
+    "document": "Property Rights of Women in Andhra Pradesh",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "పూర్వీకుల ఆస్తి",
+      "question": "సోదరులతో పోలిస్తే పూర్వీకుల ఆస్తిలో మహిళల వాటా ఎంత?",
+      "options": [
+        "సగం",
+        "సమాన వాటా",
+        "వాటా లేదు"
+      ],
+      "feedback": "సోదరులతో సమానంగా మహిళలకు వాటా ఉంది. 2005లో సవరించిన హిందూ వారసత్వ చట్టం, 1956ను ఈ మార్గదర్శి ప్రస్తావిస్తుంది."
+    }
+  },
+  {
+    "id": 124,
+    "topic": "Rights and reporting",
+    "title": "Stridhan",
+    "question": "Who does stridhan belong to?",
+    "options": [
+      "The husband",
+      "The husband's parents",
+      "The woman"
+    ],
+    "correctAnswer": "The woman",
+    "feedback": "Stridhan is the woman's exclusive property. District Legal Services Authorities offer legal help, and legal aid is free for women.",
+    "document": "Property Rights of Women in Andhra Pradesh",
+    "te": {
+      "topic": "హక్కులు, ఫిర్యాదులు",
+      "title": "స్త్రీధనం",
+      "question": "స్త్రీధనం ఎవరికి చెందుతుంది?",
+      "options": [
+        "భర్తకు",
+        "భర్త తల్లిదండ్రులకు",
+        "ఆ మహిళకు"
+      ],
+      "feedback": "స్త్రీధనం పూర్తిగా ఆ మహిళ సొంత ఆస్తి. జిల్లా న్యాయ సేవల ప్రాధికార సంస్థలు న్యాయ సహాయం అందిస్తాయి. మహిళలకు న్యాయ సహాయం ఉచితం."
+    }
+  }
+]
