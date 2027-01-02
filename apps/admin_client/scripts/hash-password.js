@@ -1,22 +1,7 @@
-// scripts/hash-password.js
 import bcrypt from 'bcrypt';
 
-// ---- SET YOUR DESIRED PASSWORD HERE ----
-const password = '123'; // Replace '123' with your actual desired admin password
-// ---------------------------------------
+// Replace '123' with the admin password you want, and do not commit it.
+const password = '123';
 
-const saltRounds = 10; // Standard number of salt rounds
-
-if (!password) {
-  console.error('Error: Please set the password variable in the script.');
-  process.exit(1);
-}
-
-bcrypt.hash(password, saltRounds, (err, hash) => {
-  if (err) {
-    console.error('Error hashing password:', err);
-    process.exit(1);
-  }
-  console.log('BCrypt Hash:', hash);
-  console.log('\nCopy this hash into your .env.local file as ADMIN_PASSWORD_HASH');
-});
+console.log('BCrypt Hash:', await bcrypt.hash(password, 10));
+console.log('\nCopy this hash into your .env.local file as ADMIN_PASSWORD_HASH');
