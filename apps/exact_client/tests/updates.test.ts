@@ -5,7 +5,7 @@ import type { Content } from "../updates"
 // What GET /content answers, in full.
 const download = (): Content => ({
   schema: 1,
-  version: 2000000000,
+  version: 2_000_000_000,
   quizzes: [
     {
       id: 1,
@@ -39,11 +39,11 @@ const download = (): Content => ({
   ],
 })
 
-const invalid: [string, string, (d: Content) => void][] = [
+const invalid: Array<[string, string, (d: Content) => void]> = [
   ["another schema", "E_SCHEMA", d => { d.schema = 2 }],
-  ["a fractional version", "E_VERSION", d => { d.version = 2000000000.5 }],
-  ["the version the app has", "E_OLD", d => { d.version = 1999999999 }],
-  ["an older version", "E_OLD", d => { d.version = 1999999998 }],
+  ["a fractional version", "E_VERSION", d => { d.version = 2_000_000_000.5 }],
+  ["the version the app has", "E_OLD", d => { d.version = 1_999_999_999 }],
+  ["an older version", "E_OLD", d => { d.version = 1_999_999_998 }],
   ["no quizzes", "E_EMPTY", d => { d.quizzes = [] }],
   ["no resources", "E_EMPTY", d => { d.resources = [] }],
   ["65 resources", "E_COUNT", d => { d.resources = Array.from({ length: 65 }, (_, i) => ({ ...d.resources[0], id: `${i}` })) }],
@@ -69,7 +69,7 @@ const invalid: [string, string, (d: Content) => void][] = [
 
 describe("a download", () => {
   test("passes whole when every part is valid", () => {
-    expect(review(download(), 1999999999)).toEqual(download())
+    expect(review(download(), 1_999_999_999)).toEqual(download())
   })
 
   test.each(invalid)("with %s is refused with %s", (_, code, spoil) => {
@@ -77,7 +77,7 @@ describe("a download", () => {
     spoil(spoiled)
     let got = "accepted"
     try {
-      review(spoiled, 1999999999)
+      review(spoiled, 1_999_999_999)
     } catch (error) {
       got = (error as { code: string }).code
     }
@@ -86,7 +86,7 @@ describe("a download", () => {
 })
 
 test("only HTTPS, or this computer, can serve content", () => {
-  const allowed: [string, boolean][] = [
+  const allowed: Array<[string, boolean]> = [
     ["https://content.example/api", true],
     ["http://127.0.0.1:3002", true],
     ["http://localhost:3002", true],

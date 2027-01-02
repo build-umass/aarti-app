@@ -3,17 +3,18 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { createApp } from './app';
-import { ContentVersion, IContentVersion } from './models/ContentVersion';
+import type { IContentVersion } from './models/ContentVersion';
+import { ContentVersion } from './models/ContentVersion';
 import { QuizItem } from './models/QuizItem';
 import { Resource } from './models/Resource';
 
 // MongoDB is the only part replaced. The fakes answer whole documents and ignore
 // the filter of find, so a draft must not pass even when the query lets it through.
 const dates = { createdAt: new Date('2026-12-01'), updatedAt: new Date('2026-12-02') };
-type Answer = { version: number; resources: unknown[] };
+type Answer = { version: number; resources: Array<unknown> };
 
-let resources: object[];
-let quizzes: object[];
+let resources: Array<object>;
+let quizzes: Array<object>;
 let saved: IContentVersion | null;
 let url: string;
 let close: () => void;
@@ -30,7 +31,7 @@ beforeEach(async () => {
     { id: 2, topic: 'Health', title: 'Broken', question: 'Which one?', options: ['One', 'Two'], correctAnswer: 'Three', feedback: 'None.', ...dates },
   ];
   saved = null;
-  const find = (model: typeof Resource | typeof QuizItem, stored: () => object[]) =>
+  const find = (model: typeof Resource | typeof QuizItem, stored: () => Array<object>) =>
     mock.method(model as typeof Resource, 'find', () => ({ sort: async () => stored().map((item) => new model(item)) }));
   find(Resource, () => resources);
   find(QuizItem, () => quizzes);

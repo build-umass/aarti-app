@@ -1,12 +1,14 @@
 import { answerPrompt, checkedAnswer } from "./rag"
-import { findPassage, isUrgent, type Passage } from "./search"
+import { findPassage, isUrgent } from './search';
+import type { Passage } from './search';
 import { checkPin, makePin } from "./privacy"
-import { allowedServer, review, type Content, type Quiz, type QuizText, type Resource, type ResourceText } from "./updates"
+import { allowedServer, review } from './updates';
+import type { Content, Quiz, QuizText, Resource, ResourceText } from './updates';
 
 /** The exact record of updates.contract. */
 type LearningContent = Content & {
-  quizzes: (Quiz & { document: string; te: QuizText | null })[]
-  resources: (Resource & { topic: string; document: string; te: (ResourceText & { topic: string }) | null })[]
+  quizzes: Array<Quiz & { document: string; te: QuizText | null }>
+  resources: Array<Resource & { topic: string; document: string; te: (ResourceText & { topic: string }) | null }>
 }
 
 export { answerPrompt, checkedAnswer, checkPin, makePin }

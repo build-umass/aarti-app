@@ -1,5 +1,5 @@
-import { createHmac, timingSafeEqual } from 'crypto';
-import { NextFunction, Request, Response } from 'express';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { NextFunction, Request, Response } from 'express';
 
 /** Whether a token is one that admin_client/lib/auth.ts signed for an admin and that has not expired. */
 export function isAdminToken(token: string, secret: string) {

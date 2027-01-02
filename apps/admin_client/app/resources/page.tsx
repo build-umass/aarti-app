@@ -10,7 +10,8 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useContent, type Content } from '@/hooks/use-content';
+import { useContent } from '@/hooks/use-content';
+import type { Content } from '@/hooks/use-content';
 import { toastError, toastSuccess } from '@/hooks/use-toast';
 import { callApi, Refusal } from '@/lib/api';
 import type { Resource } from '../../../../types';
@@ -167,7 +168,7 @@ export default function ResourcesPage() {
               <summary className="font-medium cursor-pointer">View Content</summary>
               <div className="mt-2 p-2 bg-secondary rounded-md max-h-[200px] overflow-y-auto">
                 <p className="whitespace-pre-wrap text-xs">
-                  {resource.content.substring(0, 500)}
+                  {resource.content.slice(0, 500)}
                   {resource.content.length > 500 ? '...' : ''}
                 </p>
               </div>

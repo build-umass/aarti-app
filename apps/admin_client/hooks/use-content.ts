@@ -31,7 +31,7 @@ export function useContent<Draft extends Fields>({
   clean?: (draft: Draft) => Draft;
 }) {
   const label = noun[0].toUpperCase() + noun.slice(1);
-  const [items, setItems] = useState<Stored<Draft>[]>([]);
+  const [items, setItems] = useState<Array<Stored<Draft>>>([]);
   const [loading, setLoading] = useState(true);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [draft, setDraft] = useState(blank);

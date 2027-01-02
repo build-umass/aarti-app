@@ -39,8 +39,8 @@ export default function SignInForm() {
         console.error("[SignInForm] Login failed:", data.message);
         setError(data.message || 'Invalid password or login error.');
       }
-    } catch (err) {
-      console.error('[SignInForm] Network or other error during login:', err);
+    } catch (error_) {
+      console.error('[SignInForm] Network or other error during login:', error_);
       setError('An network error occurred. Please try again.');
     } finally {
       setIsLoading(false);

@@ -1,9 +1,11 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import multer from 'multer';
 import * as services from './services';
 import { pdfText } from './pdf';
-import { QuizItem, QuizItemInput } from './models/QuizItem';
-import { Resource, ResourceInput } from './models/Resource';
+import type { QuizItemInput } from './models/QuizItem';
+import { QuizItem } from './models/QuizItem';
+import type { ResourceInput } from './models/Resource';
+import { Resource } from './models/Resource';
 
 type Handler = (req: Request, res: Response) => Promise<void>;
 
@@ -25,7 +27,7 @@ const one = (task: string, missing: string, find: (req: Request) => PromiseLike<
     else res.status(404).json({ error: missing });
   });
 
-const byId = (req: Request) => ({ id: parseInt(req.params.id as string) });
+const byId = (req: Request) => ({ id: Number.parseInt(req.params.id as string) });
 
 // Only these fields of a request reach the database.
 function quizFields(req: Request): Omit<QuizItemInput, 'id'> {

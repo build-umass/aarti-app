@@ -1,7 +1,8 @@
 import type { Model } from 'mongoose';
 import { QuizItem } from './models/QuizItem';
 import { Resource } from './models/Resource';
-import { ContentVersion, IContentVersion } from './models/ContentVersion';
+import type { IContentVersion } from './models/ContentVersion';
+import { ContentVersion } from './models/ContentVersion';
 import { SCHEMA, contentHash, publicContent } from './content';
 
 type Numbered = { id: number };

@@ -1,23 +1,23 @@
-export type QuizText = { topic: string; title: string; question: string; options: string[]; feedback: string }
+export type QuizText = { topic: string; title: string; question: string; options: Array<string>; feedback: string }
 export type Quiz = {
   id: number
   topic: string
   title: string
   question: string
-  options: string[]
+  options: Array<string>
   correctAnswer: string
   feedback: string
   te?: QuizText | null
 }
 type Section = { header: string; content: string }
-export type ResourceText = { topic?: string; title: string; sections: Section[] }
+export type ResourceText = { topic?: string; title: string; sections: Array<Section> }
 export type Resource = ResourceText & { id: string; te?: ResourceText | null }
 // These types name the parts that review reads. app.ts adds the rest of updates.contract's record.
-export type Content = { schema: number; version: number; quizzes: Quiz[]; resources: Resource[] }
+export type Content = { schema: number; version: number; quizzes: Array<Quiz>; resources: Array<Resource> }
 
 const SCHEMA = 1
 // A browser keeps 64 KiB for one saved value, and the app is not told when a value is too long.
-const MAX_SAVED = 60000
+const MAX_SAVED = 60_000
 
 /** The server when the app may use it, or "" to turn updates off. */
 export function allowedServer(url: string): string {
@@ -34,7 +34,7 @@ function refuse(code: string, why: string): never {
   throw Object.assign(new Error(why), { code })
 }
 
-const DIGIT = "[0-9\\u0966-\\u096f\\u0c66-\\u0c6f\\uff10-\\uff19]"
+const DIGIT = String.raw`[0-9\u0966-\u096f\u0c66-\u0c6f\uff10-\uff19]`
 const PHONE = new RegExp(`${DIGIT}(?:[ \\t\\u00a0().\\-\\u2010-\\u2015]{0,3}${DIGIT}){6,}`)
 const YEARS = /\b(?:19|20)\d\d ?[-\u2010-\u2015] ?(?:19|20)\d\d\b/g
 const LINK = /https?:|www\.|tel:|sms:|mailto:/i
@@ -47,7 +47,7 @@ function checkTexts(value: unknown): void {
     if (value.length > 6000) refuse("E_TEXT", "A text is too long")
     if (HIDDEN.test(value)) refuse("E_TEXT", "A text has hidden characters")
     // Numbers to call ship with the app. A tampered one could endanger someone.
-    if (LINK.test(value) || PHONE.test(value.replace(YEARS, ""))) refuse("E_CONTACT", "A text has a phone number or a link")
+    if (LINK.test(value) || PHONE.test(value.replaceAll(YEARS, ""))) refuse("E_CONTACT", "A text has a phone number or a link")
   } else if (Array.isArray(value)) {
     value.forEach(checkTexts)
   } else if (value !== null && typeof value === "object") {
@@ -80,7 +80,7 @@ function checkResourceText({ title, sections }: ResourceText): void {
   }
 }
 
-function checkUnique(values: (string | number)[], what: string): void {
+function checkUnique(values: Array<string | number>, what: string): void {
   if (new Set(values).size !== values.length) refuse("E_DUPLICATE", `Two ${what} are the same`)
 }
 

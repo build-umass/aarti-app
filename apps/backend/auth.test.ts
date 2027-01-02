@@ -38,7 +38,7 @@ test('only a signed-in admin can change content or read drafts', async (t) => {
   ];
   for (const [method, path] of routes) assert.equal(await status(method, path), 401, `${method} ${path}`);
 
-  const cases: [string, string, number][] = [
+  const cases: Array<[string, string, number]> = [
     ['valid', token({ role: 'admin', exp: inAnHour }), 200],
     ['expired', token({ role: 'admin', exp: 1000 }), 401],
     ['another role', token({ role: 'editor', exp: inAnHour }), 401],

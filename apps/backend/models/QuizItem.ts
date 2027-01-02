@@ -1,11 +1,12 @@
-import mongoose, { Document, Schema } from 'mongoose';
+import type { Document} from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 
 export interface IQuizItem extends Document {
   id: number;
   topic: string;
   title: string;
   question: string;
-  options: string[];
+  options: Array<string>;
   correctAnswer: string;
   feedback: string;
 }
@@ -36,13 +37,13 @@ const quizItemSchema = new Schema<IQuizItem>(
     options: { 
       type: [String], 
       required: true,
-      validate: [(val: string[]) => val.length > 0, 'Quiz item must have at least one option'] 
+      validate: [(val: Array<string>) => val.length > 0, 'Quiz item must have at least one option'] 
     },
     correctAnswer: {
       type: String,
       required: true,
       validate: {
-        validator: function(this: unknown, v: string) {
+        validator(this: unknown, v: string) {
           return (this as IQuizItem).options.includes(v);
         },
         message: 'Correct answer must be one of the provided options'

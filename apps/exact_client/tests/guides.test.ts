@@ -6,12 +6,12 @@ const telugu = /[\u0C00-\u0C7F]/
 // People edit this file by hand. A repeated id hides a step, and a blank
 // translation or a missing source would ship unnoticed.
 test("every guide has unique ids, both languages and an https source for each step", () => {
-  const problems: string[] = []
+  const problems: Array<string> = []
   const words = (place: string, value: { en: string; te: string }) => {
     if (!value.en.trim() || telugu.test(value.en)) problems.push(`${place}: English`)
     if (!telugu.test(value.te)) problems.push(`${place}: Telugu`)
   }
-  const unique = (place: string, ids: string[]) => {
+  const unique = (place: string, ids: Array<string>) => {
     if (new Set(ids).size !== ids.length) problems.push(`${place}: repeated id`)
   }
   unique("guides", guides.map(g => g.id))

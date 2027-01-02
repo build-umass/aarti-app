@@ -1,4 +1,4 @@
-import http from 'http';
+import http from 'node:http';
 import { createApp } from './app';
 import { connectToDatabase } from './db';
 
@@ -14,12 +14,12 @@ async function startServer() {
     server.listen(PORT, () => {
       console.log('Aarti app backend listening on port', PORT);
     });
-  } catch (err) {
-    console.error('Failed to start server:', err);
+  } catch (error) {
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 }
 
-startServer().catch((err) => {
-  console.error('Error starting Aarti app backend:', err);
+startServer().catch((error) => {
+  console.error('Error starting Aarti app backend:', error);
 });

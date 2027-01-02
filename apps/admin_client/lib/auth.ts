@@ -1,6 +1,6 @@
 // lib/auth.ts
 import * as jose from 'jose';
-import { UserPayload } from './types'; // Import your type definition
+import type { UserPayload } from './types'; // Import your type definition
 
 const secret = process.env.JWT_SECRET;
 

@@ -6,11 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "start": "next start"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.6",
@@ -37,8 +33,6 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
-    "oxfmt": "^0.66.0",
-    "oxlint": "^1.81.0"
+    "@types/bcrypt": "^6.0.0"
   }
 }

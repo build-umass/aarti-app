@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { pdfText } from './pdf';
 
 /** A small PDF with one page for each list of lines. */
-function pdf(...pages: string[][]): Buffer {
+function pdf(...pages: Array<string>[]): Buffer {
   const objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
   const kids = pages.map((lines) => {
     const drawing = lines.map((line, i) => `BT /F1 12 Tf 72 ${700 - i * 20} Td (${line}) Tj ET`).join('\n');

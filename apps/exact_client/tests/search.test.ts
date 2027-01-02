@@ -8,7 +8,7 @@ const contents = data.map(document => document.content)
 const NOTHING = { found: false, title: "", text: "" }
 
 /** Each document, with questions and the words that the right passage starts with ("" = any section). */
-const ANSWERS: Record<string, [string, string][]> = {
+const ANSWERS: Record<string, Array<[string, string]>> = {
   "Trafficking of Women and Children FAQs": [
     ["What is human trafficking?", "Human trafficking is"],
     ["she was forced into prostitution, how can we help her", "If you suspect trafficking:"],

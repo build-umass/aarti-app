@@ -14,11 +14,11 @@ Give a clear, short answer in ${language}. If the passage does not answer the qu
 }
 
 /** Numbers, in Telugu digits too, and web addresses such as "cybercrime.gov.in". The numbers of a list are none. */
-const facts = (text: string): string[] =>
+const facts = (text: string): Array<string> =>
   text.toLowerCase()
-    .replace(/[\u0C66-\u0C6F]/g, digit => String(digit.charCodeAt(0) - 0x0C66))
-    .replace(/(\d),(?=\d)/g, "$1")
-    .replace(/^\s*\d{1,2}[.)]\s/gm, "")
+    .replaceAll(/[\u0C66-\u0C6F]/g, digit => String(digit.charCodeAt(0) - 0x0C_66))
+    .replaceAll(/(\d),(?=\d)/g, "$1")
+    .replaceAll(/^\s*\d{1,2}[.)]\s/gm, "")
     .match(/\d+|[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,})+/g) ?? []
 
 /**
@@ -27,5 +27,5 @@ const facts = (text: string): string[] =>
  */
 export function checkedAnswer(answer: string, question: string, passage: string): string {
   const known = new Set(facts(`${passage} ${question}`))
-  return facts(answer).every(fact => known.has(fact)) ? answer.replace(/\*\*/g, "").trim() : ""
+  return facts(answer).every(fact => known.has(fact)) ? answer.replaceAll('**', "").trim() : ""
 }

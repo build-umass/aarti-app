@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { createHash } from 'node:crypto';
 import type { IQuizItem } from './models/QuizItem';
 import type { IResource } from './models/Resource';
 
@@ -7,12 +7,12 @@ import type { IResource } from './models/Resource';
 // with apps/exact_client/updates.ts.
 export const SCHEMA = 1;
 const MAX_ITEMS = 64;
-const MAX_LENGTH = 60000;
+const MAX_LENGTH = 60_000;
 
 type StoredResource = Pick<IResource, 'id' | 'topic' | 'title' | 'content' | 'isPublished'>;
 type StoredQuiz = Pick<IQuizItem, 'id' | 'topic' | 'title' | 'question' | 'options' | 'correctAnswer' | 'feedback'>;
 
-const DIGIT = '[0-9\\u0966-\\u096f\\u0c66-\\u0c6f\\uff10-\\uff19]';
+const DIGIT = String.raw`[0-9\u0966-\u096f\u0c66-\u0c6f\uff10-\uff19]`;
 const PHONE = new RegExp(`${DIGIT}(?:[ \\t\\u00a0().\\-\\u2010-\\u2015]{0,3}${DIGIT}){6,}`);
 const YEARS = /\b(?:19|20)\d\d ?[-\u2010-\u2015] ?(?:19|20)\d\d\b/g;
 const LINK = /https?:|www\.|tel:|sms:|mailto:/i;
@@ -24,17 +24,17 @@ const fits = (text: string, max: number) =>
   text.length <= max &&
   !HIDDEN.test(text) &&
   !LINK.test(text) &&
-  !PHONE.test(text.replace(YEARS, ''));
+  !PHONE.test(text.replaceAll(YEARS, ''));
 
-const unique = (values: string[]) => new Set(values).size === values.length;
+const unique = (values: Array<string>) => new Set(values).size === values.length;
 
 // A line that starts with "## " opens a section. Text before the first one, or
 // all of it when there is none, has no header.
 function toSections(content: string) {
   const sections = [{ header: '', content: '' }];
-  for (const line of content.replace(/\r\n?/g, '\n').split('\n')) {
+  for (const line of content.replaceAll(/\r\n?/g, '\n').split('\n')) {
     if (line.startsWith('## ')) sections.push({ header: line.slice(3).trim(), content: '' });
-    else sections[sections.length - 1].content += `${line}\n`;
+    else sections.at(-1).content += `${line}\n`;
   }
   return sections
     .map(({ header, content: body }) => ({ header, content: body.trim() }))
@@ -71,7 +71,7 @@ function toQuiz({ id, topic, title, question, options, correctAnswer, feedback }
 }
 
 /** What the app may read: published resources and quizzes, without drafts or database fields. */
-export function publicContent(resources: StoredResource[], quizItems: StoredQuiz[]) {
+export function publicContent(resources: Array<StoredResource>, quizItems: Array<StoredQuiz>) {
   const leaveOut = (kind: string, id: number) => {
     console.warn(`GET /content leaves out ${kind} ${id}: the app would refuse it`);
     return [];

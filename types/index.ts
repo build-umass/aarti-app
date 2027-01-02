@@ -3,7 +3,7 @@ export interface QuizItem {
     topic: string;
     title: string;
     question: string;
-    options: string[];
+    options: Array<string>;
     correctAnswer: string;
     feedback: string;
 }

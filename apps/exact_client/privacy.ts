@@ -9,7 +9,7 @@
 // cheap phone waiting. The delays between wrong guesses, kept in Contract state,
 // slow a person at the screen.
 
-const ROUNDS = 10000
+const ROUNDS = 10_000
 const PIN = /^[0-9]{4,8}$/
 
 /** One 32-byte block of PBKDF2-HMAC-SHA-256 as hex. The password is ASCII and at most 64 characters. */

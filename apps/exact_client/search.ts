@@ -20,9 +20,9 @@ type Document = { title: string; content: string; te: string }
 type Section = { heading: string; counts: Map<string, number>; length: number }
 type Rule = {
   /** One phrase from every group must occur, in any order. */
-  all: string[][]
+  all: Array<string>[]
   /** Any of these phrases cancels the rule. */
-  not?: string[]
+  not?: Array<string>
 }
 type Topic = Rule & {
   /** Stems that a title must all contain for the rule to point at it. */
@@ -79,13 +79,13 @@ function stem(word: string): string {
 }
 
 /** Lower case words of Latin letters, digits and Telugu. Joiners vanish, other marks separate. */
-function words(text: string): string[] {
+function words(text: string): Array<string> {
   return text
     .toLowerCase()
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
-    .replace(/(\d),(?=\d)/g, "$1")
-    .replace(/['\u2019]s(?![a-z])/g, "")
-    .replace(/['\u2019]/g, "")
+    .replaceAll(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .replaceAll(/(\d),(?=\d)/g, "$1")
+    .replaceAll(/['\u2019]s(?![a-z])/g, "")
+    .replaceAll(/['\u2019]/g, "")
     .split(/[^a-z0-9\u0C00-\u0C7F]+/)
     .filter(word => word !== "")
 }
@@ -95,7 +95,7 @@ const ARTICLES = new Set(["a", "an", "the"])
 const STEMS = new Map<string, string>()
 
 /** The stems of the app's own words, each worked out once. A person's words are never kept. */
-function stems(text: string): string[] {
+function stems(text: string): Array<string> {
   return words(text).filter(word => !ARTICLES.has(word)).map(word => {
     let known = STEMS.get(word)
     if (known === undefined) {
@@ -107,11 +107,11 @@ function stems(text: string): string[] {
 }
 
 /** Phrases between bars, each as its stems with a space on both sides, to look for in a question's line. */
-function list(text: string): string[] {
+function list(text: string): Array<string> {
   return text.split("|").map(phrase => ` ${stems(phrase).join(" ")} `)
 }
 
-const matches = (line: string, phrases: string[]): boolean => phrases.some(phrase => line.includes(phrase))
+const matches = (line: string, phrases: Array<string>): boolean => phrases.some(phrase => line.includes(phrase))
 
 const holds = (line: string, { all, not }: Rule): boolean =>
   all.every(group => matches(line, group)) && !(not !== undefined && matches(line, not))
@@ -149,7 +149,7 @@ const REFUSAL =
   "wont accept|not write|wont write|didnt write|not file|wont file|didnt file|not listening|wont listen|not listen|ignoring|ignored|" +
   "turned me away|sent me away|told me to go|sent us away|turned us away"
 
-const TOPICS: Topic[] = [
+const TOPICS: Array<Topic> = [
   { title: "trafficking", weight: 2.5, not: list("drug|drugs|arms|gold|wildlife"), all: [list("trafficking|trafficked|trafficker")] },
   { title: "trafficking", weight: 2.5, all: [list(
     "prostitution|brothel|flesh trade|bonded labour|bonded labor|debt bondage|forced labour|forced labor|sold into|" +
@@ -269,7 +269,7 @@ const TOPICS: Topic[] = [
 ]
 
 /** Words to look for inside the chosen document. They never choose the document. */
-const INTENTS: { any: string[]; add: string }[] = [
+const INTENTS: Array<{ any: string[]; add: string }> = [
   { any: list("punish|punishment|punishable|penalty|jail|prison|sentence|fine|imprisonment|illegal"), add: "penalties penalty imprisonment fine consequences" },
   { any: list("report|complain|complaint"), add: "process reporting filing complaint local" },
   { any: list("file|lodge"), add: "process process filing" },
@@ -310,7 +310,7 @@ const ACTION_HEADINGS = [
  * (TELUGU_ENDING), so that శిక్ష (punishment) does not match శిక్షణ (training). A word
  * ending in * matches any continuation, for verbs: కొడుతు* is "hits", కొడుకు is "son".
  */
-const TELUGU: [string, string][] = [
+const TELUGU: Array<[string, string]> = [
   // Filing an FIR
   ["ఎఫ్ఐఆర్|ఎఫ్ఐర్|ఎఫ్ ఐ ఆర్|ప్రథమ సమాచార నివేదిక", "fir"],
   ["నమోదు|namodu", "file"],
@@ -393,14 +393,14 @@ function teluguWordMatches(word: string, pattern: string): boolean {
   return word.startsWith(pattern) && TELUGU_ENDING.test(word.slice(pattern.length))
 }
 
-type Run = { words: string[]; english: string[] }
+type Run = { words: Array<string>; english: Array<string> }
 
-const runsOf = (forms: string, english = ""): Run[] =>
+const runsOf = (forms: string, english = ""): Array<Run> =>
   forms.split("|").map(form => ({ words: form.split(" "), english: english.split(" ") }))
 
 /** Runs of words by their first letter, which a matching word shares. The order within a letter stays. */
-function byLetter(runs: Run[]): Map<string, Run[]> {
-  const index = new Map<string, Run[]>()
+function byLetter(runs: Array<Run>): Map<string, Array<Run>> {
+  const index = new Map<string, Array<Run>>()
   for (const run of runs) {
     const letter = run.words[0].charAt(0)
     index.set(letter, [...(index.get(letter) ?? []), run])
@@ -409,7 +409,7 @@ function byLetter(runs: Run[]): Map<string, Run[]> {
 }
 
 /** The first run that matches the words from `start` on. */
-function runAt(tokens: string[], start: number, index: Map<string, Run[]>): Run | undefined {
+function runAt(tokens: Array<string>, start: number, index: Map<string, Array<Run>>): Run | undefined {
   return index.get(tokens[+start].charAt(0))?.find(run => start + run.words.length <= tokens.length &&
     run.words.every((pattern, k) => teluguWordMatches(tokens[+(start + k)], pattern)))
 }
@@ -419,8 +419,8 @@ const TELUGU_RUNS = byLetter(TELUGU
   .sort((a, b) => b.words.length - a.words.length))
 
 /** Puts English words in place of the Telugu ones it knows, trying longer runs first. */
-function translate(tokens: string[]): string[] {
-  const result: string[] = []
+function translate(tokens: Array<string>): Array<string> {
+  const result: Array<string> = []
   let i = 0
   while (i < tokens.length) {
     const phrase = runAt(tokens, i, TELUGU_RUNS)
@@ -441,7 +441,7 @@ const PERSON_BEFORE_AGE = /^(i|she|he|bride|groom|girl|boy|daughter|son|sister|b
 const NOT_AN_AGE = /^(lakh|lakhs|thousand|crore|crores|rupees|rs|percent|km|days|day|weeks|months|minutes|hours|am|pm|guests|people)$/
 
 /** "I am only 15", "she is 16", "a 9 year old" and "నాకు 15 ఏళ్లు" say what the word "minor" says. */
-function isMinorsAge(tokens: string[], i: number): boolean {
+function isMinorsAge(tokens: Array<string>, i: number): boolean {
   if (!/^\d{1,2}$/.test(tokens[+i])) return false
   const age = Number(tokens[+i])
   if (age < 1 || age > 17) return false
@@ -460,15 +460,15 @@ function isMinorsAge(tokens: string[], i: number): boolean {
   return /^(am|is|was|turned)$/.test(at(before)) && PERSON_BEFORE_AGE.test(at(before - 1))
 }
 
-function markMinors(tokens: string[]): string[] {
+function markMinors(tokens: Array<string>): Array<string> {
   return tokens.flatMap((token, i) => isMinorsAge(tokens, i) ? [token, "minor"] : [token])
 }
 
 /** Telugu writes the same doubled consonant in two ways. */
-const questionWords = (question: string): string[] => words(question.replace(/ళ్ళ/g, "ళ్ల"))
+const questionWords = (question: string): Array<string> => words(question.replaceAll('ళ్ళ', "ళ్ల"))
 
 /** The question's stems in English, with a space around each, to look for phrases in. */
-function lineOf(tokens: string[]): string {
+function lineOf(tokens: Array<string>): string {
   return ` ${translate(markMinors(tokens)).filter(word => !ARTICLES.has(word)).map(stem).join(" ")} `
 }
 
@@ -505,7 +505,7 @@ const HARM =
 const PLAY = list("game|chess|cricket|match|six|ball|song|movie|film|football|carrom|hit me up|exam|homework")
 
 /** Rules in the manner of the topics: a phrase from every group. */
-const DANGER_RULES: Rule[] = [
+const DANGER_RULES: Array<Rule> = [
   { all: [list(HARM), list("me|us")], not: PLAY },
   { all: [list(HARM), list(VICTIM), list(ATTACKER + "|was|being|is|been|got")], not: PLAY },
   { all: [list(HARM), list(SOMEONE_CLOSE)], not: PLAY },
@@ -546,7 +546,7 @@ export function isUrgent(question: string): boolean {
   const tokens = questionWords(question)
   if (tokens.some((_, i) => runAt(tokens, i, TELUGU_DANGER) !== undefined)) return true
 
-  const line = lineOf(questionWords(tokens.join(" ").replace(JEST, " ")))
+  const line = lineOf(questionWords(tokens.join(" ").replaceAll(JEST, " ")))
   if (matches(line, DANGER)) return true
   // "Help", "please help me": nothing else was said.
   if (line.includes(" help ") && /^ (?:(?:help|please|pleas|me|us|i|need|now) )+$/.test(line)) return true
@@ -557,7 +557,7 @@ export function isUrgent(question: string): boolean {
 // ---------------------------------------------------------------- Documents
 
 /** The blocks between blank lines, each cut from the document as it stands. */
-function sectionsOf(content: string): Section[] {
+function sectionsOf(content: string): Array<Section> {
   return content.split("\n\n").map(text => {
     const first = text.split("\n")[0].trim()
     const heading = first.endsWith(":") ? first.toLowerCase() : ""
@@ -574,7 +574,7 @@ const TITLES = documents.map(document => stems(document.title))
 const termsOf = (document: { title: string; content: string }): Set<string> => new Set(stems(`${document.title} ${document.content}`))
 
 /** BM25 of every section against the terms. A repeated term counts again. */
-function rank(sections: Section[], terms: string[]): number[] {
+function rank(sections: Array<Section>, terms: Array<string>): Array<number> {
   const average = sections.reduce((sum, section) => sum + section.length, 0) / sections.length
   const idf = terms.map(term => {
     const df = sections.filter(section => section.counts.has(term)).length
@@ -587,7 +587,7 @@ function rank(sections: Section[], terms: string[]): number[] {
   }, 0))
 }
 
-function indexOfMax(values: number[]): number {
+function indexOfMax(values: Array<number>): number {
   let best = 0
   for (let i = 1; i < values.length; i++) if (values[+i] > values[+best]) best = i
   return best
