@@ -63,6 +63,9 @@ data quizzes: Quiz[64] from "./data/quizzes.json"
 
 data resources: Resource[64] from "./data/resources.json"
 
+// A tab's name, which its button, its header and the cards that lead to it share.
+fn tabName(tab: string) -> string = match tab { case "home" => t("navigation.tabs.home"), case "resources" => t("navigation.tabs.resources"), case "quizzes" => t("navigation.tabs.quizzes"), case "chatbot" => t("navigation.tabs.chat"), case "profile" => t("navigation.tabs.profile"), case _ => t("navigation.tabs.settings") }
+
 fn percent(part: number, whole: number) -> number = whole == 0 ? 0 : round(part / whole * 100)
 
 fn englishQuiz(q: Quiz) -> QuizText = QuizText(topic=q.topic, title=q.title, question=q.question, options=q.options, feedback=q.feedback)

@@ -46,16 +46,13 @@ component ProgressBar(value: number, track: string, label: string):
   view:
     row(align-items="center", gap=16):
       text(`${value}%`, font-size="max(24px, 1.5rem)", testId="progress-value")
-      Bar(value=value, track=track, label=label, style=[Fill])
+      column(flex=1):
+        Bar(value=value, track=track, label=label)
 
-component Bar(value: number, track: string, label: string, style: sizing?):
+component Bar(value: number, track: string, label: string):
   view:
     view(
       role="progressbar", aria-label=label, aria-valuenow=value, aria-valuemin=0,
-      aria-valuemax=100, height=8, border-radius=4, overflow="hidden", background-color=track,
-      style=[style]
+      aria-valuemax=100, height=8, border-radius=4, overflow="hidden", background-color=track
     ):
       view(width=`${value}%`, height="100%", border-radius=4, background-color="brand.primary")
-
-style Fill:
-  flex=1

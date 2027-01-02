@@ -1,13 +1,18 @@
+use { tabName } from "../shapes.contract"
+
 // The first launch: a name, then the app.
 component Onboarding:
   inject:
-    begin: action(string)
+    rename: action(string)
   state name = ""
   action edit(value: string):
     name = value
   derive trimmed = name.trim()
   action start:
-    begin(trimmed)
+    if trimmed == "":
+      showModal("name-required")
+    else:
+      rename(trimmed)
   view:
     scroll(class=OnboardingPage, testId="onboarding"):
       column(padding=20, padding-bottom=40, box-sizing="border-box"):
@@ -41,15 +46,11 @@ component Onboarding:
             ::placeholder:
               color="gray.n450"
 
-        // Two buttons, because on the web one press cannot both open the alert and leave the screen that holds it.
-        if trimmed == "":
-          button(
-            class=GetStarted, commandfor="name-required", command="show-modal", testId="get-started"
-          ):
-            StartLabel()
-        else:
-          button(class=GetStarted, press=start, testId="get-started"):
-            StartLabel()
+        button(class=GetStarted, press=start, testId="get-started"):
+          text(
+            t("onboarding.get_started_button"), color="neutral.white", font-size="max(18px, 1.125rem)",
+            font-weight=600, text-align="center"
+          )
 
         column(margin-top=40, margin-bottom=30):
           text(
@@ -57,26 +58,10 @@ component Onboarding:
             font-size="max(20px, 1.25rem)", font-weight=600, color="neutral.ink", text-align="center",
             margin-bottom=20
           )
-          FeatureCard(
-            icon="resources",
-            title=t("onboarding.features.resources.title"),
-            description=t("onboarding.features.resources.description")
-          )
-          FeatureCard(
-            icon="quizzes",
-            title=t("onboarding.features.quizzes.title"),
-            description=t("onboarding.features.quizzes.description")
-          )
-          FeatureCard(
-            icon="chatbot",
-            title=t("onboarding.features.chat.title"),
-            description=t("onboarding.features.chat.description")
-          )
-          FeatureCard(
-            icon="profile",
-            title=t("onboarding.features.profile.title"),
-            description=t("onboarding.features.profile.description")
-          )
+          FeatureCard(tab="resources", description=t("onboarding.features.resources.description"))
+          FeatureCard(tab="quizzes", description=t("onboarding.features.quizzes.description"))
+          FeatureCard(tab="chatbot", description=t("onboarding.features.chat.description"))
+          FeatureCard(tab="profile", description=t("onboarding.features.profile.description"))
 
       dialog(
         id="name-required", role="alertdialog",
@@ -85,23 +70,16 @@ component Onboarding:
         text(t("onboarding.alerts.name_required_message"), testId="name-required-message")
         button("OK", commandfor="name-required", command="close", testId="name-required-ok")
 
-component StartLabel:
-  view:
-    text(
-      t("onboarding.get_started_button"), color="neutral.white", font-size="max(18px, 1.125rem)",
-      font-weight=600, text-align="center"
-    )
-
-component FeatureCard(icon: string, title: string, description: string):
+component FeatureCard(tab: string, description: string):
   view:
     row(
       padding=16, margin-bottom=12, border-radius=12, background-color="neutral.card",
       box-shadow="0px 1px 2px rgba(0, 0, 0, 0.1)"
     ):
-      FeatureIcon(name=icon, color="brand.primary", background="brand.primary-light")
+      FeatureIcon(name=tab, color="brand.primary", background="brand.primary-light")
       column(flex=1, min-width=0, justify-content="center"):
         text(
-          title, font-size="max(16px, 1rem)", font-weight=600, color="neutral.ink",
+          tabName(tab), font-size="max(16px, 1rem)", font-weight=600, color="neutral.ink",
           overflow-wrap="break-word", margin-bottom=4
         )
         text(

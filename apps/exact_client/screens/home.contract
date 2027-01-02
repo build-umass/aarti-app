@@ -1,4 +1,4 @@
-use { Quiz, Answer, done, percent } from "../shapes.contract"
+use { Quiz, Answer, done, percent, tabName } from "../shapes.contract"
 use { Bar } from "../ui.contract"
 use { FeatureIcon } from "./onboarding.contract"
 use { PrivacyIntro } from "./privacy.contract"
@@ -63,7 +63,7 @@ component Home:
           )
           ExploreCard(
             tab="resources",
-            title=t("home.features.resources.title"),
+            title=tabName("resources"),
             description=t("home.features.resources.description"),
             color="brand.blue",
             background="brand.blue-light",
@@ -71,7 +71,7 @@ component Home:
           )
           ExploreCard(
             tab="quizzes",
-            title=t("home.features.quizzes.title"),
+            title=tabName("quizzes"),
             description=t("home.features.quizzes.description"),
             color="brand.primary",
             background="brand.primary-light",
@@ -79,7 +79,7 @@ component Home:
           )
           ExploreCard(
             tab="chatbot",
-            title=t("home.features.chat.title"),
+            title=tabName("chatbot"),
             description=t("home.features.chat.description"),
             color="brand.green",
             background="brand.green-light",
@@ -87,7 +87,7 @@ component Home:
           )
           ExploreCard(
             tab="profile",
-            title=t("home.features.profile.title"),
+            title=tabName("profile"),
             description=t("home.features.profile.description"),
             color="brand.orange",
             background="brand.orange-light",

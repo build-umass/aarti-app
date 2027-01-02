@@ -1,0 +1,131 @@
+// Who sees what: every way from one gate to another that tests/privacy.test.contract
+// does not walk. Run with --target ios and android too. The PIN is 4821.
+stored username "Asha"
+stored onboarded true
+stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
+on web
+  answer call "leavePage" with true
+on ios
+  answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
+on android
+  answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
+
+test "help from the lock ends at the lock again after half a minute away, and stays for less":
+  tap "lock-help"
+  prefer visibility-state hidden
+  clock +29000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "number-112"
+  expect tree missing "lock"
+  prefer visibility-state hidden
+  clock +30000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "lock"
+  expect tree missing "number-112"
+
+test "a PIN entered after help from the lock opens the app, and Back in help then leaves help":
+  tap "lock-help"
+  tap "help-back"
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree has "home"
+  tap "open-help"
+  expect tree has "number-112"
+  tap "help-back"
+  expect tree has "home"
+  expect tree missing "lock"
+
+test "the cover stays through a minute away, and leads to the lock":
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "quick-exit"
+  prefer visibility-state hidden
+  clock +60000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "quiet-cover"
+  expect tree missing "lock"
+  tap "quiet-title" contextmenu
+  expect tree has "lock"
+
+test "the cover outlives its half hour while the app stays open":
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "quick-exit"
+  clock +1900000
+  expect tree has "quiet-cover"
+
+test "without a PIN a minute away changes nothing":
+  stored pinSaved ""
+  at "/settings"
+  prefer visibility-state hidden
+  clock +60000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "pin-set"
+
+test "a new PIN does not lock the person who set it, and removing it never locks again":
+  at "/settings"
+  type "pin" "4821"
+  tap "pin-submit"
+  tap "pin-remove"
+  type "pin" "4821"
+  tap "pin-submit"
+  prefer visibility-state hidden
+  clock +60000
+  prefer visibility-state visible
+  clock settle
+  expect tree has "pin-set"
+  reload
+  expect tree has "pin-set"
+
+test "a clock turned back cannot stretch the wait for a PIN":
+  stored pinMisses 5
+  stored pinTriedAt 900000000
+  expect tree has "pin-wait"
+  clock +2000
+  expect tree has "pin-wait"
+  clock +31000
+  expect tree missing "pin-wait"
+  type "pin" "4821"
+  tap "pin-submit"
+  expect tree has "home"
+
+test "a clock turned back a little keeps the cover, except on iOS, where a launch ends it":
+  stored pinSaved ""
+  stored quietSince 1000
+  on ios
+    expect tree has "home"
+  on android
+    expect tree has "quiet-cover"
+  on web
+    expect tree has "quiet-cover"
+
+test "a clock turned back by more than half an hour ends the cover":
+  stored pinSaved ""
+  stored quietSince 1900000
+  expect tree has "home"
+
+test "erasing everything opens the welcome, without the PIN, help or cover":
+  tap "forgot-pin"
+  tap "erase-confirm"
+  clock settle
+  expect tree has "onboarding"
+  expect tree missing "lock"
+  tap "open-help"
+  expect tree has "number-112"
+  tap "help-back"
+  expect tree has "onboarding"
+  expect state pinSaved == ""
+
+test "help, the tab under it and Back survive a reload":
+  stored pinSaved ""
+  at "/quizzes/help"
+  expect tree has "number-112"
+  reload
+  expect tree has "number-112"
+  tap "help-back"
+  expect state nav.tab == "quizzes"
+  expect tree has "quiz-101"
