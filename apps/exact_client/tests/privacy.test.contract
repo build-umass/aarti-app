@@ -2,6 +2,7 @@
 // it also checks privacy.ts. Run this file with --target ios and android too.
 stored username "Asha"
 stored onboarded true
+stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
 on web
   answer call "leavePage" with true
 on ios
@@ -10,7 +11,6 @@ on android
   answer call "appIcon" with {"available":true,"icon":null,"icons":["plain"]}
 
 test "a saved PIN covers a deep link, refuses a wrong PIN and lets the right one in":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   at "/resources/1"
   expect tree has "lock"
   expect tree missing "tabs"
@@ -27,7 +27,6 @@ test "a saved PIN covers a deep link, refuses a wrong PIN and lets the right one
   expect state pinMisses == 0
 
 test "help opens from the lock without the PIN, and Back returns to the lock":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   tap "lock-help"
   expect tree has "number-112"
   expect tree missing "tabs"
@@ -35,7 +34,6 @@ test "help opens from the lock without the PIN, and Back returns to the lock":
   expect tree has "lock"
 
 test "the fifth wrong PIN starts a wait that closing the app does not end":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   stored pinMisses 4
   clock +10000
   type "pin" "0000"
@@ -58,7 +56,6 @@ test "the fifth wrong PIN starts a wait that closing the app does not end":
   expect tree has "tabs"
 
 test "leaving the app hides it, and half a minute away locks it with its dialogs":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   type "pin" "4821"
   tap "pin-submit"
   tap "tab-profile"
@@ -81,6 +78,7 @@ test "leaving the app hides it, and half a minute away locks it with its dialogs
   expect tree missing "tabs"
 
 test "a quick exit clears the chat at once, and holding the title comes back":
+  stored pinSaved ""
   tap "tab-chatbot"
   type "chat-input" "Is dowry legal?"
   tap "chat-send"
@@ -98,7 +96,6 @@ test "a quick exit clears the chat at once, and holding the title comes back":
   expect tree missing "message-1"
 
 test "after a quick exit the PIN is asked for again":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   type "pin" "4821"
   tap "pin-submit"
   tap "quick-exit"
@@ -107,6 +104,7 @@ test "after a quick exit the PIN is asked for again":
   expect tree missing "tabs"
 
 test "opening the app again ends the cover, in a browser and on Android after half an hour":
+  stored pinSaved ""
   tap "quick-exit"
   reload
   on web
@@ -121,6 +119,7 @@ test "opening the app again ends the cover, in a browser and on Android after ha
 
 // iOS reopens the page it saved before a quick exit when the app is then closed by force.
 test "on a phone, opening the app again after a quick exit starts at Home, not at the page it hid":
+  stored pinSaved ""
   at "/chatbot"
   stored quietSince 1
   clock +1
@@ -128,6 +127,7 @@ test "on a phone, opening the app again after a quick exit starts at Home, not a
     expect tree has "home"
 
 test "a new PIN must be valid and repeated, and works after a relaunch":
+  stored pinSaved ""
   at "/settings"
   tap "pin-set"
   type "pin-new" "12a4"
@@ -149,7 +149,6 @@ test "a new PIN must be valid and repeated, and works after a relaunch":
   expect tree has "tabs"
 
 test "changing or removing the PIN needs the current one":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   at "/settings"
   type "pin" "4821"
   tap "pin-submit"
@@ -170,7 +169,6 @@ test "changing or removing the PIN needs the current one":
   expect state pinSaved == ""
 
 test "a forgotten PIN is reset only by erasing everything":
-  stored pinSaved "v1$600$testsalt$8966f491d7d79ed9964978122bc581008ae5e466c9abab7404a2e6390b816a94"
   stored privacySeen true
   at "/quizzes"
   type "pin" "4821"
