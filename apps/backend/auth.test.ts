@@ -20,16 +20,27 @@ void test('only a signed-in admin can change content or read drafts', async (t) 
   t.mock.method(Resource, 'find', () => ({ sort: async () => [] }));
   const server = await serve(t);
   const status = async (method: string, path: string, cookie = '') => {
-    const response = await fetch(server + path, { method, headers: { cookie }, signal: AbortSignal.timeout(2000) });
+    const response = await fetch(server + path, {
+      method,
+      headers: { cookie },
+      signal: AbortSignal.timeout(2000),
+    });
     return response.status;
   };
 
   const routes: Array<[string, string]> = [
-    ['POST', '/quiz'], ['PUT', '/quiz/1'], ['DELETE', '/quiz/1'],
-    ['POST', '/resource'], ['POST', '/resource/upload'], ['PUT', '/resource/1'],
-    ['DELETE', '/resource/1'], ['POST', '/resource/1/publish'], ['GET', '/resource'],
+    ['POST', '/quiz'],
+    ['PUT', '/quiz/1'],
+    ['DELETE', '/quiz/1'],
+    ['POST', '/resource'],
+    ['POST', '/resource/upload'],
+    ['PUT', '/resource/1'],
+    ['DELETE', '/resource/1'],
+    ['POST', '/resource/1/publish'],
+    ['GET', '/resource'],
   ];
-  for (const [method, path] of routes) assert.equal(await status(method, path), 401, `${method} ${path}`);
+  for (const [method, path] of routes)
+    assert.equal(await status(method, path), 401, `${method} ${path}`);
 
   const valid = token({ role: 'admin', exp: inAnHour });
   const cases: Array<[string, string, number]> = [

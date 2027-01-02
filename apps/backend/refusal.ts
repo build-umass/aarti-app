@@ -13,6 +13,10 @@ export class Refusal extends Error {
 /** What the error handler can be given. Express sets a status on an error that is the sender's fault. */
 export type Failure = Refusal | (Error & { kind?: never; status?: number });
 
-export function refuseUnless(condition: unknown, status: Refusal['status'], message: string): asserts condition {
+export function refuseUnless(
+  condition: unknown,
+  status: Refusal['status'],
+  message: string
+): asserts condition {
   if (!condition) throw new Refusal(status, message);
 }

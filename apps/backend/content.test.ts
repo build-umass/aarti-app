@@ -7,15 +7,53 @@ import { serve } from './test-server';
 
 const dates = { createdAt: new Date('2026-12-01'), updatedAt: new Date('2026-12-02') };
 const resources = [
-  { id: 1, topic: 'Safety', title: 'Online', content: 'Tell someone you trust.\n## Passwords\nKeep them to yourself.', isPublished: true, ...dates },
-  { id: 2, topic: 'Safety', title: 'Draft', content: 'Not reviewed yet.', isPublished: false, ...dates },
+  {
+    id: 1,
+    topic: 'Safety',
+    title: 'Online',
+    content: 'Tell someone you trust.\n## Passwords\nKeep them to yourself.',
+    isPublished: true,
+    ...dates,
+  },
+  {
+    id: 2,
+    topic: 'Safety',
+    title: 'Draft',
+    content: 'Not reviewed yet.',
+    isPublished: false,
+    ...dates,
+  },
   { id: 3, topic: 'Safety', title: 'Never published', content: 'Not reviewed yet.', ...dates },
-  { id: 4, topic: 'Safety', title: 'Number', content: 'Call 1800-000-0000.', isPublished: true, ...dates },
+  {
+    id: 4,
+    topic: 'Safety',
+    title: 'Number',
+    content: 'Call 1800-000-0000.',
+    isPublished: true,
+    ...dates,
+  },
 ];
-const water = { id: 1, topic: 'Health', title: 'Water', question: 'What makes water safe?', options: ['Boiling', 'Cooling'], correctAnswer: 'Boiling', feedback: 'Boiling kills most germs.' };
+const water = {
+  id: 1,
+  topic: 'Health',
+  title: 'Water',
+  question: 'What makes water safe?',
+  options: ['Boiling', 'Cooling'],
+  correctAnswer: 'Boiling',
+  feedback: 'Boiling kills most germs.',
+};
 const quizzes = [
   { ...water, ...dates },
-  { id: 2, topic: 'Health', title: 'Broken', question: 'Which one?', options: ['One', 'Two'], correctAnswer: 'Three', feedback: 'None.', ...dates },
+  {
+    id: 2,
+    topic: 'Health',
+    title: 'Broken',
+    question: 'Which one?',
+    options: ['One', 'Two'],
+    correctAnswer: 'Three',
+    feedback: 'None.',
+    ...dates,
+  },
 ];
 
 type Change = { hash: string; version: number; $setOnInsert?: Omit<StoredVersion, '_id'> };
@@ -24,19 +62,29 @@ type Change = { hash: string; version: number; $setOnInsert?: Omit<StoredVersion
 // the filter of find, so a draft must not pass even when the query lets it through.
 async function serveContent(t: TestContext, stored: { resources: Array<object> }) {
   let saved: StoredVersion | null = null;
-  t.mock.method(Resource, 'find', () => ({ sort: async () => stored.resources.map((item) => new Resource(item)) }));
-  t.mock.method(QuizItem, 'find', () => ({ sort: async () => quizzes.map((item) => new QuizItem(item)) }));
+  t.mock.method(Resource, 'find', () => ({
+    sort: async () => stored.resources.map((item) => new Resource(item)),
+  }));
+  t.mock.method(QuizItem, 'find', () => ({
+    sort: async () => quizzes.map((item) => new QuizItem(item)),
+  }));
   t.mock.method(ContentVersion, 'findById', async () => saved);
-  t.mock.method(ContentVersion, 'updateOne', async (filter: Partial<StoredVersion>, change: Change) => {
-    if (saved === null) saved = { _id: 'content', hash: '', version: 0, ...change.$setOnInsert };
-    else if (saved.hash === filter.hash) saved = { ...saved, hash: change.hash, version: change.version };
-  });
+  t.mock.method(
+    ContentVersion,
+    'updateOne',
+    async (filter: Partial<StoredVersion>, change: Change) => {
+      if (saved === null) saved = { _id: 'content', hash: '', version: 0, ...change.$setOnInsert };
+      else if (saved.hash === filter.hash)
+        saved = { ...saved, hash: change.hash, version: change.version };
+    }
+  );
   t.mock.method(console, 'warn', () => undefined);
   return `${await serve(t)}/content`;
 }
 
 /** The version in the tag of an answer, which must also be the one in its body. */
-const versionOf = (response: Response) => Number(/^"c1-(\d+)"$/.exec(response.headers.get('etag') ?? '')?.[1]);
+const versionOf = (response: Response) =>
+  Number(/^"c1-(\d+)"$/.exec(response.headers.get('etag') ?? '')?.[1]);
 
 void test('serves published, valid items and nothing else of the database', async (t) => {
   const response = await fetch(await serveContent(t, { resources }));
@@ -47,7 +95,15 @@ void test('serves published, valid items and nothing else of the database', asyn
     version,
     quizzes: [water],
     resources: [
-      { id: '1', topic: 'Safety', title: 'Online', sections: [{ header: '', content: 'Tell someone you trust.' }, { header: 'Passwords', content: 'Keep them to yourself.' }] },
+      {
+        id: '1',
+        topic: 'Safety',
+        title: 'Online',
+        sections: [
+          { header: '', content: 'Tell someone you trust.' },
+          { header: 'Passwords', content: 'Keep them to yourself.' },
+        ],
+      },
     ],
   });
 });

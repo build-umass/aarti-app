@@ -14,7 +14,10 @@ const quizItemSchema = new Schema(
     options: {
       type: [String],
       required: true,
-      validate: [(options: Array<string>) => options.length > 0, 'Quiz item must have at least one option'],
+      validate: [
+        (options: Array<string>) => options.length > 0,
+        'Quiz item must have at least one option',
+      ],
     },
     correctAnswer: {
       ...text,
@@ -43,11 +46,17 @@ const resourceSchema = new Schema(
 
 // One record, "content". A deletion leaves no newer date on any quiz or resource,
 // so the version cannot be read from them.
-const contentVersionSchema = new Schema({ _id: text, hash: text, version: { type: Number, required: true } });
+const contentVersionSchema = new Schema({
+  _id: text,
+  hash: text,
+  version: { type: Number, required: true },
+});
 
 export type StoredQuiz = InferSchemaType<typeof quizItemSchema>;
 // The database may hold null here, because content is not a required field.
-export type StoredResource = Omit<InferSchemaType<typeof resourceSchema>, 'content'> & { content: string | null };
+export type StoredResource = Omit<InferSchemaType<typeof resourceSchema>, 'content'> & {
+  content: string | null;
+};
 export type StoredVersion = InferSchemaType<typeof contentVersionSchema>;
 
 export const QuizItem = model('QuizItem', quizItemSchema);

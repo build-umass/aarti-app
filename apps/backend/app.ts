@@ -45,7 +45,9 @@ const resources = {
 const byId = (req: { params: { id: string } }) => ({ id: Number.parseInt(req.params.id) });
 
 const pick = (body: Fields, names: Array<string>): Fields =>
-  Object.fromEntries(names.flatMap((name) => (body[name] === undefined ? [] : [[name, body[name]]])));
+  Object.fromEntries(
+    names.flatMap((name) => (body[name] === undefined ? [] : [[name, body[name]]]))
+  );
 
 /** A new item, with the next free id. It still has to be saved. */
 async function numbered<T extends Numbered>(model: Model<T>, fields: Fields) {
@@ -57,7 +59,13 @@ async function numbered<T extends Numbered>(model: Model<T>, fields: Fields) {
 }
 
 /** The routes that quizzes and resources share. */
-function editRoutes<T extends Numbered>({ path, model, fields, missing, missingOnUpdate }: Kind<T>) {
+function editRoutes<T extends Numbered>({
+  path,
+  model,
+  fields,
+  missing,
+  missingOnUpdate,
+}: Kind<T>) {
   const router = express.Router();
   router.get(path, async (_req, res) => {
     res.json(await model.find().sort({ id: 1 }));
@@ -82,7 +90,10 @@ async function createResource(req: JsonRequest, res: Response) {
   res.status(201).json(await resource.save());
 }
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } }).single('pdf');
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+}).single('pdf');
 
 async function uploadResource(req: JsonRequest, res: Response) {
   const { topic, title } = req.body;
@@ -91,7 +102,11 @@ async function uploadResource(req: JsonRequest, res: Response) {
   refuseUnless(topic && title, 400, 'topic and title are required');
 
   const content = await pdfText(req.file.buffer);
-  refuseUnless(content !== null, 400, 'This PDF could not be read. It may be damaged or locked with a password');
+  refuseUnless(
+    content !== null,
+    400,
+    'This PDF could not be read. It may be damaged or locked with a password'
+  );
   refuseUnless(content, 400, 'This PDF has no text, only pictures. Type the content in instead');
 
   const resource = await numbered(Resource, { topic, title, content });
@@ -136,7 +151,10 @@ export function createApp() {
   app.get('/content', sendContent);
 
   // Everything below, drafts included, is for the admin site alone.
-  app.use(cors({ origin: process.env.ADMIN_ORIGIN ?? 'http://localhost:3000', credentials: true }), requireAdmin);
+  app.use(
+    cors({ origin: process.env.ADMIN_ORIGIN ?? 'http://localhost:3000', credentials: true }),
+    requireAdmin
+  );
 
   app.use(editRoutes(quizzes), editRoutes(resources));
   app.post('/quiz', async (req: JsonRequest, res) => {

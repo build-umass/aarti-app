@@ -4,7 +4,13 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  ignorePatterns: [...cloudflare.ignorePatterns, '**/dist/**', '**/.next/**', '**/.exact/**', '**/next-env.d.ts'],
+  ignorePatterns: [
+    ...cloudflare.ignorePatterns,
+    '**/dist/**',
+    '**/.next/**',
+    '**/.exact/**',
+    '**/next-env.d.ts',
+  ],
   rules: {
     // Braces on one-line guards only add lines.
     'eslint/curly': 'off',

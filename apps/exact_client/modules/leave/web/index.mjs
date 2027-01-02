@@ -2,8 +2,8 @@
 export function implementation({ root }) {
   return {
     leavePage() {
-      root.ownerDocument.defaultView.location.replace("https://www.wikipedia.org/")
-      return true
+      root.ownerDocument.defaultView.location.replace('https://www.wikipedia.org/');
+      return true;
     },
-  }
+  };
 }

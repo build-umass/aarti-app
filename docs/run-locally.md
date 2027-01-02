@@ -5,7 +5,7 @@
 - you can copy this script or you can install the packages in each of the apps
 
 ```
-(cd apps/admin_client && npm i) && (cd apps/backend && npm i)
+npm i && (cd apps/admin_client && npm i) && (cd apps/backend && npm i)
 ```
 
 2. Update .env
@@ -18,6 +18,7 @@
 
 ```bash
 cd apps/backend
+npm run build
 npm run start
 ```
 

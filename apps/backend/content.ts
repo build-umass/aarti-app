@@ -56,7 +56,12 @@ function toResource({ id, topic, title, content }: StoredResource) {
 }
 
 function toQuiz({ id, topic, title, question, options, correctAnswer, feedback }: StoredQuiz) {
-  const limits: Array<[string, number]> = [[topic, 60], [title, 200], [question, 1000], [feedback, 2000]];
+  const limits: Array<[string, number]> = [
+    [topic, 60],
+    [title, 200],
+    [question, 1000],
+    [feedback, 2000],
+  ];
   const valid =
     id >= 1 &&
     !RESERVED_TOPICS.has(topic) &&
@@ -66,7 +71,9 @@ function toQuiz({ id, topic, title, question, options, correctAnswer, feedback }
     options.every((option) => fits(option, 300)) &&
     unique(options) &&
     options.includes(correctAnswer);
-  return valid ? [{ id, topic, title, question, options, correctAnswer, feedback }] : leaveOut('quiz', id);
+  return valid
+    ? [{ id, topic, title, question, options, correctAnswer, feedback }]
+    : leaveOut('quiz', id);
 }
 
 /** What the app may read: published resources and quizzes, without drafts or database fields. */
@@ -90,9 +97,16 @@ async function contentVersion(hash: string, current: StoredVersion | null) {
   const version = Math.max(Math.floor(Date.now() / 1000), (current?.version ?? 0) + 1);
   if (current) {
     // Matching the record that was read lets only one of two requests set the next version.
-    await ContentVersion.updateOne({ _id: 'content', hash: current.hash, version: current.version }, { hash, version });
+    await ContentVersion.updateOne(
+      { _id: 'content', hash: current.hash, version: current.version },
+      { hash, version }
+    );
   } else {
-    await ContentVersion.updateOne({ _id: 'content' }, { $setOnInsert: { hash, version } }, { upsert: true });
+    await ContentVersion.updateOne(
+      { _id: 'content' },
+      { $setOnInsert: { hash, version } },
+      { upsert: true }
+    );
   }
   const saved = await ContentVersion.findById('content');
   if (saved?.hash !== hash) throw new Error('The content changed during the request');

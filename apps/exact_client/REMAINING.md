@@ -42,13 +42,12 @@ Tried on 2026-12-31 on a Pixel 8 with Android 16, and working:
 - Rename (and an empty name refused), quiz reset, deleting bookmarks, removing the PIN, two PINs that differ, and Forgot PIN, which erases everything
 - Three pasted Telugu questions: a passage, the urgent card and no match
 
-Not tried there: typing on a Telugu keyboard, voice typing, changing the PIN. Nobody has listened to the sound.
+Changing the PIN was tried on 2027-01-02, after the code clean-up. Not tried there: typing on a Telugu keyboard, voice typing. Nobody has listened to the sound.
 
 - Decided 2026-12-31: Aarti stays out of Android's recent apps once the user leaves it. This helps privacy, since someone looking through recent apps does not see it. It is not a setting of ours: it comes from how Exact opens an app with alternate icons, and is probably a bug there. We have not reported it.
 - [ ] After each Exact update, leave Aarti and open recent apps. If Aarti shows there, Exact has changed this, and we need our own way to hide it.
 - [ ] With the plain icon on, the app switcher still shows the Aarti icon while Aarti is open. Exact has no setting for it. This matters more if Aarti ever shows in recent apps again.
-- [ ] Update Exact. Its `main` now compiles with Homebrew's Kotlin 2.5.0 (expo/exact#17625, merged 2026-12-31). The copy used here is older and needs that fix by hand (`ImageStore.kt`, `HoverLook.kt`).
-- [ ] Back on the first screen closes Aarti and loses the open chat until Exact is updated. The fix is merged (expo/exact#17626, 2026-12-31). Aarti built with Exact `4670aec7e`, which has it, passed on the emulator and the iPhone simulator.
+- [x] Exact updated to `3a0345435` (2027-01-01). It has the fixes for Back on the first screen, for tab roles on iPhone (expo/exact#17816) and for Homebrew's Kotlin 2.5.0.
 
 ## Test on real phones
 
@@ -74,4 +73,4 @@ Paused for now. Still needed before release.
 - [x] Clean the 12 documents using `CORRECTIONS.md`, and carry each change into the articles and quizzes. Done 2026-12-31.
 - [ ] Lawyer's review of the documents, articles, quizzes and guides, then set `reviewed` in `data/guides.json`
 - [ ] Aarti staff confirm every helpline, then set `verified` in `data/helplines.json`
-- [ ] A fluent Telugu speaker reviews all Telugu text, including the search words in `search.ts`
+- [ ] A fluent Telugu speaker reviews all Telugu text, including the search words in `vocabulary.ts`
