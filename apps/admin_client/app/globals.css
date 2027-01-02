@@ -1,35 +1,32 @@
-@import "tailwindcss";
-@config "../tailwind.config.ts";
+@import 'tailwindcss';
+@plugin "tailwindcss-animate";
 
 /* Aarti admin: plum ink, pink accent. */
-@layer base {
-  :root {
-    --background: 210 20% 98%;
-    --foreground: 202 24% 9%;
-    --card: 0 0% 100%;
-    --card-foreground: 202 24% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 202 24% 9%;
-    --primary: 325 45% 26%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 318 25% 92%;
-    --secondary-foreground: 325 45% 26%;
-    --muted: 0 0% 97%;
-    --muted-foreground: 206 6% 44%;
-    --accent: 318 25% 92%;
-    --accent-foreground: 325 45% 26%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 142 71% 45%;
-    --success-soft: 142 71% 95%;
-    --pink: 342 80% 66%;
-    --pink-soft: 342 80% 96%;
-    --border: 240 10% 91%;
-    --input: 240 10% 91%;
-    --ring: 325 45% 40%;
-    --radius: 0.625rem;
-  }
+@theme {
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-fraunces);
+  --color-background: hsl(210 20% 98%);
+  --color-foreground: hsl(202 24% 9%);
+  --color-card: hsl(0 0% 100%);
+  --color-primary: hsl(325 45% 26%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(318 25% 92%);
+  --color-muted-foreground: hsl(206 6% 44%);
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-success: hsl(142 71% 45%);
+  --color-success-soft: hsl(142 71% 95%);
+  --color-pink: hsl(342 80% 66%);
+  --color-pink-soft: hsl(342 80% 96%);
+  --color-border: hsl(240 10% 91%);
+  --color-input: hsl(240 10% 91%);
+  --color-ring: hsl(325 45% 40%);
+  --radius-sm: calc(0.625rem - 4px);
+  --radius-md: calc(0.625rem - 2px);
+  --radius-lg: 0.625rem;
+}
 
+@layer base {
   * {
     @apply border-border;
   }
@@ -54,9 +51,15 @@
   animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.rise-1 { animation-delay: 0.05s; }
-.rise-2 { animation-delay: 0.12s; }
-.rise-3 { animation-delay: 0.19s; }
+.rise-1 {
+  animation-delay: 0.05s;
+}
+.rise-2 {
+  animation-delay: 0.12s;
+}
+.rise-3 {
+  animation-delay: 0.19s;
+}
 
 /* Atmosphere for the sign-in screen: plum mesh under film grain. */
 .atmosphere {
@@ -68,7 +71,7 @@
 }
 
 .grain::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;

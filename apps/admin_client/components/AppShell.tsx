@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useTransition } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { unstable_rethrow, usePathname } from 'next/navigation';
 import { BookOpen, HelpCircle, LayoutDashboard, LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { signOut } from '@/app/actions';
+import { Button } from '@/components/ui';
 
 const NAV = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -13,9 +15,9 @@ const NAV = [
   { href: '/resources', label: 'Resources', icon: BookOpen },
 ];
 
-function BrandMark({ className = '' }: { className?: string }) {
+function BrandMark() {
   return (
-    <Link href="/" className={`flex items-center gap-3 ${className}`}>
+    <Link href="/" className="flex items-center gap-3 md:px-2">
       <Image
         src="/aarti-logo.png"
         alt="Aarti"
@@ -31,109 +33,81 @@ function BrandMark({ className = '' }: { className?: string }) {
   );
 }
 
+/** Links with icons only, and from `md` up with their names. `children` go after them. */
+function Nav({ children }: { children?: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <nav
+      className="flex items-center gap-1 md:mt-10 md:flex-col md:items-stretch"
+      aria-label="Main"
+    >
+      {NAV.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === href ? 'page' : undefined}
+          className={`rounded-lg p-2 transition-colors md:flex md:items-center md:gap-3 md:px-3 md:text-sm md:font-medium ${
+            pathname === href
+              ? 'bg-pink text-primary-foreground md:shadow-sm'
+              : 'text-primary-foreground/70 hover:bg-primary-foreground/10 md:hover:text-primary-foreground'
+          }`}
+        >
+          <Icon className="h-4 w-4" />
+          <span className="sr-only md:not-sr-only">{label}</span>
+        </Link>
+      ))}
+      {children}
+    </nav>
+  );
+}
+
+function SignOut() {
+  const [isPending, startTransition] = useTransition();
+  return (
+    <Button
+      look="ghost"
+      size="icon"
+      // Next redirects by throwing. After any other error the button can be pressed again.
+      onClick={() => startTransition(() => signOut().catch(unstable_rethrow))}
+      disabled={isPending}
+      className="text-primary-foreground/70 md:w-full md:justify-start md:gap-3 md:px-3 md:hover:bg-primary-foreground/10 md:hover:text-primary-foreground"
+    >
+      <LogOut className="h-4 w-4" />
+      <span className="sr-only md:not-sr-only">{isPending ? 'Signing out…' : 'Sign out'}</span>
+    </Button>
+  );
+}
+
 export default function AppShell({
   isSignedIn,
   children,
 }: {
   isSignedIn: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-
-  const handleSignOut = async () => {
-    setIsSigningOut(true);
-    try {
-      const response = await fetch('/api/logout', { method: 'POST' });
-      if (response.ok) {
-        router.push('/signin');
-        router.refresh();
-      }
-    } finally {
-      setIsSigningOut(false);
-    }
-  };
-
-  if (pathname === '/signin') {
-    return <>{children}</>;
-  }
+  if (usePathname() === '/signin') return children;
 
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-primary px-4 py-6 md:flex">
-        <BrandMark className="px-2" />
-
+        <BrandMark />
         {isSignedIn && (
-          <nav className="mt-10 flex flex-col gap-1" aria-label="Main">
-            {NAV.map(({ href, label, icon: Icon }) => {
-              const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-pink text-primary-foreground shadow-sm'
-                      : 'text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+          <>
+            <Nav />
+            <div className="mt-auto pt-6">
+              <SignOut />
+            </div>
+          </>
         )}
-
-        <div className="mt-auto pt-6">
-          {isSignedIn && (
-            <Button
-              variant="ghost"
-              onClick={handleSignOut}
-              disabled={isSigningOut}
-              className="w-full justify-start gap-3 px-3 text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            >
-              <LogOut className="h-4 w-4" />
-              {isSigningOut ? 'Signing out…' : 'Sign out'}
-            </Button>
-          )}
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-primary-foreground/10 bg-primary px-4 py-3 md:hidden">
           <BrandMark />
           {isSignedIn && (
-            <nav className="flex items-center gap-1" aria-label="Main">
-              {NAV.map(({ href, label, icon: Icon }) => {
-                const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-label={label}
-                    aria-current={active ? 'page' : undefined}
-                    className={`rounded-lg p-2 transition-colors ${
-                      active ? 'bg-pink text-primary-foreground' : 'text-primary-foreground/70 hover:bg-primary-foreground/10'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </Link>
-                );
-              })}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
-                aria-label="Sign out"
-                className="text-primary-foreground/70"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </nav>
+            <Nav>
+              <SignOut />
+            </Nav>
           )}
         </header>
 

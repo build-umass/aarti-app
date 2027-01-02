@@ -1,171 +1,137 @@
 'use client';
 
-import { useState } from 'react';
-import type { ReactNode } from 'react';
-import { Edit, Filter, Plus, Save, Trash2, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import ConfirmDialog from '@/components/ConfirmDialog';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import type { Content, Fields, Stored } from '@/hooks/use-content';
+import { useEffect, useState } from 'react';
+import { Filter, Plus } from 'lucide-react';
+import Editor from '@/components/Editor';
+import ItemCard, { CARD } from '@/components/ItemCard';
+import { useToast } from '@/components/Toaster';
+import { Button, Modal, Select } from '@/components/ui';
+import type { ModalContent } from '@/components/ui';
+import { loadItems, sendItem } from '@/lib/api';
+import { KINDS } from '@/lib/content';
+import type { Item, Kind } from '@/lib/content';
+import { question } from '@/lib/questions';
+import type { QuestionKind } from '@/lib/questions';
 
-/** The list, topic filter, editor and confirmations that the quizzes and resources pages share. */
-export default function ContentPage<Draft extends Fields>({
-  content,
-  heading,
-  intro,
-  createLabel,
-  editorTitle,
-  editorIntro,
-  editorWidth,
-  emptyIcon: EmptyIcon,
-  fields,
-  cardHeader,
-  cardBody,
-  cardAction,
-}: {
-  content: Content<Draft>;
-  heading: string;
-  intro: string;
-  createLabel: string;
-  editorTitle: string;
-  editorIntro?: string;
-  editorWidth: string;
-  emptyIcon: LucideIcon;
-  /** The editor's fields below topic and title. */
-  fields: ReactNode;
-  cardHeader: (item: Stored<Draft>) => ReactNode;
-  cardBody: (item: Stored<Draft>) => ReactNode;
-  cardAction?: (item: Stored<Draft>) => ReactNode;
-}) {
-  const { noun, plural, label, items, draft, change, editing } = content;
-  const [selectedTopic, setSelectedTopic] = useState('all');
-  const [newTopic, setNewTopic] = useState('');
-  const [isAddingTopic, setIsAddingTopic] = useState(false);
+/** What is open over the list. `save` asks its question on top of the editor. */
+type View = { kind: 'list' } | { kind: 'edit'; item: Item } | Asking;
+type Asking = { kind: QuestionKind; item: Item };
 
-  const topics = Array.from(new Set(items.map((item) => item.topic)));
-  const topicItems = topics.map((topic) => (
-    <SelectItem key={topic} value={topic}>
-      {topic}
-    </SelectItem>
-  ));
-  const shown =
-    selectedTopic === 'all' ? items : items.filter((item) => item.topic === selectedTopic);
+const LIST: View = { kind: 'list' };
 
-  // Partial<Draft> cannot be built from literal keys while Draft is generic.
-  const changeField = (field: Partial<Fields>) => change(field as Partial<Draft>);
+/** The list, topic filter, editor and questions of the quizzes page or the resources page. */
+export default function ContentPage({ kind }: { kind: Kind }) {
+  const page = KINDS[kind];
+  const { label, plural, icon: EmptyIcon } = page;
+  const notify = useToast();
+  const [items, setItems] = useState<Array<Item> | 'loading'>('loading');
+  const [shownTopic, setShownTopic] = useState('all');
+  const [view, setView] = useState<View>(LIST);
 
-  const addTopic = () => {
-    const topic = newTopic.trim();
-    if (topic && !topics.includes(topic)) {
-      changeField({ topic });
-      setNewTopic('');
-      setIsAddingTopic(false);
+  useEffect(() => {
+    void loadItems(kind).then((answer) => {
+      setItems(answer.kind === 'ok' ? answer.value : []);
+      if (answer.kind === 'failed') {
+        notify({ kind: 'error', message: `Failed to load ${plural} from the server` });
+      }
+    });
+  }, [kind, plural, notify]);
+
+  const loaded = items === 'loading' ? [] : items;
+  const topics = [...new Set(loaded.map((item) => item.topic))];
+  const shown = loaded.filter((item) => shownTopic === 'all' || item.topic === shownTopic);
+
+  /** Takes out the item with this id, and puts in what the server saved. */
+  const replace = (id: number, saved: Array<Item>) =>
+    setItems((current) =>
+      (current === 'loading' ? [] : current)
+        .filter((item) => item.id !== id)
+        .concat(saved)
+        .toSorted((a, b) => a.id - b.id)
+    );
+
+  const answerYes = async (asking: Asking) => {
+    const { path, init, done, failed } = question(asking.kind, asking.item);
+    const answer = await sendItem(kind, path, init);
+    if (answer.kind === 'failed') {
+      notify({ kind: 'error', message: failed });
+      return;
     }
+    replace(asking.item.id, asking.kind === 'delete' ? [] : [answer.value]);
+    notify({ kind: 'success', message: done });
+    setView(LIST);
   };
+
+  const editorContent = (): ModalContent | null => {
+    if (view.kind !== 'edit' && view.kind !== 'save') return null;
+    const { item } = view;
+    return {
+      title: item.id === 0 ? page.editorTitle : `Edit ${label}`,
+      description: page.editorIntro,
+      body: (
+        <Editor
+          item={item}
+          topics={topics}
+          onChange={(changed) => setView({ kind: 'edit', item: changed })}
+          onUploaded={(created) => {
+            replace(created.id, [created]);
+            // The upload already stored a resource, so the form now edits that one. The topic and
+            // title may have changed since, and another item may be open.
+            setView((now) =>
+              (now.kind === 'edit' || now.kind === 'save') && now.item.id === item.id
+                ? { ...now, item: { ...created, topic: now.item.topic, title: now.item.title } }
+                : now
+            );
+          }}
+          onSubmit={() => setView({ kind: 'save', item })}
+        />
+      ),
+    };
+  };
+
+  const questionContent = (): ModalContent | null => {
+    if (view.kind === 'list' || view.kind === 'edit') return null;
+    const { title, text, action, icon: Icon, look } = question(view.kind, view.item);
+    return {
+      title,
+      description: text,
+      body: (
+        <div className="flex flex-col-reverse space-x-2 sm:flex-row sm:justify-start">
+          <Button look={look} onClick={() => void answerYes(view)}>
+            <Icon className="h-4 w-4 mr-2" />
+            {action}
+          </Button>
+          <Button look="outline" onClick={closeQuestion}>
+            Cancel
+          </Button>
+        </div>
+      ),
+    };
+  };
+
+  const closeQuestion = () =>
+    setView((now) => (now.kind === 'save' ? { ...now, kind: 'edit' } : LIST));
 
   return (
     <div>
       <div className="rise mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-            {heading}
+            {page.heading}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{intro}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{page.intro}</p>
         </div>
-        <Dialog open={content.isEditorOpen} onOpenChange={content.setEditorOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex items-center gap-2">
+        <Modal
+          content={editorContent()}
+          onOpenChange={(open) => setView(open ? { kind: 'edit', item: page.blank } : LIST)}
+          trigger={
+            <Button className="gap-2">
               <Plus className="h-4 w-4" />
-              {createLabel}
+              {page.createLabel}
             </Button>
-          </DialogTrigger>
-          <DialogContent className={`${editorWidth} max-h-[90vh] overflow-y-auto`}>
-            <DialogHeader>
-              <DialogTitle>{editing ? `Edit ${label}` : editorTitle}</DialogTitle>
-              {editorIntro && <DialogDescription>{editorIntro}</DialogDescription>}
-            </DialogHeader>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                content.askToSave();
-              }}
-              className="space-y-4"
-            >
-              <Field label="Topic">
-                {(control) =>
-                  isAddingTopic ? (
-                    <div className="flex gap-2">
-                      <Input
-                        value={newTopic}
-                        onChange={(e) => setNewTopic(e.target.value)}
-                        placeholder="Enter new topic"
-                      />
-                      <Button type="button" onClick={addTopic}>
-                        Add
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsAddingTopic(false)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex gap-2">
-                      <Select
-                        value={draft.topic}
-                        onValueChange={(topic) => changeField({ topic })}
-                      >
-                        <SelectTrigger {...control}>
-                          <SelectValue placeholder="Select a topic" />
-                        </SelectTrigger>
-                        <SelectContent>{topicItems}</SelectContent>
-                      </Select>
-                      <Button type="button" variant="outline" onClick={() => setIsAddingTopic(true)}>
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )
-                }
-              </Field>
-              <Field label="Title">
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="title"
-                    placeholder={`${label} title`}
-                    value={draft.title}
-                    onChange={(e) => changeField({ title: e.target.value })}
-                  />
-                )}
-              </Field>
-              {fields}
-              <Button type="submit" className="w-full">
-                <Save className="h-4 w-4 mr-2" />
-                {editing ? 'Save Changes' : `Create ${label}`}
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+          }
+          className={`${page.editorWidth} max-h-[90vh] overflow-y-auto`}
+        />
       </div>
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -173,85 +139,47 @@ export default function ContentPage<Draft extends Fields>({
           <Filter className="h-4 w-4 text-muted-foreground" />
           <span className="text-sm font-medium">Filter by Topic:</span>
         </div>
-        <Select value={selectedTopic} onValueChange={setSelectedTopic}>
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Select a topic" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Topics</SelectItem>
-            {topicItems}
-          </SelectContent>
-        </Select>
+        <Select
+          value={shownTopic}
+          onChange={setShownTopic}
+          options={[
+            { value: 'all', label: 'All Topics' },
+            ...topics.map((value) => ({ value, label: value })),
+          ]}
+          className="w-[200px]"
+        />
       </div>
 
-      {content.loading ? (
-        <div className="text-center py-10">Loading {plural}...</div>
-      ) : shown.length === 0 ? (
-        <Card className="rounded-xl border-border/70 shadow-sm">
-          <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary">
-              <EmptyIcon className="h-6 w-6" />
-            </span>
-            <p className="text-sm text-muted-foreground">
-              {selectedTopic === 'all'
-                ? `No ${plural} found. Create your first ${noun}!`
-                : `No ${plural} found for topic "${selectedTopic}"`}
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
+      {items === 'loading' && <div className="text-center py-10">Loading {plural}...</div>}
+      {items !== 'loading' && shown.length === 0 && (
+        <div className={`${CARD} flex flex-col items-center gap-3 px-6 py-14 text-center`}>
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-primary">
+            <EmptyIcon className="h-6 w-6" />
+          </span>
+          <p className="text-sm text-muted-foreground">
+            {shownTopic === 'all'
+              ? `No ${plural} found. Create your first ${kind}!`
+              : `No ${plural} found for topic "${shownTopic}"`}
+          </p>
+        </div>
+      )}
+      {shown.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           {shown.map((item) => (
-            <Card key={item.id} className="rounded-xl border-border/70 shadow-sm">
-              <CardHeader>{cardHeader(item)}</CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-2">Topic: {item.topic}</p>
-                {cardBody(item)}
-              </CardContent>
-              <CardFooter className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => content.edit(item)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </Button>
-                {cardAction?.(item)}
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => content.setToDelete(item)}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete
-                </Button>
-              </CardFooter>
-            </Card>
+            <ItemCard
+              key={item.id}
+              item={item}
+              onPick={(action) => setView({ kind: action, item })}
+            />
           ))}
         </div>
       )}
 
-      <ConfirmDialog
-        open={content.toDelete !== null}
-        title="Confirm Deletion"
-        action="Delete"
-        icon={Trash2}
-        variant="destructive"
-        onConfirm={content.remove}
-        onCancel={() => content.setToDelete(null)}
-      >
-        Are you sure you want to delete the {noun} &quot;{content.toDelete?.title}&quot;? This action
-        cannot be undone.
-      </ConfirmDialog>
-
-      <ConfirmDialog
-        open={content.toSave !== null}
-        title="Confirm Save"
-        action="Save"
-        icon={Save}
-        onConfirm={content.save}
-        onCancel={() => content.setToSave(null)}
-      >
-        Are you sure you want to {editing ? 'save changes to' : 'create'} the {noun} &quot;
-        {content.toSave?.title}&quot;?
-      </ConfirmDialog>
+      <Modal
+        content={questionContent()}
+        onOpenChange={closeQuestion}
+        className="max-w-lg sm:max-w-md"
+      />
     </div>
   );
 }

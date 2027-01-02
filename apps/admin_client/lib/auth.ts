@@ -1,50 +1,31 @@
-// lib/auth.ts
-import * as jose from 'jose';
-import type { UserPayload } from './types'; // Import your type definition
+import { jwtVerify, SignJWT } from 'jose';
 
 const secret = process.env.JWT_SECRET;
+if (!secret) throw new Error('JWT_SECRET environment variable is not set!');
 
-if (!secret) {
-  throw new Error('JWT_SECRET environment variable is not set!');
-}
+const key = new TextEncoder().encode(secret);
 
-// Encode the secret into a Uint8Array for jose
-const secretKey = new TextEncoder().encode(secret);
-const algorithm = 'HS256'; // Explicitly define the algorithm
+export const AUTH_COOKIE = 'auth_token';
+/** How long a sign-in lasts, in seconds: the life of both the token and its cookie. */
+export const SESSION_SECONDS = 60 * 60;
 
-// Function to encode a payload into a JWT using jose
-export async function encodeToken(payload: Omit<UserPayload, 'iat' | 'exp'>): Promise<string> {
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const expirationTime = issuedAt + 60 * 60; // 1 hour in seconds
+// The backend checks the same token in apps/backend/auth.ts: keep the algorithm, role and exp in step.
+export const signAdminToken = () =>
+  new SignJWT({ role: 'admin' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject('admin_user')
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_SECONDS}s`)
+    .sign(key);
 
-  return await new jose.SignJWT({ ...payload }) // Pass the custom payload
-    .setProtectedHeader({ alg: algorithm })
-    .setIssuedAt(issuedAt)
-    .setExpirationTime(expirationTime)
-    .setSubject(payload.sub) // Standard 'sub' claim
-    .sign(secretKey);
-}
-
-// Function to decode and validate a JWT using jose
-export async function decodeToken(token: string): Promise<UserPayload | null> {
+export async function isAdminToken(token: string) {
   try {
-    const { payload } = await jose.jwtVerify<UserPayload>(
-        token,
-        secretKey,
-        { algorithms: [algorithm] } // Specify expected algorithms
-    );
-
-    // Basic check for expected structure after verification
-    if (!payload || typeof payload.sub !== 'string' || payload.role !== 'admin') {
-        console.error('Decoded token payload is missing expected fields or has incorrect role.');
-        return null;
-    }
-
-    return payload; // Payload structure should match UserPayload
-
-  } catch (error: any) {
-    console.error('Error decoding/verifying token:', error.code || error.message);
-    // Example error codes: JOSE_ERR_JWT_EXPIRED, JOSE_ERR_SIGNATURE_VERIFICATION_FAILED, JOSE_ERR_JWT_MALFORMED
-    return null;
+    const { payload } = await jwtVerify(token, key, {
+      algorithms: ['HS256'],
+      requiredClaims: ['sub'],
+    });
+    return payload.role === 'admin';
+  } catch {
+    return false;
   }
 }
