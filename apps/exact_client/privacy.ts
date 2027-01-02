@@ -16,22 +16,21 @@ const PIN = /^[0-9]{4,8}$/
 async function pbkdf2(password: string, salt: string, rounds: number): Promise<string> {
   // HMAC hashes the padded key with the message, then the other padded key with that
   // hash. The platform's digest does this several times faster than script can on a phone.
-  const first = new TextEncoder().encode(`${"\0".repeat(64)}${salt}\0\0\0\u0001`)
+  const encoder = new TextEncoder()
+  const key = encoder.encode(password.padEnd(64, "\0"))
   const inner = new Uint8Array(96)
   const outer = new Uint8Array(96)
-  for (let i = 0; i < 64; i++) {
-    const byte = i < password.length ? password.charCodeAt(i) : 0
-    first[+i] = byte ^ 0x36
-    inner[+i] = byte ^ 0x36
-    outer[+i] = byte ^ 0x5c
-  }
+  inner.set(key.map(byte => byte ^ 0x36))
+  outer.set(key.map(byte => byte ^ 0x5c))
+  let message = new Uint8Array([...inner.subarray(0, 64), ...encoder.encode(`${salt}\0\0\0\u0001`)])
   const sum = new Int32Array(8)
-  for (let r = 0; r < rounds; r++) {
-    outer.set(new Uint8Array(await crypto.subtle.digest("SHA-256", r === 0 ? first : inner)), 64)
+  for (let round = 0; round < rounds; round++) {
+    outer.set(new Uint8Array(await crypto.subtle.digest("SHA-256", message)), 64)
     const hash = await crypto.subtle.digest("SHA-256", outer)
     inner.set(new Uint8Array(hash), 64)
+    message = inner
     const words = new Int32Array(hash)
-    for (let i = 0; i < 8; i++) sum[+i] ^= words[+i]
+    for (let i = 0; i < 8; i++) sum[+i] = (sum[+i] ?? 0) ^ (words[+i] ?? 0)
   }
   return Array.from(new Uint8Array(sum.buffer), byte => byte.toString(16).padStart(2, "0")).join("")
 }
@@ -45,7 +44,6 @@ export async function makePin(pin: string): Promise<string> {
 
 /** Whether the PIN matches. A saved value that this version cannot read matches nothing. */
 export async function checkPin(pin: string, saved: string): Promise<boolean> {
-  const [version, rounds, salt, hash] = saved.split("$")
-  if (version !== "v1" || !PIN.test(pin) || !hash || !(Number(rounds) > 0)) return false
-  return (await pbkdf2(pin, salt, Number(rounds))) === hash
+  const [, rounds, salt, hash] = /^v1\$([1-9]\d*)\$([^$]+)\$([0-9a-f]{64})$/.exec(saved) ?? []
+  return PIN.test(pin) && salt !== undefined && await pbkdf2(pin, salt, Number(rounds)) === hash
 }

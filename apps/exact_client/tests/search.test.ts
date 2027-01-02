@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test"
 import data from "../data/documents.json"
 import { findPassage, isUrgent } from "../search"
+import {
+  ABOUT_A_PERSON, DANGER_RULES, GENERIC, INTENTS, PERSONAL, STOPWORDS, TELUGU, TELUGU_DANGER, TOPICS,
+} from "../vocabulary"
 
-const titles = data.map(document => document.title)
-const contents = data.map(document => document.content)
+const blocksOf = (title: string) => data.find(document => document.title === title)?.content.split("\n\n") ?? []
 
 const NOTHING = { found: false, title: "", text: "" }
 
@@ -132,11 +134,18 @@ const NOT_URGENT = [
   "నా చంప మీద మచ్చ",
 ]
 
+// Search cleans a question but not its own lists, so "don't" in a list would never match.
+test("the vocabulary holds only plain words", () => {
+  const rules = [...DANGER_RULES, ...TOPICS].flatMap(({ all, not = "" }) => [...all, not])
+  const lists = [STOPWORDS, GENERIC, PERSONAL, ABOUT_A_PERSON, TELUGU_DANGER, ...TELUGU.flat(), ...rules,
+    ...TOPICS.map(topic => topic.title), ...INTENTS.flatMap(({ any, add }) => [any, add])]
+  expect(lists.filter(text => /[^\u0C00-\u0C7Fa-z0-9 |*]|ళ్ళ/.test(text))).toEqual([])
+})
+
 test("finds the right section of the right document, word for word and whole", () => {
   const wrong = Object.entries(ANSWERS).flatMap(([title, questions]) => questions.flatMap(([question, start]) => {
     const passage = findPassage(question)
-    const blocks = contents[titles.indexOf(title)].split("\n\n")
-    const whole = passage.text.split("\n\n").every(block => blocks.includes(block))
+    const whole = passage.text.split("\n\n").every(block => blocksOf(title).includes(block))
     return passage.found && passage.title === title && whole && passage.text.startsWith(start) ? [] : [{ question, passage }]
   }))
   expect(wrong).toEqual([])
@@ -149,7 +158,7 @@ test("shows the same section in Telugu", () => {
 })
 
 test("finds nothing when no document answers the question", () => {
-  expect(UNANSWERED.filter(question => Bun.deepEquals(findPassage(question), NOTHING) === false)).toEqual([])
+  expect(UNANSWERED.filter(question => !Bun.deepEquals(findPassage(question), NOTHING))).toEqual([])
 })
 
 test("notices messages from someone who may be in danger", () => {
