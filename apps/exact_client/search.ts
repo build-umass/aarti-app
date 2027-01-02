@@ -42,8 +42,8 @@ function words(text: string): Array<string> {
     .toLowerCase()
     // Telugu writes the same doubled consonant in two ways.
     .replaceAll("ళ్ళ", "ళ్ల")
-    .replaceAll(/[\u200B-\u200D\u2060\uFEFF]/g, "")
-    .replaceAll(/(?<=\d),(?=\d)|['\u2019](?:s(?![a-z]))?/g, "")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
+    .replace(/(?<=\d),(?=\d)|['\u2019](?:s(?![a-z]))?/g, "")
     .split(/[^\u0C00-\u0C7Fa-z0-9]+/).filter(word => word !== "")
 }
 
@@ -133,7 +133,7 @@ const ENDING = "(?:ం|ము|ు|ా|పు|ి)?(?:లు|ల|ళ్లు|ళ
 
 /** A run of words as a pattern, in the notation that the vocabulary explains. */
 const patternOf = (run: string): string =>
-  run.replaceAll("*", "[^ ]*").replaceAll(/[\u0C00-\u0C7F]+(?= |$)/g, `$&${ENDING}`)
+  run.replaceAll("*", "[^ ]*").replace(/[\u0C00-\u0C7F]+(?= |$)/g, `$&${ENDING}`)
 
 type Run = { form: string; length: number; start: string; english: string }
 
@@ -152,7 +152,7 @@ function replaceRuns(line: string, runs: Array<Run>): string {
   const near = runs.filter(run => line.includes(run.start))
   if (near.length === 0) return line
   const pattern = new RegExp(` (?:${near.map(run => `(${patternOf(run.form)})`).join("|")})(?= )`, "g")
-  return line.replaceAll(pattern, (_, ...groups: Array<string | undefined>) =>
+  return line.replace(pattern, (_, ...groups: Array<string | undefined>) =>
     ` ${near.find((_run, i) => groups[i] !== undefined)?.english ?? ""}`)
 }
 
@@ -174,7 +174,7 @@ const MINORS_AGE = new RegExp([
 
 /** The stems of a question's line in English, as a line to look for phrases in. */
 const toEnglish = (line: string): string =>
-  asLine(stemsOf(termsIn(replaceRuns(line.replaceAll(MINORS_AGE, "$& minor"), teluguRuns))))
+  asLine(stemsOf(termsIn(replaceRuns(line.replace(MINORS_AGE, "$& minor"), teluguRuns))))
 
 // ---------------------------------------------------------------- Danger
 
@@ -191,7 +191,7 @@ const ONLY_HELP = /^(?=.* help ) (?:(?:help|please|pleas|me|us|i|need|now) )+$/
  */
 export function isUrgent(question: string): boolean {
   const line = lineOf(question)
-  const english = toEnglish(lineOf(line.replaceAll(JEST, " ")))
+  const english = toEnglish(lineOf(line.replace(JEST, " ")))
   return replaceRuns(line, teluguDangers) !== line || ONLY_HELP.test(english) || dangers.some(rule => holds(english, rule)) ||
     (matches(english, aboutPerson) && topics.some(topic => topic.danger && holds(english, topic)))
 }

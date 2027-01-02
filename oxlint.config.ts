@@ -17,4 +17,11 @@ export default defineConfig({
     'typescript/switch-exhaustiveness-check': 'error',
     'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
   },
+  overrides: [
+    {
+      // In the phone app's script engine, replaceAll with a pattern is several times slower than replace.
+      files: ['apps/exact_client/**'],
+      rules: { 'unicorn/prefer-string-replace-all': 'off' },
+    },
+  ],
 });
