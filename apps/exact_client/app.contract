@@ -161,7 +161,6 @@ component App:
     checkContent
     ticks
     toggleTick
-    openGuides
     openHelp
     closeHelp
   action rename(name: string):
@@ -274,12 +273,11 @@ component App:
       checkedAt = timeNow(clock.epochAtZero)
     if contentCheck == "checking":
       contentCheck = result
+  // Home's card for the guides opens a page of its own tab.
   action pick(name: string):
-    nav = select(nav, name)
+    nav = name == "guides" ? go(nav, path("guides")) : select(nav, name)
   action follow(url: string):
     nav = go(nav, url)
-  action openGuides:
-    nav = go(nav, path("guides"))
   // A mark starts with the visit, so opening the guide again starts clean.
   action toggleTick(visit: string, mark: string):
     ticks = ticks.some(k => k == mark) ? ticks.filter(k => k != mark) : ticks.filter(k => k.startsWith(`${visit}/`)).concat([mark])
@@ -331,7 +329,7 @@ component App:
                   ):
                     // A pushed page has a title of its own, in a second bar.
                     let guide = guideTitle(e.params.id, clock.resolvedLocale == "te")
-                    let pushed = match e.name { case "resource" => shown.resources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? tabName("resources"), case "guides" => t("guides.title"), case "guide" => guide == "" ? t("guides.title") : guide, case _ => "" }
+                    let pushed = match e.name { case "resource" => shown.resources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? tabName("resources"), case "guides" => tabName("guides"), case "guide" => guide == "" ? tabName("guides") : guide, case _ => "" }
                     // A guide opened from the chat keeps the chat's header.
                     let title = tabName(e.name == "resource" ? "resources" : tab.name)
                     if !isHelp(e.name):

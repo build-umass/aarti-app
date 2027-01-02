@@ -2,6 +2,8 @@ use { PrivacySettings, ConfirmDialog, SettingsTitle } from "./privacy.contract"
 use { WrittenAnswers } from "./model.contract"
 use { ContentUpdates } from "../updates.contract"
 
+type Page = { platform: string }
+
 component Settings:
   inject:
     username: string
@@ -9,6 +11,7 @@ component Settings:
     resetAnswers: action()
     resetBookmarks: action()
     contentServer: string
+  resource page = exactPage() as shape Page
   // None until the person types, so the field follows a name set elsewhere.
   state draft: string? = none
   state noticeTitle = ""
@@ -54,7 +57,8 @@ component Settings:
             DangerButton(name="delete-bookmarks", icon="symbol:delete", label=t("settings.delete_bookmarks.button"))
           if contentServer != "":
             ContentUpdates()
-          WrittenAnswers()
+          if page.platform == "ios":
+            WrittenAnswers()
           PrivacySettings()
       ConfirmDialog(
         name="reset-quiz", title=t("settings.reset_quiz.confirm_title"),

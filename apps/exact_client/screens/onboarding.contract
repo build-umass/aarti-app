@@ -5,8 +5,6 @@ component Onboarding:
   inject:
     rename: action(string)
   state name = ""
-  action edit(value: string):
-    name = value
   derive trimmed = name.trim()
   action start:
     if trimmed == "":
@@ -38,7 +36,7 @@ component Onboarding:
             color="neutral.ink", text-align="center", margin-bottom=12
           )
           input(
-            class=NameInput, value=name, input=edit,
+            class=NameInput, bind=name,
             placeholder=t("onboarding.name_input_placeholder"),
             aria-label=t("onboarding.name_input_label"), autocapitalize="words", autocorrect="off",
             maxlength=50, testId="name-input"
