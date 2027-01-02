@@ -1,5 +1,4 @@
 import { BookOpen, HelpCircle } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
 interface Common {
   /** 0 until the server gives the item its number. */
@@ -26,20 +25,7 @@ export type Item = Quiz | Resource;
 /** Also the item's name in messages and its route on the backend. */
 export type Kind = Item['kind'];
 
-interface KindText {
-  label: string;
-  plural: string;
-  heading: string;
-  intro: string;
-  createLabel: string;
-  editorTitle: string;
-  editorIntro: string;
-  editorWidth: string;
-  icon: LucideIcon;
-  blank: Item;
-}
-
-export const KINDS: Record<Kind, KindText> = {
+export const KINDS = {
   quiz: {
     label: 'Quiz',
     plural: 'quizzes',
@@ -59,7 +45,7 @@ export const KINDS: Record<Kind, KindText> = {
       options: ['', '', '', ''],
       correctAnswer: '',
       feedback: '',
-    },
+    } satisfies Quiz,
   },
   resource: {
     label: 'Resource',
@@ -71,6 +57,13 @@ export const KINDS: Record<Kind, KindText> = {
     editorIntro: 'Upload a PDF file or manually enter resource content',
     editorWidth: 'max-w-4xl',
     icon: BookOpen,
-    blank: { kind: 'resource', id: 0, topic: '', title: '', content: '', isPublished: false },
+    blank: {
+      kind: 'resource',
+      id: 0,
+      topic: '',
+      title: '',
+      content: '',
+      isPublished: false,
+    } satisfies Resource,
   },
 };
