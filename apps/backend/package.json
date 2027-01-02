@@ -5,7 +5,6 @@
   "keywords": [],
   "license": "ISC",
   "author": "",
-  "main": "index.js",
   "scripts": {
     "build": "tsc --build",
     "test": "tsc --build && node --test dist/content.test.js dist/auth.test.js dist/pdf.test.js",
