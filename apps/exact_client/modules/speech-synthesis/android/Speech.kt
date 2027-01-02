@@ -2,6 +2,7 @@ package exact.local.speech_synthesis
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -10,122 +11,100 @@ import android.speech.tts.UtteranceProgressListener
 import exact.android.ExactCallFailure
 import exact.android.ExactModuleContext
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 import kotlin.concurrent.thread
-import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.startCoroutine
 import kotlin.coroutines.suspendCoroutine
+
+// Engine callbacks and requests all take their turn on the main looper.
+private val main = Handler(Looper.getMainLooper())
+
+private suspend fun <T> onMain(action: suspend () -> T): T =
+    suspendCoroutine { reply -> main.post { action.startCoroutine(reply) } }
+
+private suspend fun <T> CompletableFuture<T>.await(): T = suspendCoroutine { reply -> thenAccept(reply::resume) }
 
 private fun ExactModuleContext.reader() = service(Reader::class.java) { Reader() }
 
 suspend fun speak(context: ExactModuleContext, text: String, lang: String, voice: String): SpeechUtteranceInfo {
     val reader = context.reader()
-    return suspendCoroutine { reply ->
-        reader.main.post { suspend { reader.speak(context, text, voice) }.startCoroutine(reply) }
-    }
+    return onMain { reader.speak(context, text, voice) }
 }
 
 suspend fun speechSynthesisEnd(context: ExactModuleContext, utterance: String): SpeechSynthesisEnd {
     val reader = context.reader()
-    return suspendCoroutine { reply -> reader.main.post { reader.end(utterance, reply) } }
+    return onMain { reader.end(utterance) }
 }
 
 suspend fun cancelSpeech(context: ExactModuleContext) {
     val reader = context.reader()
-    suspendCoroutine<Unit> { reply ->
-        reader.main.post { reply.resumeWith(runCatching { reader.stop() }) }
-    }
+    onMain { reader.stop() }
 }
 
 suspend fun speechSynthesisVoices(
     context: ExactModuleContext, emit: suspend (List<SpeechSynthesisVoice>) -> Unit
 ): List<SpeechSynthesisVoice> {
     val activity = context.androidContext as Activity
-    val main = Handler(Looper.getMainLooper())
+    val returns = Returns()
+    main.post { activity.registerActivityLifecycleCallbacks(returns) }
+    context.onStop { main.post { activity.unregisterActivityLifecycleCallbacks(returns) } }
     var last = emptyList<SpeechSynthesisVoice>()
     emit(last)
-    val changes = VoiceChanges()
-    main.post { activity.registerActivityLifecycleCallbacks(changes) }
-    try {
-        context.onStop { main.post { changes.stop() } }
-        while (suspendCoroutine { next -> main.post { changes.waitForResume(next) } }) {
-            val list = suspendCoroutine<List<SpeechSynthesisVoice>?> { reply ->
-                main.post { changes.load(activity, main, reply) }
-            } ?: break
-            if (context.androidContext == null) break
-            if (list != last) emit(list)
-            last = list
-        }
-        return last
-    } finally {
-        main.post {
-            changes.stop()
-            activity.unregisterActivityLifecycleCallbacks(changes)
+    while (true) {
+        // Made before the lookup, so that a return during it counts.
+        val back = CompletableFuture<Unit>()
+        returns.next = back
+        val list = installedVoices(activity.applicationContext)
+        if (list != last) emit(list)
+        last = list
+        back.await()
+    }
+}
+
+/** Starts the phone's speech engine, or fails if it has none. */
+private suspend fun connect(app: Context): TextToSpeech = suspendCoroutine { reply ->
+    main.post {
+        lateinit var engine: TextToSpeech
+        engine = TextToSpeech(app) { status ->
+            // Android can call this before the constructor returns.
+            main.post {
+                if (status != TextToSpeech.SUCCESS) engine.shutdown()
+                reply.resumeWith(runCatching {
+                    check(status == TextToSpeech.SUCCESS) { "Speech engine unavailable" }
+                    engine
+                })
+            }
         }
     }
 }
 
-// Use a fresh connection on return from Settings. Stopping narration must not cancel this lookup.
-private class VoiceChanges : Application.ActivityLifecycleCallbacks {
-    private var stopped = false
-    private var dirty = true
-    private var waiting: Continuation<Boolean>? = null
-    private var loading: Continuation<List<SpeechSynthesisVoice>?>? = null
-    private var engine: TextToSpeech? = null
-
-    fun waitForResume(next: Continuation<Boolean>) {
-        if (stopped || dirty) {
-            dirty = false
-            next.resume(!stopped)
-        } else waiting = next
-    }
-
-    fun load(activity: Activity, main: Handler, reply: Continuation<List<SpeechSynthesisVoice>?>) {
-        if (stopped) return reply.resume(null)
-        loading = reply
-        engine = TextToSpeech(activity.applicationContext) { status ->
-            main.post {
-                if (loading !== reply) return@post
-                val tts = engine ?: return@post
-                // Listing the voices waits for the engine's process, which is too slow for the main thread.
-                thread {
-                    val list = runCatching {
-                        check(status == TextToSpeech.SUCCESS) { "Speech engine unavailable" }
-                        tts.voices.orEmpty().sortedBy { it.name }.map {
-                            SpeechSynthesisVoice(voiceURI = it.name, lang = it.locale.toLanguageTag(),
-                                localService = !it.isNetworkConnectionRequired)
-                        }
-                    }
-                    main.post {
-                        if (loading !== reply) return@post
-                        tts.shutdown()
-                        engine = null
-                        loading = null
-                        reply.resumeWith(list)
-                    }
+// A fresh connection, because the person can have changed the engine in Settings.
+private suspend fun installedVoices(app: Context): List<SpeechSynthesisVoice> {
+    val engine = connect(app)
+    return suspendCoroutine { reply ->
+        // Listing the voices waits for the engine's process, which is too slow for the main thread.
+        thread {
+            val list = runCatching {
+                engine.voices.orEmpty().sortedBy { it.name }.map {
+                    SpeechSynthesisVoice(voiceURI = it.name, lang = it.locale.toLanguageTag(),
+                        localService = !it.isNetworkConnectionRequired)
                 }
+            }
+            main.post {
+                engine.shutdown()
+                reply.resumeWith(list)
             }
         }
     }
+}
 
-    fun stop() {
-        stopped = true
-        engine?.shutdown()
-        engine = null
-        val load = loading
-        val next = waiting
-        loading = null
-        waiting = null
-        load?.resume(null)
-        next?.resume(false)
-    }
+/** Completes `next` when the person returns to the app. */
+private class Returns : Application.ActivityLifecycleCallbacks {
+    @Volatile var next = CompletableFuture<Unit>()
 
     override fun onActivityResumed(activity: Activity) {
-        if (stopped) return
-        val next = waiting
-        waiting = null
-        dirty = next == null
-        next?.resume(true)
+        next.complete(Unit)
     }
     override fun onActivityCreated(activity: Activity, state: Bundle?) {}
     override fun onActivityStarted(activity: Activity) {}
@@ -135,39 +114,39 @@ private class VoiceChanges : Application.ActivityLifecycleCallbacks {
     override fun onActivityDestroyed(activity: Activity) {}
 }
 
-// Serialize engine callbacks and foreground requests on the main looper.
 private class Reader : UtteranceProgressListener(), AutoCloseable {
-    val main = Handler(Looper.getMainLooper())
+    private sealed interface State {
+        data object Silent : State
+        /** Waiting for the engine. Each request has its own object. */
+        class Starting : State
+        /** Kept after its end, for a caller that asks later. */
+        class Reading(val id: String) : State {
+            val end = CompletableFuture<SpeechSynthesisEnd>()
+
+            fun end(error: String?) = end.complete(SpeechSynthesisEnd(utterance = id, error = error))
+        }
+    }
+
+    private var state: State = State.Silent
     private var engine: TextToSpeech? = null
-    private var starting: Continuation<Int>? = null
-    private var closed = false
-    private var current: String? = null
-    // The last text read to its end, for a caller that asks later.
-    private var finished: String? = null
-    private val waiting = mutableListOf<Continuation<SpeechSynthesisEnd>>()
 
-    private fun onMain(action: () -> Unit) {
-        if (Looper.myLooper() == Looper.getMainLooper()) action() else main.post(action)
-    }
+    private fun reading(id: String) = (state as? State.Reading)?.takeIf { it.id == id }
 
-    fun end(id: String, reply: Continuation<SpeechSynthesisEnd>) {
-        if (id == current) waiting.add(reply)
-        else reply.resume(SpeechSynthesisEnd(utterance = id, error = if (id == finished) null else "interrupted"))
-    }
+    suspend fun end(id: String): SpeechSynthesisEnd =
+        reading(id)?.end?.await() ?: SpeechSynthesisEnd(utterance = id, error = "interrupted")
 
     suspend fun speak(context: ExactModuleContext, text: String, uri: String): SpeechUtteranceInfo {
-        check(!closed)
         val app = checkNotNull(context.androidContext).applicationContext
         stop()
-        if (engine == null) {
-            val status = suspendCoroutine<Int> { reply ->
-                starting = reply
-                engine = TextToSpeech(app) { result -> main.post { started(reply, result) } }
-                context.onStop { onMain { started(reply, TextToSpeech.ERROR) } }
+        val request = State.Starting()
+        state = request
+        val voice = engine ?: connect(app).also {
+            if (state !== request) {
+                it.shutdown()
+                error("Another request took over")
             }
-            check(status == TextToSpeech.SUCCESS && context.androidContext != null) { "Speech engine unavailable" }
+            engine = it
         }
-        val voice = checkNotNull(engine)
         check(voice.setOnUtteranceProgressListener(this) == TextToSpeech.SUCCESS)
         val selected = voice.voices?.find { it.name == uri }
         if (selected == null || voice.setVoice(selected) != TextToSpeech.SUCCESS) {
@@ -176,16 +155,8 @@ private class Reader : UtteranceProgressListener(), AutoCloseable {
         val id = UUID.randomUUID().toString()
         checkNotNull(context.androidContext) { "Speech request retired" }
         check(voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS)
-        current = id
+        state = State.Reading(id)
         return SpeechUtteranceInfo(id)
-    }
-
-    // Only the request that waits for the engine can start it, once.
-    private fun started(reply: Continuation<Int>, status: Int) {
-        if (starting !== reply) return
-        starting = null
-        if (status != TextToSpeech.SUCCESS) shutdown()
-        reply.resume(status)
     }
 
     override fun onStart(id: String) {}
@@ -194,34 +165,23 @@ private class Reader : UtteranceProgressListener(), AutoCloseable {
     override fun onError(id: String) = ended(id, "synthesis-failed")
 
     private fun ended(id: String, error: String?) {
-        main.post { finish(id, error) }
-    }
-
-    private fun finish(id: String, error: String?) {
-        if (id != current) return
-        current = null
-        if (error == null) finished = id
-        val callers = waiting.toList()
-        waiting.clear()
-        callers.forEach { it.resume(SpeechSynthesisEnd(utterance = id, error = error)) }
-    }
-
-    private fun shutdown() {
-        engine?.shutdown()
-        engine = null
+        main.post { reading(id)?.end(error) }
     }
 
     fun stop() {
-        starting?.let { started(it, TextToSpeech.ERROR) }
-        current?.let {
-            finish(it, "interrupted")
+        val now = state
+        state = State.Silent
+        if (now is State.Reading) {
+            now.end("interrupted")
             engine?.stop()
         }
     }
 
-    override fun close() = onMain {
-        closed = true
-        stop()
-        shutdown()
+    override fun close() {
+        main.post {
+            stop()
+            engine?.shutdown()
+            engine = null
+        }
     }
 }

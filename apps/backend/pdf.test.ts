@@ -3,13 +3,19 @@ import { test } from 'node:test';
 import { pdfText } from './pdf';
 
 /** A small PDF with one page for each list of lines. */
-function pdf(...pages: string[][]): Buffer {
-  const objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+function pdf(...pages: Array<Array<string>>): Buffer {
+  const objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '',
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+  ];
   const kids = pages.map((lines) => {
-    const drawing = lines.map((line, i) => `BT /F1 12 Tf 72 ${700 - i * 20} Td (${line}) Tj ET`).join('\n');
-    objects.push(`<</Length ${drawing.length}>>stream\n${drawing}\nendstream`);
+    const drawing = lines
+      .map((line, i) => `BT /F1 12 Tf 72 ${700 - i * 20} Td (${line}) Tj ET`)
+      .join('\n');
     objects.push(
-      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents ${objects.length} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`
+      `<</Length ${drawing.length}>>stream\n${drawing}\nendstream`,
+      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents ${objects.length + 1} 0 R/Resources<</Font<</F1 3 0 R>>>>>>`
     );
     return `${objects.length} 0 R`;
   });
@@ -23,10 +29,12 @@ function pdf(...pages: string[][]): Buffer {
   });
   const start = file.length;
   file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.join('')}`;
-  return Buffer.from(`${file}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`);
+  return Buffer.from(
+    `${file}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`
+  );
 }
 
-test('an uploaded PDF gives its text, and a scan or a broken file does not pass for one', async () => {
+void test('an uploaded PDF gives its text, and a scan or a broken file does not pass for one', async () => {
   const file = pdf(['What is an FIR?', 'A first report.'], ['Page two.']);
   const size = file.length;
   assert.equal(await pdfText(file), 'What is an FIR?\nA first report.\n\nPage two.');

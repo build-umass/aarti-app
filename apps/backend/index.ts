@@ -1,25 +1,19 @@
-import http from 'http';
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import { createApp } from './app';
-import { connectToDatabase } from './db';
+
+dotenv.config({ path: '../../.env' });
 
 const PORT = process.env.PORT || 3002;
 
-async function startServer() {
-  try {
-    await connectToDatabase();
-    
-    const app = createApp();
-    const server = http.createServer(app);
-    
-    server.listen(PORT, () => {
-      console.log('Aarti app backend listening on port', PORT);
-    });
-  } catch (err) {
-    console.error('Failed to start server:', err);
-    process.exit(1);
-  }
+async function start() {
+  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/aarti-app');
+  console.log('Connected to MongoDB');
+  createApp().listen(PORT, (error) => {
+    if (error) throw error;
+    console.log('Aarti app backend listening on port', PORT);
+  });
 }
 
-startServer().catch((err) => {
-  console.error('Error starting Aarti app backend:', err);
-});
+// Node prints an error that nothing catches, and exits with 1.
+void start();

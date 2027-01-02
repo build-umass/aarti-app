@@ -1,0 +1,17 @@
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "es5",
+  "ignorePatterns": [
+    "**/*.md",
+    "**/vocabulary.ts",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.exact/**",
+    "**/data/**",
+    "**/strings/**",
+    "**/package-lock.json"
+  ]
+}

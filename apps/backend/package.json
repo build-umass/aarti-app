@@ -5,15 +5,10 @@
   "keywords": [],
   "license": "ISC",
   "author": "",
-  "main": "index.js",
   "scripts": {
     "build": "tsc --build",
     "test": "tsc --build && node --test dist/content.test.js dist/auth.test.js dist/pdf.test.js",
-    "start": "node dist/index.js",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "start": "node dist/index.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -28,8 +23,6 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.2.0",
     "@types/node": "^26.4.1",
-    "oxfmt": "^0.66.0",
-    "oxlint": "^1.81.0",
     "typescript": "^5.9.3"
   }
 }

@@ -11,6 +11,8 @@ type LearningContent = {
   resources: Resource[64],
 }
 
+enum ContentCheck = "" | "checking" | "updated" | "current" | "failed"
+
 // The version of data/quizzes.json and data/resources.json, in Unix seconds as the
 // server counts. Set it to the release date when they change, so that a new release
 // also replaces older downloaded content.
@@ -24,7 +26,7 @@ fn noContent() -> LearningContent = LearningContent(schema=1, version=0, quizzes
 component ContentUpdates:
   inject:
     contentUpdatedAt: number
-    contentCheck: string
+    contentCheck: ContentCheck
     checkContent: action()
   resource time = exactTime()
   derive checking = contentCheck == "checking"
@@ -35,4 +37,4 @@ component ContentUpdates:
       button(appearance="none", press=checkContent, disabled=checking, width="100%", min-height=48, box-sizing="border-box", padding="14px 12px", border-radius=8, background-color="brand.primary", opacity=(checking ? 0.7 : 1), testId="updates-check"):
         text((checking ? t("updates.checking") : t("updates.check")), font-size="max(16px, 1rem)", font-weight=600, text-align="center", color="neutral.white")
       if contentCheck != "" && !checking:
-        text((contentCheck == "updated" ? t("updates.updated") : contentCheck == "current" ? t("updates.current") : t("updates.failed")), role="status", margin-top=12, font-size="max(16px, 1rem)", line-height=1.5, color="gray.n700", testId="updates-status")
+        text((match contentCheck { case "updated" => t("updates.updated"), case "current" => t("updates.current"), case _ => t("updates.failed") }), role="status", margin-top=12, font-size="max(16px, 1rem)", line-height=1.5, color="gray.n700", testId="updates-status")

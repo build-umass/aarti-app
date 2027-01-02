@@ -6,25 +6,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "start": "next start"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.6",
-    "@radix-ui/react-label": "^2.1.2",
     "@radix-ui/react-select": "^2.1.6",
-    "@radix-ui/react-slot": "^1.1.2",
     "@radix-ui/react-toast": "^1.2.6",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "22.13.10",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "bcrypt": "^6.0.0",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "jose": "^6.0.10",
     "lucide-react": "^1.39.0",
     "next": "^16.3.4",
@@ -37,8 +29,6 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
-    "oxfmt": "^0.66.0",
-    "oxlint": "^1.81.0"
+    "@types/bcrypt": "^6.0.0"
   }
 }

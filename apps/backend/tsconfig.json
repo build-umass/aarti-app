@@ -1,26 +1,20 @@
 {
-    "compilerOptions": {
-      "target": "es2017",
-      "module": "nodenext",
-      "lib": ["es2017", "esnext.asynciterable"],
-      "skipLibCheck": true,
-      "sourceMap": true,
-      "outDir": "./dist",
-      "moduleResolution": "nodenext",
-      "removeComments": true,
-      "noImplicitAny": true,
-      "strictNullChecks": true,
-      "strictFunctionTypes": true,
-      "noImplicitThis": true,
-      "noUnusedLocals": true,
-      "noUnusedParameters": true,
-      "noImplicitReturns": true,
-      "noFallthroughCasesInSwitch": true,
-      "allowSyntheticDefaultImports": true,
-      "esModuleInterop": true,
-      "baseUrl": ".",
-    },
-    "exclude": ["node_modules"],
-    "include": ["./**/*.ts"]
-  }
-  
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "outDir": "./dist"
+  },
+  "exclude": ["node_modules", "dist"],
+  "include": ["./**/*.ts"]
+}

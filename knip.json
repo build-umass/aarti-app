@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "apps/exact_client/app.ts",
+        "apps/exact_client/tests/*.ts",
+        "apps/exact_client/modules/**/web/index.mjs"
+      ],
+      "project": ["apps/exact_client/**/*.{ts,mjs}"]
+    },
+    "apps/admin_client": { "entry": ["scripts/*.js"] },
+    "apps/backend": { "entry": ["*.test.ts"] }
+  }
+}

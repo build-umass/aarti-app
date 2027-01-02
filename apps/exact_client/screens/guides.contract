@@ -27,8 +27,7 @@ data guides: GuideEntry[16] from "../data/guides.json"
 fn guideTitle(id: string, telugu: bool) -> string = guides.filter(g => g.id == id).map(g => say(g.title, telugu)).join("")
 
 component Guides(help: action()):
-  resource clock = exactTime()
-  derive telugu = clock.resolvedLocale == "te"
+  derive telugu = t("content.language") == "te"
   view:
     scroll(position="absolute", inset=0, background-color="neutral.white", testId="guides"):
       column(class=ReadingColumn, gap=12):
@@ -50,8 +49,7 @@ component Guide(id: string, visit: string, help: action()):
   inject:
     ticks: string[16]
     toggleTick: action(string, string)
-  resource clock = exactTime()
-  derive telugu = clock.resolvedLocale == "te"
+  derive telugu = t("content.language") == "te"
   derive found = guides.find(g => g.id == id)
   view:
     scroll(position="absolute", inset=0, background-color="neutral.page", testId="guide"):

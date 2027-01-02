@@ -8,7 +8,7 @@ Aarti is a learning app with quizzes, articles, step-by-step guides, helplines a
 | Backend | `apps/backend` | Express 5, Mongoose 9, MongoDB | 3002 |
 | Admin client | `apps/admin_client` | Next 16, React 19, Tailwind 4, JWT auth | 3000 |
 
-The mobile app is offline-first: its content is bundled and the chat searches it on the device. The backend holds quizzes and resources for the admin dashboard. `types/index.ts` holds the interfaces that the admin client imports.
+The mobile app is offline-first: its content is bundled and the chat searches it on the device. The backend holds quizzes and resources for the admin dashboard.
 
 ## Prerequisites
 
@@ -18,8 +18,10 @@ The mobile app is offline-first: its content is bundled and the chat searches it
 ## Install
 
 ```bash
-(cd apps/admin_client && npm i) && (cd apps/backend && npm i)
+npm i && (cd apps/admin_client && npm i) && (cd apps/backend && npm i)
 ```
+
+The packages in the root are the checks that all three apps share.
 
 ## Environment variables
 
@@ -84,13 +86,13 @@ Run these from each app folder unless noted.
 | Types (admin) | `npx tsc --noEmit` | `apps/admin_client` |
 | Backend build | `npm run build` | `apps/backend` |
 | Mobile tests | `exact test tests` | `apps/exact_client` |
+| Mobile search and content tests | `bun test tests` | `apps/exact_client` |
 | Mobile tests (iOS) | `exact test tests-ios --target ios` | `apps/exact_client` |
 | Tests (backend) | `npm test` | `apps/backend` |
-| Lint (admin) | `npm run lint` | `apps/admin_client` |
+| Lint, all apps | `npm run lint` | repo root |
+| Format, all apps | `npm run format:check` (`npm run format` applies it) | repo root |
 | Production admin build | `npm run build` | `apps/admin_client` |
-| Dependency gate | `node scripts/check-unused-deps.mjs` | repo root |
-
-The dependency gate fails when a package in any `package.json` has no import evidence in its app's source and no entry in the script's keep-list.
+| Unused code and packages | `npm run unused` | repo root |
 
 ## Verify in the app
 
@@ -101,4 +103,4 @@ After changing the mobile app, use it the way a person would on the platforms yo
 - `apps/exact_client/README.md`: how the mobile app is built, and its commands
 - `apps/exact_client/REMAINING.md`: what is left before release
 - `docs/run-locally.md` and `docs/develop.md`: local setup and contributing
-- `CLAUDE.md` and `AGENTS.md`: conventions for agents and contributors
+- `AGENTS.md`: conventions for agents and contributors

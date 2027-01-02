@@ -1,5 +1,5 @@
 use { Resource, resourceText } from "../shapes.contract"
-use { ModelStatus } from "../modelhost.contract" by platform
+use { ModelStatus } from "../modelhost.contract"
 use askGemma from "local/gemma"
 use { ListenButton, MicButton, speechLang } from "./voice.contract"
 
@@ -14,23 +14,23 @@ type Lookup = {
   text: string,
 }
 
-// "nomatch", "failed" and "urgent" have no body: they are drawn in the current
-// language.
-enum Kind = "question" | "answer" | "source" | "nomatch" | "failed" | "urgent" | "typing"
+enum Speaker = Person | Aarti | Model
+
+// Only what a person typed or a document says is stored. The rest is drawn in the
+// current language.
+enum Bubble = Said(words: string, by: Speaker) | Passage(title: string, words: string) | Urgent | NoAnswer(failed: bool) | Typing
 
 type Message = {
   id: number,
-  kind: Kind,
-  title: string,
-  body: string,
+  bubble: Bubble,
 }
 
 type Page = { platform: string }
 
-// A session shows its latest 500 messages.
-fn append(messages: Message[500], kind: Kind, title: string, body: string) -> Message[500] = messages.slice(-499).concat([Message(id=(messages.at(-1)?.id ?? 0) + 1, kind=kind, title=title, body=body)])
+fn nextId(messages: Message[500]) -> number = (messages.at(-1)?.id ?? 0) + 1
 
-fn cite(messages: Message[500], passage: Lookup) -> Message[500] = passage.found ? append(messages, "source", passage.title, passage.text) : messages
+// A session shows its latest 500 messages.
+fn append(messages: Message[500], bubble: Bubble) -> Message[500] = messages.slice(-499).concat([Message(id=nextId(messages), bubble=bubble)])
 
 keyframes bounce:
   50% scale=1.4
@@ -58,6 +58,12 @@ style Third:
   @media (prefers-reduced-motion: reduce):
     animation="none"
 
+style Mine:
+  border-radius="10px 10px 0 10px" color="neutral.white" background-color="brand.pink"
+
+style Theirs:
+  border-radius="10px 10px 10px 0" color="neutral.black" background-color="neutral.divider"
+
 style CardLink:
   padding="12px 0"
   font-size=16
@@ -67,54 +73,46 @@ style CardLink:
 component Chat:
   inject:
     openHelp: action()
-    // A download can lack an article that the app shipped with.
     resources: Resource[64]
     model: ModelStatus
   resource page = exactPage() as shape Page
   state draft = ""
   state messages: Message[500] = []
-  state waiting = false
-  state writing = false
   state question = ""
-  state passage = Lookup(urgent=false, found=false, title="", text="")
-  // The id of the first message of the reply.
-  state replyId = 0
+  // The input waits only for the search. The model writes while the next question is typed.
+  derive waiting = pending(looked)
+  derive writing = pending(prepared) || pending(generated) || pending(checked)
+  // The dots have the id -1.
+  derive greeting = Message(id=0, bubble=Bubble.Said(t("chat.initial_message"), Speaker.Aarti))
+  derive typing = waiting || writing ? [Message(id=-1, bubble=Bubble.Typing)] : []
   mutation looked as shape Lookup
     then show
     on failed(e):
-      messages = append(messages, "failed", "", "")
-      waiting = false
-      scrollIntoView("chat-thread", replyId)
-  // The greeting is drawn in the current language, and the dots have the id -1.
-  derive greeting = Message(id=0, kind="answer", title="", body=t("chat.initial_message"))
-  derive rows = [greeting].concat(messages).concat(waiting || writing ? [Message(id=-1, kind="typing", title="", body="")] : [])
+      scrollIntoView("chat-thread", nextId(messages))
+      messages = append(messages, Bubble.NoAnswer(true))
   action edit(value: string):
     draft = value
   // Spoken words wait in the field: only the person sends them.
   action heard(words: string):
     draft = `${draft} ${words}`.trim()
   action post:
-    if draft.trim() != "" && !waiting:
-      replyId = (messages.at(-1)?.id ?? 0) + 2
-      question = draft.trim()
-      messages = append(messages, "question", "", draft.trim())
-      waiting = true
-      writing = false
+    let asked = draft.trim()
+    if asked != "" && !waiting:
+      messages = append(messages, Bubble.Said(asked, Speaker.Person))
+      question = asked
       prepared = none
       generated = none
       checked = none
-      send looked = lookUp(draft.trim(), t("content.language"))
+      send looked = lookUp(asked, t("content.language"))
       draft = ""
       scrollIntoView("chat-thread", -1, block="end")
   // A long reply opens at its start, so the thread stops following its end until
   // the next question.
   action show(result: Lookup):
-    passage = result
-    messages = cite(result.urgent ? append(messages, "urgent", "", "") : result.found ? messages : append(messages, "nomatch", "", ""), result)
-    waiting = false
-    scrollIntoView("chat-thread", replyId)
+    let notice = result.urgent ? append(messages, Bubble.Urgent) : result.found ? messages : append(messages, Bubble.NoAnswer(false))
+    scrollIntoView("chat-thread", nextId(messages))
+    messages = result.found ? append(notice, Bubble.Passage(result.title, result.text)) : notice
     if result.found && !result.urgent && model.state == "ready":
-      writing = true
       send prepared = answerPrompt(question, result.text)
 
   // The answer generator: Gemma on this phone, once the person has downloaded it in
@@ -123,66 +121,66 @@ component Chat:
   // question can be sent at any time and cancels this one.
   mutation prepared as shape string
     then request
-    on failed(e):
-      writing = false
   mutation generated as shape string
     then receive
-    on failed(e):
-      writing = false
   mutation checked as shape string
     then finish
-    on failed(e):
-      writing = false
   action request(prompt: string):
     if page.platform == "ios":
       send generated = askGemma(prompt=prompt)
     else:
       receive("")
   action receive(answer: string):
-    send checked = checkedAnswer(answer, question, passage.text)
+    send checked = checkedAnswer(answer, question, looked?.text ?? "")
   action finish(answer: string):
-    writing = false
     if answer != "":
-      messages = append(messages, "answer", "", answer)
+      messages = append(messages, Bubble.Said(answer, Speaker.Model))
   view:
     column(position="absolute", inset=0, background-color="neutral.white"):
       list(id="chat-thread", testId="chat-thread", listStyle="none", virtualized=true, scroll-start="end", scrollFollowEnd=true, flex=1, min-height=0):
-        for m in rows key=m.id:
-          row(justify-content=(m.kind == "question" ? "flex-end" : "flex-start"), padding="8px 18px"):
-            if m.kind == "typing":
-              row(testId="typing", role="status", aria-label=t("chat.typing_indicator"), align-items="center", height=44, padding="0 16px", box-sizing="border-box", border-radius="18px 18px 18px 4px", background-color="neutral.divider"):
-                box(style=[Dot, First])
-                box(style=[Dot, Second])
-                box(style=[Dot, Third])
-            elif m.kind == "source":
-              column(role="group", aria-label=t("chat.source_label"), testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
-                row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
-                  image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
-                  text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
-                text((speechLang(m.body) == "te-IN" ? resources.filter(r => r.document == m.title).map(r => resourceText(r, "te").title).at(0) ?? m.title : m.title), testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
-                text(m.body, testId=`source-text-${m.id}`, font-size=16, line-height=1.4, white-space="pre-wrap", overflow-wrap="break-word", color="neutral.ink")
-                row(margin-top=10):
-                  ListenButton(text=m.body, id=`message-${m.id}`)
-                for r in resources.filter(r => r.document == m.title) key=r.id:
-                  link(t("chat.read_article"), href=path("resource", r.id), testId=`source-article-${m.id}`, margin-top=8, class=CardLink)
-                if m.title == "Process of Filing an FIR":
-                  link(t("guides.chat_link"), href=path("guide", "file-fir"), testId=`source-guide-${m.id}`, class=CardLink)
-            elif m.kind == "urgent":
-              column(role="group", aria-label=t("chat.urgent_title"), testId=`message-${m.id}`, width="100%", padding=16, box-sizing="border-box", border-radius=10, color="brand.on-primary", background-color="brand.primary"):
-                text(t("chat.urgent_title"), testId=`urgent-title-${m.id}`, margin-bottom=6, font-size=20, font-weight=700, overflow-wrap="break-word")
-                text(t("chat.urgent_message"), margin-bottom=14, font-size=16, line-height=1.4, overflow-wrap="break-word")
-                button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", width="100%", min-height=50, padding="10px 14px", box-sizing="border-box", border="none", border-radius=10, font-size=17, font-weight=700, text-align="center", color="brand.primary", background-color="neutral.white")
-            elif m.kind == "nomatch" || m.kind == "failed":
-              column(align-items="flex-start", max-width="75%", padding=10, box-sizing="border-box", border-radius="10px 10px 10px 0", background-color="neutral.divider"):
-                text((m.kind == "nomatch" ? t("chat.no_match") : t("chat.search_failed")), testId=`message-${m.id}`, font-size=16, overflow-wrap="break-word", color="neutral.black")
-                button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", min-height=44, margin-top=8, padding="8px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, font-size=15, font-weight=600, color="brand.primary", background-color="neutral.white")
-            else:
-              column(max-width="75%", gap=6):
-                text(m.body, testId=`message-${m.id}`, padding=10, box-sizing="border-box", border-radius=(m.kind == "question" ? "10px 10px 0 10px" : "10px 10px 10px 0"), font-size=16, white-space="pre-wrap", overflow-wrap="break-word", color=(m.kind == "question" ? "neutral.white" : "neutral.black"), background-color=(m.kind == "question" ? "brand.pink" : "neutral.divider"))
-                if m.kind == "answer" && m.id != 0:
-                  text(t("chat.generated_label"), testId=`generated-${m.id}`, font-size=14, line-height=1.4, overflow-wrap="break-word", color="gray.n700")
-                if m.kind != "question":
-                  ListenButton(text=m.body, id=`message-${m.id}`)
+        for m in [greeting].concat(messages).concat(typing) key=m.id:
+          row(padding="8px 18px"):
+            match m.bubble:
+              case Said(words, by):
+                let mine = by == Speaker.Person
+                column(max-width="75%", margin-left=(mine ? "auto" : 0), gap=6):
+                  text(words, testId=`message-${m.id}`, padding=10, box-sizing="border-box", font-size=16, white-space="pre-wrap", overflow-wrap="break-word", class=(mine ? Mine : Theirs))
+                  if by == Speaker.Model:
+                    text(t("chat.generated_label"), testId=`generated-${m.id}`, font-size=14, line-height=1.4, overflow-wrap="break-word", color="gray.n700")
+                  if !mine:
+                    ListenButton(text=words, id=`message-${m.id}`)
+              case Passage(title, words):
+                // None when a download lacks an article that the app shipped with.
+                let article = resources.find(r => r.document == title)
+                // The title follows the language of the passage, not of the app.
+                let shownTitle = match article { case some(r) => speechLang(words) == "te-IN" ? resourceText(r, "te").title : title, case none => title }
+                column(role="group", aria-label=t("chat.source_label"), testId=`message-${m.id}`, width="100%", padding="12px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, background-color="brand.primary-light"):
+                  row(align-items="center", gap=6, margin-bottom=6, color="brand.primary"):
+                    image("symbol:book", alt="", width=16, height=16, flex-shrink=0)
+                    text(t("chat.source_label"), testId=`source-label-${m.id}`, flex=1, min-width=0, font-size=13, font-weight=600, overflow-wrap="break-word")
+                  text(shownTitle, testId=`source-title-${m.id}`, margin-bottom=6, font-size=16, font-weight=700, overflow-wrap="break-word", color="neutral.ink")
+                  text(words, testId=`source-text-${m.id}`, font-size=16, line-height=1.4, white-space="pre-wrap", overflow-wrap="break-word", color="neutral.ink")
+                  row(margin-top=10):
+                    ListenButton(text=words, id=`message-${m.id}`)
+                  match article:
+                    case some(r):
+                      link(t("chat.read_article"), href=path("resource", r.id), testId=`source-article-${m.id}`, margin-top=8, class=CardLink)
+                  if title == "Process of Filing an FIR":
+                    link(t("guides.chat_link"), href=path("guide", "file-fir"), testId=`source-guide-${m.id}`, class=CardLink)
+              case Urgent:
+                column(role="group", aria-label=t("chat.urgent_title"), testId=`message-${m.id}`, width="100%", padding=16, box-sizing="border-box", border-radius=10, color="brand.on-primary", background-color="brand.primary"):
+                  text(t("chat.urgent_title"), testId=`urgent-title-${m.id}`, margin-bottom=6, font-size=20, font-weight=700, overflow-wrap="break-word")
+                  text(t("chat.urgent_message"), margin-bottom=14, font-size=16, line-height=1.4, overflow-wrap="break-word")
+                  button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", width="100%", min-height=50, padding="10px 14px", box-sizing="border-box", border="none", border-radius=10, font-size=17, font-weight=700, text-align="center", color="brand.primary", background-color="neutral.white")
+              case NoAnswer(failed):
+                column(align-items="flex-start", max-width="75%", padding=10, box-sizing="border-box", class=Theirs):
+                  text((failed ? t("chat.search_failed") : t("chat.no_match")), testId=`message-${m.id}`, font-size=16, overflow-wrap="break-word", color="neutral.black")
+                  button(t("chat.get_help"), press=openHelp, testId=`help-${m.id}`, appearance="none", min-height=44, margin-top=8, padding="8px 14px", box-sizing="border-box", border="1px solid brand.primary", border-radius=10, font-size=15, font-weight=600, color="brand.primary", background-color="neutral.white")
+              case Typing:
+                row(testId="typing", role="status", aria-label=t("chat.typing_indicator"), align-items="center", height=44, padding="0 16px", box-sizing="border-box", border-radius="18px 18px 18px 4px", background-color="neutral.divider"):
+                  box(style=[Dot, First])
+                  box(style=[Dot, Second])
+                  box(style=[Dot, Third])
       row(align-items="center", padding=8, border-top="1px solid #e5e5ea", background-color="neutral.white"):
         input(id="chat-input", testId="chat-input", value=draft, input=edit, submit=post, disabled=waiting, placeholder=(waiting ? t("chat.thinking_placeholder") : t("chat.input_placeholder")), aria-label=t("chat.input_placeholder"), enterkeyhint="send", flex=1, min-width=0, padding="10px 12px", border="none", border-radius=20, font-size=16, color="neutral.black", background-color=(waiting ? "neutral.card" : "#f1f1f1"))
         MicButton(result=heard)

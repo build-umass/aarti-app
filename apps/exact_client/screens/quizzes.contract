@@ -16,7 +16,7 @@ component Quizzes:
   state topic = "All"
   state expanded = 0
   derive topics = [Topic(key="All", label=t("content.topic_all")), Topic(key="Bookmarked", label=t("content.topic_bookmarked"))].concat(topicsOf(quizzes).map(q => Topic(key=q.topic, label=quizText(q, t("content.language")).topic)))
-  derive shown = quizzes.filter(q => topic == "All" || (topic == "Bookmarked" ? bookmarks.some(b => b == q.id) : q.topic == topic))
+  derive shown = quizzes.filter(q => topic == "All" || (topic == "Bookmarked" ? bookmarks.includes(q.id) : q.topic == topic))
   derive completed = shown.filter(q => done(q, answers)).length
   derive correct = shown.filter(q => chosenFor(q, answers) == q.correctAnswer).length
   derive reviewing = shown.length > 0 && completed == shown.length
@@ -41,7 +41,7 @@ component Quizzes:
           if reviewing:
             text(t("quiz.review_note"), margin-top=4, font-size="max(14px, 0.875rem)", font-style="italic", color="gray.n500", testId="quiz-review")
         for q in shown key=q.id:
-          QuizCard(quiz=q, chosen=chosenFor(q, answers), reviewing=reviewing, open=(expanded == q.id), marked=bookmarks.some(b => b == q.id), toggle=toggle, answer=answer, bookmark=toggleBookmark)
+          QuizCard(quiz=q, chosen=chosenFor(q, answers), reviewing=reviewing, open=(expanded == q.id), marked=bookmarks.includes(q.id), toggle=toggle, answer=answer, bookmark=toggleBookmark)
 
 component QuizCard(quiz: Quiz, chosen: string, reviewing: bool, open: bool, marked: bool, toggle: action(number), answer: action(number, string), bookmark: action(number)):
   // `chosen` and `correctAnswer` are English in every language, so an answer outlives a switch.

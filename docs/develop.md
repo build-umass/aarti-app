@@ -1,64 +1,32 @@
 # A Basic Guide to Contributing
 
-[Types](#Types) &nbsp; &nbsp; [Routes](#Routes) &nbsp; &nbsp; [Database](#Database)  &nbsp; &nbsp; [Frontend](#Frontend)
-
+[Types](#types) &nbsp; &nbsp; [Routes](#routes) &nbsp; &nbsp; [Database](#database)  &nbsp; &nbsp; [Frontend](#frontend)
 
 # Types
-This project uses a shared types definiton file in `/types`
 
-For example, the `QuizItem` interface
+Each app defines a type once, next to the code that reads the data:
 
-```ts
-export interface QuizItem {
-    id: number;
-    ...
-    feedback: string;
-}
-```
+- `apps/exact_client/shapes.contract`: the records the phone app shows
+- `apps/backend/models.ts`: what the database stores
+- `apps/admin_client/lib/content.ts`: what the admin site edits
 
-This is highly beneficial in that you can ensure safety across the frontend and backend. For example, if you updated the `QuizItem` to include a new field, it is now necessary everywhere `QuizItem` is used works with the new definition. Otherwise, typescript will throw an error.
+When something can be one of a few kinds, give each kind its own shape instead of adding optional fields or a flag. TypeScript and Contract then refuse code that forgets a kind. `npm run lint` in the repo root also refuses `any`, `as` casts and `!`.
 
 # Routes
 
-Our backend is a node.js express server
+Our backend is a node.js express server. Here is the [express.js documentation](https://expressjs.com/).
 
-Here is the [express.js documentation](https://expressjs.com/), but chatbots are also a great resource for learning express due to the vast amounts of example code available online
+- `index.ts`: connects to MongoDB and listens on the port
+- `app.ts`: every endpoint, and what it does
+- `auth.ts`: lets only a signed-in admin through
+- `content.ts`: the published items that anyone can read
+- `pdf.ts`: the text of an uploaded PDF
 
-If you were born in a padded cell, you might write all your express like this:
-```ts
-router.get('/', (req, res) => {
-    try {
-        const { x, y } = req.body 
-
-        if (!database.enter(x)) {
-            return res.status(500).json({error: "error"})
-        } else {
-             return res.status(201).json({message: "success"});
-        }
-
-    } catch (error) {
-        return res.status(500).json({ error: 'Internal server error' });
-    }
-})
-```
-
-Hopefully you weren't. 
-
-Rather than putting all your logic for each endpoint in a single function, with all your endpoints in the same file, we can make it ✨modular✨
-
-Here's how we do that:
-
-- index.ts: main entrypoint, listens on port
-- app.ts: instructions for setting up the server
-- routes.ts: where you can see all your endpoints ('/quiz', '/resource', etc.) with their methods
-- controllers.ts: handles requests and responses, calls the right services
-- services.ts: the core logic, handles stuff like databases
-
-Your end result will be a lot cleaner and easier to fix. Refer to the current apps/backend to see a nice example of how you could create a route with a controller and a service.
+To refuse a request, throw a `Refusal` from `refusal.ts` with the status and the message. One handler at the end of `app.ts` turns it into the answer, so a route needs no `try`.
 
 # Database
 
-We are using mongodb. You can see examples of inserting, searching, deleting and updating database documents in `apps/backend/services.ts`
+We are using mongodb. You can see examples of inserting, searching, deleting and updating database documents in `apps/backend/app.ts`, and the schemas in `apps/backend/models.ts`
 
 # Frontend
 

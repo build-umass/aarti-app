@@ -26,8 +26,7 @@ component HelpButton(open: action()):
 component Help:
   inject:
     closeHelp: action()
-  resource clock = exactTime()
-  derive telugu = clock.resolvedLocale == "te"
+  derive telugu = t("content.language") == "te"
   state copied = ""
   action copy(number: string):
     copyText(number)

@@ -1,5 +1,5 @@
-use { Answer, quizzes, resources, resourceText } from "./shapes.contract"
-use { LearningContent, bundledVersion, versionTag, noContent } from "./updates.contract"
+use { Answer, quizzes, resources, resourceText, tabName } from "./shapes.contract"
+use { LearningContent, ContentCheck, bundledVersion, versionTag, noContent } from "./updates.contract"
 use { ScreenHeader, DetailHeader } from "./ui.contract"
 use { Onboarding } from "./screens/onboarding.contract"
 use { Home } from "./screens/home.contract"
@@ -16,7 +16,7 @@ use { VoiceHost } from "./screens/voice.contract"
 use speechSynthesisVoices, SpeechSynthesisVoice from "local/speech-synthesis"
 use leavePage from "local/leave"
 use appIcon, AppIcon from "@exact/app-icon"
-use { ModelHost, ModelStatus } from "./modelhost.contract" by platform
+use { ModelHost, ModelStatus } from "./modelhost.contract"
 
 // The request says which version the app has, the same for everyone who has it, and
 // nothing else. A server without news answers 304. No `keep`: it would store and show
@@ -27,6 +27,9 @@ api content:
     get "/content"
     header "If-None-Match" "{tag}"
     timeout 20000
+
+// Who has the phone. A launch starts at Arrived, which asks for the PIN when there is one.
+enum Gate = Arrived | LockHelp | Unlocked | Exited
 
 // The view below draws every stack itself, so the shell owns both headers.
 routes nav:
@@ -54,10 +57,6 @@ fn isHelp(name: string) -> bool = name.startsWith("help")
 
 fn tabIcon(tab: string) -> string = match tab { case "home" => "symbol:home", case "resources" => "symbol:book", case "quizzes" => "symbol:icon.quizzes", case "chatbot" => "symbol:messages", case "profile" => "symbol:person", case _ => "symbol:settings" }
 
-fn tabLabel(tab: string) -> string = match tab { case "home" => t("navigation.tabs.home"), case "resources" => t("navigation.tabs.resources"), case "quizzes" => t("navigation.tabs.quizzes"), case "chatbot" => t("navigation.tabs.chat"), case "profile" => t("navigation.tabs.profile"), case _ => t("navigation.tabs.settings") }
-
-fn tabTitle(tab: string) -> string = match tab { case "resources" => t("navigation.headers.resources"), case "quizzes" => t("navigation.headers.quizzes"), case "chatbot" => t("navigation.headers.chat"), case "profile" => t("navigation.headers.profile"), case "settings" => t("navigation.headers.settings"), case _ => t("navigation.headers.home") }
-
 type Viewport = { keyboardHeight: number }
 type Page = { platform: string, visibilityState: string, hasFocus: bool }
 
@@ -77,12 +76,10 @@ component App:
   state downloadedAt = 0 persist
   state checkedAt = 0 persist
   // What the person who pressed the button reads. A check at launch says nothing.
-  state contentCheck = ""
+  state contentCheck: ContentCheck = ""
   resource server = contentServer() when settled || nav.tab == "settings" as shape string else empty()
   derive useDownload = downloaded.version > bundledVersion()
-  derive shownQuizzes = useDownload ? downloaded.quizzes : quizzes
-  derive shownResources = useDownload ? downloaded.resources : resources
-  derive haveVersion = max(downloaded.version, bundledVersion())
+  derive shown = useDownload ? downloaded : LearningContent(schema=1, version=bundledVersion(), quizzes=quizzes, resources=resources)
   mutation fetched as shape LearningContent
     then reviewDownload
     on failed(e):
@@ -107,31 +104,30 @@ component App:
   state pinTriedAt = 0 persist
   state privacySeen = false persist
   state quietSince: number? = none persist
-  state quiet = false
-  state unlocked = false
-  state lockHelp = false
-  state away = false
+  state gate = Gate.Arrived
+  // Set from the moment the app leaves the screen until comeOrGo has decided whether to lock.
   state leftAt: number? = none
   state pinNow = 0
   resource icon = appIcon() when page.platform == "ios" || page.platform == "android" as shape AppIcon else empty()
-  // The model that writes chat answers, "" until it is known. Only iOS has one.
-  state model = ModelStatus(state="", percent=0)
+  // The model that writes chat answers. Only iOS has one.
+  state model = ModelStatus(state="checking", percent=0)
   mutation left as shape bool
   // Saved state is there before the first frame, so a launch starts locked.
-  derive locked = pinSaved != "" && !unlocked
+  derive locked = pinSaved != "" && gate != Gate.Unlocked
   derive pinLeft = pinWait(pinMisses, pinTriedAt, max(pinNow, clock.epochAtZero))
   // A browser's Back can load the app again after a quick exit, and Android's Back
   // closes the app, so there the cover stays for half an hour. On iOS only a forced
   // close ends the app, and opening it again ends the cover.
   derive quietFor = match quietSince { case some(at) => max(clock.epochAtZero - at, at - clock.epochAtZero), case none => 1800000 }
-  derive covered = quiet || (page.platform != "ios" && quietFor < 1800000)
+  derive covered = gate == Gate.Exited || (page.platform != "ios" && quietFor < 1800000)
+  derive shut = covered || locked
   // iOS reopens the page it saved when the app last left the screen. After a quick
   // exit and a forced close, that is the page she was hiding.
   derive stale = page.platform != "web" && quietSince != none && !covered
-  // iOS takes the app switcher's picture after the focus goes. `away` holds the
-  // shade until comeBack has decided whether to lock, so nothing flashes. A
+  // iOS takes the app switcher's picture after the focus goes. `leftAt` holds the
+  // shade until comeOrGo has decided whether to lock, so nothing flashes. A
   // browser has no such picture, and draws hidden pages for other reasons.
-  derive shaded = page.platform != "web" && (stale || away || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
+  derive shaded = page.platform != "web" && (stale || leftAt != none || page.visibilityState == "hidden" || (page.platform == "ios" && !page.hasFocus))
   action settle:
     settled = true
   action modelChanged(now: ModelStatus):
@@ -151,29 +147,25 @@ component App:
     username
     answers
     bookmarks
-    begin
     rename
     answer
     toggleBookmark
     resetAnswers
     resetBookmarks
     openTab = pick
-    quizzes = shownQuizzes
-    resources = shownResources
+    quizzes = shown.quizzes
+    resources = shown.resources
     contentServer = server
     contentUpdatedAt = useDownload ? downloadedAt : 0
     contentCheck
     checkContent
     ticks
     toggleTick
-    openGuides
     openHelp
     closeHelp
-  action begin(name: string):
-    username = name
-    onboarded = true
   action rename(name: string):
     username = name
+    onboarded = true
   action answer(id: number, option: string):
     answers = answers.filter(a => a.id != id).concat([Answer(id=id, option=option)])
   action toggleBookmark(id: number):
@@ -182,35 +174,31 @@ component App:
     answers = []
   action resetBookmarks:
     bookmarks = []
-  action relock:
-    unlocked = false
-    lockHelp = false
-  action clearVisit:
-    relock()
+  action restart(next: Gate):
+    gate = next
     ticks = []
     nav = reset(nav, "/")
   // Leaving the tree drops each screen's own state: the chat, drafts and dialogs.
   // VoiceHost stops speech and the microphone when the cover appears.
   action quickExit:
     blur()
-    quiet = true
     quietSince = some(timeNow(clock.epochAtZero))
-    clearVisit()
+    restart(Gate.Exited)
     if page.platform == "web":
       send left = leavePage()
   action uncover:
-    quiet = false
+    gate = Gate.Arrived
     quietSince = none
   action forget:
     if stale:
       quietSince = none
-      clearVisit()
+      restart(Gate.Arrived)
   action seePrivacy:
     privacySeen = true
   action savePin(saved: string):
     pinSaved = saved
     pinMisses = 0
-    unlocked = true
+    gate = Gate.Unlocked
   action removePin:
     pinSaved = ""
     pinMisses = 0
@@ -222,8 +210,7 @@ component App:
     pinNow = at
   action pinPassed:
     pinMisses = 0
-    unlocked = true
-    lockHelp = false
+    gate = Gate.Unlocked
   action pinTick:
     let at = timeNow(clock.epochAtZero)
     pinNow = at
@@ -231,7 +218,7 @@ component App:
     if at < pinTriedAt:
       pinTriedAt = at
   action showLockHelp:
-    lockHelp = true
+    gate = Gate.LockHelp
   // Every persisted state goes back to its first value here.
   action eraseAll:
     username = ""
@@ -248,26 +235,22 @@ component App:
     checkedAt = 0
     contentCheck = ""
     settled = false
-    clearVisit()
-  action leave:
-    away = true
-    leftAt = some(timeNow(clock.epochAtZero))
-  action comeBack:
-    let gone = timeNow(clock.epochAtZero) - (leftAt ?? 0)
-    away = false
-    if pinSaved != "" && (gone < 0 || gone >= 30000):
-      relock()
+    restart(Gate.Arrived)
+  action comeOrGo:
+    let now = timeNow(clock.epochAtZero)
+    let gone = now - (leftAt ?? now)
+    leftAt = page.visibilityState == "hidden" ? some(now) : none
+    if page.visibilityState != "hidden" && pinSaved != "" && gate != Gate.Exited && (gone < 0 || gone >= 30000):
+      gate = Gate.Arrived
   task startOver key=page.platform:
     change(forget)
-  task leaving when page.visibilityState == "hidden" key=page.visibilityState:
-    change(leave)
-  task returned when leftAt != none && page.visibilityState == "visible" key=page.visibilityState:
-    change(comeBack)
+  task presence key=page.visibilityState:
+    change(comeOrGo)
   task waiting when pinLeft > 0:
     every(1000, pinTick)
   action requestContent:
     if !pending(fetched) && !pending(reviewed):
-      send fetched = content.latest(versionTag(haveVersion))
+      send fetched = content.latest(versionTag(shown.version))
   action checkQuietly:
     let since = timeNow(clock.epochAtZero) - checkedAt
     if checkedAt == 0 || since < 0 || since > 86400000:
@@ -276,26 +259,25 @@ component App:
     contentCheck = "checking"
     requestContent()
   action reviewDownload(download: LearningContent):
-    send reviewed = reviewContent(download, haveVersion)
+    send reviewed = reviewContent(download, shown.version)
   action adopt(next: LearningContent):
     // An answer or bookmark must not move to another question that reuses its id.
-    let same = next.quizzes.filter(q => shownQuizzes.some(old => old.id == q.id && old.question == q.question))
+    let same = next.quizzes.filter(q => shown.quizzes.some(old => old.id == q.id && old.question == q.question))
     answers = answers.filter(a => (same.find(q => q.id == a.id)?.options ?? []).some(o => o == a.option))
     bookmarks = bookmarks.filter(b => same.some(q => q.id == b))
     downloaded = next
     downloadedAt = timeNow(clock.epochAtZero)
     endCheck("updated")
-  action endCheck(result: string):
+  action endCheck(result: ContentCheck):
     if result != "failed":
       checkedAt = timeNow(clock.epochAtZero)
     if contentCheck == "checking":
       contentCheck = result
+  // Home's card for the guides opens a page of its own tab.
   action pick(name: string):
-    nav = select(nav, name)
+    nav = name == "guides" ? go(nav, path("guides")) : select(nav, name)
   action follow(url: string):
     nav = go(nav, url)
-  action openGuides:
-    nav = go(nav, path("guides"))
   // A mark starts with the visit, so opening the guide again starts clean.
   action toggleTick(visit: string, mark: string):
     ticks = ticks.some(k => k == mark) ? ticks.filter(k => k != mark) : ticks.filter(k => k.startsWith(`${visit}/`)).concat([mark])
@@ -303,8 +285,8 @@ component App:
     nav = push(nav, nav.tab == "home" ? "/help" : `/${nav.tab}/help`)
   // The lock screen opens Help without a route, so nothing behind it is reachable.
   action closeHelp:
-    if lockHelp:
-      lockHelp = false
+    if gate == Gate.LockHelp:
+      gate = Gate.Arrived
     else:
       nav = back(nav)
   action goBack:
@@ -316,11 +298,11 @@ component App:
       height="100%", display="flex", flex-direction="column", background-color="neutral.white",
       color="neutral.ink"
     ):
-      VoiceHost(place=`${nav.tab} ${top(nav).id} ${covered} ${locked}`, voices=voices, voicesFailed=failed(voices), hidden=(covered || locked)):
+      VoiceHost(place=`${nav.tab} ${top(nav).id} ${shut}`, voices=voices, voicesFailed=failed(voices), hidden=shut):
         // These stand in place of every route, deep link and dialog, not over them.
         if covered:
           QuietCover(comeBack=uncover)
-        elif locked && lockHelp:
+        elif locked && gate == Gate.LockHelp:
           column(flex=1, min-height=0, position="relative"):
             Help()
         elif locked:
@@ -347,9 +329,9 @@ component App:
                   ):
                     // A pushed page has a title of its own, in a second bar.
                     let guide = guideTitle(e.params.id, clock.resolvedLocale == "te")
-                    let pushed = match e.name { case "resource" => shownResources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? t("navigation.headers.resources"), case "guides" => t("guides.title"), case "guide" => guide == "" ? t("guides.title") : guide, case _ => "" }
+                    let pushed = match e.name { case "resource" => shown.resources.filter(r => r.id == e.params.id).map(r => resourceText(r, t("content.language")).title).at(0) ?? tabName("resources"), case "guides" => tabName("guides"), case "guide" => guide == "" ? tabName("guides") : guide, case _ => "" }
                     // A guide opened from the chat keeps the chat's header.
-                    let title = e.name == "resource" ? t("navigation.headers.resources") : tabTitle(tab.name)
+                    let title = tabName(e.name == "resource" ? "resources" : tab.name)
                     if !isHelp(e.name):
                       ScreenHeader(title=title, level=(pushed == "" ? 1 : 2), help=openHelp)
                     if pushed != "":
@@ -392,11 +374,12 @@ component App:
                   color=(nav.tab == tab.name ? "brand.pink" : "neutral.black")
                 ):
                   image(tabIcon(tab.name), alt="", width=29, height=29)
-                  text(tabLabel(tab.name), font-size="10px", white-space="nowrap")
+                  text(tabName(tab.name), font-size="10px", white-space="nowrap")
         // Only Profile opens it.
-        if !covered && !locked && nav.tab == "profile":
+        if !shut && nav.tab == "profile":
           LanguageDialog()
-      ModelHost(report=modelChanged)
+      if page.platform == "ios":
+        ModelHost(report=modelChanged)
       if shaded:
         Shade()
       // Keeps the window out of Android's recent apps, and out of screenshots.

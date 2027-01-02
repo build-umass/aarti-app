@@ -1,6 +1,14 @@
-// Tells the app what the on-device model is doing. Only iOS has the model, in modelhost.ios.contract.
-type ModelStatus = { state: string, percent: number }
+use gemmaStatus, GemmaState, GemmaStatus from "local/gemma"
 
+type ModelStatus = { state: GemmaState, percent: number }
+
+// Tells the app what the on-device model is doing. Only iOS has the model. A component,
+// because the other builds leave out a module only under an `if` of the view.
 component ModelHost(report: action(ModelStatus)):
+  resource gemma = gemmaStatus() as shape GemmaStatus else empty()
+  task follow key=`${gemma.state} ${gemma.percent}`:
+    change(tell)
+  action tell:
+    report(ModelStatus(state=gemma.state, percent=gemma.percent))
   view:
     view(display="none")

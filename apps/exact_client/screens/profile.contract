@@ -9,11 +9,10 @@ component Profile:
     answers: Answer[64]
     openTab: action(string)
   state reading = false
-  resource clock = exactTime()
-  derive telugu = clock.resolvedLocale == "te"
+  derive telugu = t("content.language") == "te"
   derive finished = quizzes.filter(q => done(q, answers))
-  action show(tab: string):
-    reading = tab == "resources"
+  action show(resources: bool):
+    reading = resources
   view:
     column(position="absolute", inset=0, background-color="neutral.white", color="neutral.ink"):
       row(justify-content="flex-end", padding="10px 10px 0 10px"):
@@ -28,9 +27,9 @@ component Profile:
             text(t("profile.language.title"), color="neutral.ink", font-size="max(16px, 1rem)", font-weight=600, margin-bottom=12, text-align="center", testId="language-title")
             button((telugu ? "తెలుగు" : "English"), appearance="none", commandfor="language", command="show-modal", aria-haspopup="dialog", background-color="brand.pink", padding="12px 32px", min-width=150, max-width="100%", box-sizing="border-box", border-radius=25, box-shadow="0 2px 3px #00000026", testId="language-button", font-size="max(16px, 1rem)", font-weight=600, color="neutral.white")
           row(role="group", margin="20px 24px 0 24px"):
-            StatsTab(label=t("profile.tabs.quizzes"), on=!reading, press=show("quizzes"), id="stats-quizzes")
+            StatsTab(label=t("profile.tabs.quizzes"), on=!reading, press=show(false), id="stats-quizzes")
             view(width=2, background-color="gray.n300")
-            StatsTab(label=t("profile.tabs.resources"), on=reading, press=show("resources"), id="stats-resources")
+            StatsTab(label=t("profile.tabs.resources"), on=reading, press=show(true), id="stats-resources")
           column(margin=20, min-height=300, padding="5px 20px 10px 20px", box-sizing="border-box", border-radius=20, background-color="neutral.divider", box-shadow="0 1px 1px #0000000d"):
             if reading:
               // Nothing records what was read, so this counts what there is.
@@ -50,8 +49,7 @@ component StatsTab(label: string, on: bool, press: action(), id: string):
 // The app draws this at its root. iPhone centers the box in the window but
 // counts from the container that declares it, so under the header it sits too high.
 component LanguageDialog:
-  resource clock = exactTime()
-  derive telugu = clock.resolvedLocale == "te"
+  derive telugu = t("content.language") == "te"
   // The app keeps the chosen language for the next launch.
   action choose(language: string):
     setLocale(language)

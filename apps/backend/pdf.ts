@@ -5,7 +5,10 @@ export async function pdfText(file: Buffer): Promise<string | null> {
   try {
     // A copy, because the reader takes over the memory it is given.
     const { text } = await extractText(new Uint8Array(file));
-    return text.map((page) => page.trim()).filter(Boolean).join('\n\n');
+    return text
+      .map((page) => page.trim())
+      .filter(Boolean)
+      .join('\n\n');
   } catch {
     return null;
   }
