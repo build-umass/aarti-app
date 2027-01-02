@@ -4,6 +4,8 @@ import quizzes from "../data/quizzes.json"
 import resources from "../data/resources.json"
 
 const telugu = /[\u0C00-\u0C7F]/
+const shape = (text: string) => text.split("\n\n").map(block => block.split("\n").map(line => line.startsWith("- ")))
+const numbers = (text: string) => (text.replaceAll(/,(?=\d)/g, "").match(/\d+/g) ?? []).filter(n => n.length > 2).sort()
 const duplicates = (values: Array<unknown>) => values.filter((v, i) => values.indexOf(v) !== i)
 
 test("every article links to its document and exists in both languages", () => {
@@ -21,8 +23,6 @@ test("every article links to its document and exists in both languages", () => {
 
 test("every document says the same in Telugu, block by block", () => {
   // Search picks a block of the English text and shows the block with the same number.
-  const shape = (text: string) => text.split("\n\n").map(block => block.split("\n").map(line => line.startsWith("- ")))
-  const numbers = (text: string) => (text.replaceAll(/,(?=\d)/g, "").match(/\d+/g) ?? []).filter(n => n.length > 2).sort()
   for (const d of documents) {
     expect(d.te).toMatch(telugu)
     expect(shape(d.te)).toEqual(shape(d.content))
