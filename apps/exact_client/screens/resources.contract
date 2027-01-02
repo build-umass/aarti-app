@@ -13,12 +13,10 @@ component Resources:
   state query = ""
   derive shown = resources.filter(r => matches(r, query.trim().toLowerCase()))
   derive topics = shown.filter(r => shown.find(o => o.topic == r.topic)?.id == some(r.id))
-  action find(value: string):
-    query = value
   view:
     scroll(position="absolute", inset=0, background-color="neutral.white"):
       column(padding=15):
-        input(type="search", value=query, input=find, aria-label=t("content.filter_label"), placeholder=t("content.filter_label"), autocomplete="off", width="100%", min-height=44, box-sizing="border-box", padding="10px 14px", border-width=1, border-style="solid", border-color="gray.n300", border-radius=8, background-color="neutral.white", color="neutral.ink", font-size="max(16px, 1rem)", testId="resource-filter")
+        input(type="search", bind=query, aria-label=t("content.filter_label"), placeholder=t("content.filter_label"), autocomplete="off", width="100%", min-height=44, box-sizing="border-box", padding="10px 14px", border-width=1, border-style="solid", border-color="gray.n300", border-radius=8, background-color="neutral.white", color="neutral.ink", font-size="max(16px, 1rem)", testId="resource-filter")
         if shown.length == 0:
           text(t("content.no_matches"), role="status", margin-top=20, font-size="max(16px, 1rem)", color="neutral.muted", testId="resource-no-matches")
         for topic in topics key=topic.topic:

@@ -1,8 +1,6 @@
-use { ModelStatus } from "../modelhost.contract" by platform
+use { ModelStatus } from "../modelhost.contract"
 use downloadGemma, pauseGemma, deleteGemma from "local/gemma"
 use { ConfirmDialog, SettingsTitle } from "./privacy.contract"
-
-type Page = { platform: string }
 
 style Note:
   font-size="max(16px, 1rem)"
@@ -19,19 +17,15 @@ style WideButton:
 component WrittenAnswers:
   inject:
     model: ModelStatus
-  resource page = exactPage() as shape Page
   derive stage = model.state
   action download:
-    if page.platform == "ios":
-      downloadGemma()
+    downloadGemma()
   action pause:
-    if page.platform == "ios":
-      pauseGemma()
+    pauseGemma()
   action remove:
-    if page.platform == "ios":
-      deleteGemma()
+    deleteGemma()
   view:
-    if page.platform == "ios" && stage != "" && stage != "checking":
+    if stage != "checking":
       column(margin-bottom=30):
         text(t("model.title"), role="heading", aria-level=2, style=[SettingsTitle], margin-bottom=12)
         text((stage == "unsupported" ? t("model.unsupported") : t("model.about")), style=[Note], margin-bottom=12, testId="model-about")
