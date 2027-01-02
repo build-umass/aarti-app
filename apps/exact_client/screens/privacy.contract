@@ -9,13 +9,15 @@ use setAppIcon, AppIcon from "@exact/app-icon"
 type Page = { platform: string }
 
 enum Step = Idle | CheckToChange | CheckToRemove | Choose
-enum PinError = Fine | Format | Different
 
 style SettingsTitle:
   font-size="max(18px, 1.125rem)" font-weight=600 color="gray.n750"
 
 style SettingsSubtitle:
   font-size="max(16px, 1rem)" font-weight=600 color="gray.n750" margin-top=8
+
+style Note:
+  font-size="max(15px, 0.9375rem)" line-height=1.5 color="gray.n750"
 
 style ErrorText:
   font-size="max(16px, 1rem)" color="#b91c1c"
@@ -82,11 +84,12 @@ component Shade:
 
 // Asks for the saved PIN. The lock and the settings share one count of misses,
 // which the root keeps across launches.
-component PinEntry(label: string, submit: string, passed: action()):
+component PinEntry(label: string, submit: string, passed: action() = noop):
   inject:
     pinSaved: string
     pinLeft: number
     pinTried: action()
+    pinPassed: action()
   state draft = ""
   state wrong = false
   mutation checked as shape bool then finish
@@ -95,19 +98,19 @@ component PinEntry(label: string, submit: string, passed: action()):
     draft = value
     wrong = false
   action send:
-    if pinLeft > 0 || pending(checked):
-      wrong = false
-    elif isPin(draft):
-      // On iOS a field removed with its keyboard open leaves `keyboardHeight` set, which hides the tabs.
-      blur()
-      pinTried()
-      send checked = checkPin(draft, pinSaved)
-      draft = ""
-    elif draft != "":
-      wrong = true
+    if pinLeft == 0 && !pending(checked):
+      if isPin(draft):
+        // On iOS a field removed with its keyboard open leaves `keyboardHeight` set, which hides the tabs.
+        blur()
+        pinTried()
+        send checked = checkPin(draft, pinSaved)
+        draft = ""
+      else:
+        wrong = draft != ""
   action finish(right: bool):
     wrong = !right
     if right:
+      pinPassed()
       passed()
   view:
     column(gap=12, width="100%"):
@@ -148,8 +151,6 @@ component PlainButton(label: string, press: action(), id: string, strong: bool =
 
 // Says nothing about the app. Help stays one tap away without the PIN.
 component LockScreen(help: action(), erase: action()):
-  inject:
-    pinPassed: action()
   view:
     column(flex=1, min-height=0, background-color="neutral.white", color="neutral.ink", testId="lock"):
       scroll(flex=1, min-height=0, width="100%"):
@@ -161,7 +162,7 @@ component LockScreen(help: action(), erase: action()):
             t("privacy.lock.title"), role="heading", aria-level=1, font-size="max(26px, 1.625rem)",
             font-weight=700
           )
-          PinEntry(label=t("privacy.pin.label"), submit=t("privacy.lock.open"), passed=pinPassed)
+          PinEntry(label=t("privacy.pin.label"), submit=t("privacy.lock.open"))
           PlainButton(label=t("privacy.lock.help"), press=help, id="lock-help")
           button(
             commandfor="erase-dialog", command="show-modal", appearance="none", min-height=44,
@@ -213,51 +214,23 @@ component PrivacyIntro:
 component PrivacySettings:
   inject:
     pinSaved: string
-    savePin: action(string)
     removePin: action()
-    pinPassed: action()
   resource page = exactPage() as shape Page
   state step: Step = Step.Idle
-  state pin = ""
-  state again = ""
-  state error: PinError = PinError.Fine
-  mutation made as shape string then store
   action show(next: Step):
     blur()
-    pin = ""
-    again = ""
-    error = PinError.Fine
     step = next
-  action allowed:
-    pinPassed()
-    show(Step.Choose)
   action remove:
     removePin()
-    show(Step.Idle)
-  action editPin(value: string):
-    pin = value
-    error = PinError.Fine
-  action editAgain(value: string):
-    again = value
-    error = PinError.Fine
-  action save:
-    if !isPin(pin):
-      error = PinError.Format
-    elif pin != again:
-      error = PinError.Different
-    elif !pending(made):
-      send made = makePin(pin)
-  action store(saved: string):
-    savePin(saved)
     show(Step.Idle)
   view:
     column(gap=12, margin-bottom=30, testId="privacy-settings"):
       text(t("privacy.title"), role="heading", aria-level=2, style=[SettingsTitle])
-      Note(body=(page.platform == "android" ? t("privacy.about.exit_android") : t("privacy.about.exit")))
-      Note(body=t("privacy.about.hides"))
-      Note(body=t("privacy.about.shows"))
+      text((page.platform == "android" ? t("privacy.about.exit_android") : t("privacy.about.exit")), style=[Note])
+      text(t("privacy.about.hides"), style=[Note])
+      text(t("privacy.about.shows"), style=[Note])
       text(t("privacy.pin.title"), role="heading", aria-level=3, style=[SettingsSubtitle])
-      Note(body=t("privacy.pin.about"))
+      text(t("privacy.pin.about"), style=[Note])
       match step:
         case Idle:
           if pinSaved == "":
@@ -266,25 +239,44 @@ component PrivacySettings:
             PlainButton(label=t("privacy.pin.change"), press=show(Step.CheckToChange), id="pin-change", strong=true)
             PlainButton(label=t("privacy.pin.remove"), press=show(Step.CheckToRemove), id="pin-remove")
         case CheckToChange:
-          PinEntry(label=t("privacy.pin.current"), submit=t("privacy.pin.next"), passed=allowed)
+          PinEntry(label=t("privacy.pin.current"), submit=t("privacy.pin.next"), passed=show(Step.Choose))
         case CheckToRemove:
           PinEntry(label=t("privacy.pin.current"), submit=t("privacy.pin.remove"), passed=remove)
         case Choose:
-          PinField(id="pin-new", label=t("privacy.pin.new"), value=pin, edit=editPin, submit=save)
-          PinField(id="pin-again", label=t("privacy.pin.again"), value=again, edit=editAgain, submit=save)
-          if error != PinError.Fine:
-            text(
-              (error == PinError.Format ? t("privacy.pin.format") : t("privacy.pin.different")),
-              role="alert", style=[ErrorText], testId="pin-error"
-            )
-          PlainButton(label=t("privacy.pin.save"), press=save, id="pin-save", strong=true, disabled=pending(made))
+          NewPin(saved=show(Step.Idle))
       if step != Step.Idle:
         PlainButton(label=t("settings.alerts.cancel"), press=show(Step.Idle), id="pin-cancel")
       IconChoice()
 
-component Note(body: string):
+component NewPin(saved: action()):
+  inject:
+    savePin: action(string)
+  state pin = ""
+  state again = ""
+  // Typing takes the message away until the next try.
+  state tried = false
+  derive problem = !isPin(pin) ? t("privacy.pin.format") : pin != again ? t("privacy.pin.different") : ""
+  mutation made as shape string then store
+  action editPin(value: string):
+    pin = value
+    tried = false
+  action editAgain(value: string):
+    again = value
+    tried = false
+  action save:
+    tried = true
+    if problem == "" && !pending(made):
+      send made = makePin(pin)
+  action store(value: string):
+    savePin(value)
+    saved()
   view:
-    text(body, font-size="max(15px, 0.9375rem)", line-height=1.5, color="gray.n750")
+    column(gap=12, width="100%"):
+      PinField(id="pin-new", label=t("privacy.pin.new"), value=pin, edit=editPin, submit=save)
+      PinField(id="pin-again", label=t("privacy.pin.again"), value=again, edit=editAgain, submit=save)
+      if tried && problem != "":
+        text(problem, role="alert", style=[ErrorText], testId="pin-error")
+      PlainButton(label=t("privacy.pin.save"), press=save, id="pin-save", strong=true, disabled=pending(made))
 
 // The system fixes the name under the icon, so the text says that it stays.
 component IconChoice:
@@ -298,7 +290,7 @@ component IconChoice:
   view:
     if now.available:
       text(t("privacy.icon.title"), role="heading", aria-level=3, style=[SettingsSubtitle])
-      Note(body=t("privacy.icon.about"))
+      text(t("privacy.icon.about"), style=[Note])
       PlainButton(label=(plain ? t("privacy.icon.original") : t("privacy.icon.plain")), press=change, id=(plain ? "icon-original" : "icon-plain"), disabled=pending(changed))
       if failed(changed):
         text(t("privacy.icon.failed"), role="alert", style=[ErrorText])
