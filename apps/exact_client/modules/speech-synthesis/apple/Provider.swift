@@ -3,24 +3,52 @@ import ExactAppModules
 import ExactModules
 
 final class SpeechSynthesisModule: ExactModule {
-  private let reader = SpeechReader()
+  private enum State {
+    case silent
+    /// Looking up the voice for the speak request with this id.
+    case starting(UInt64)
+    /// Kept after its end, for a caller that asks later.
+    case reading(Reading)
+  }
+
+  private var state = State.silent
+  // Made at the first Listen: this object exists from launch, when the app asks for the voices.
+  private lazy var voice = AVSpeechSynthesizer()
 
   func speak(
-    context: CallContext, args: LocalSpeechSynthesis_SpeakArgs
+    context call: CallContext, args: LocalSpeechSynthesis_SpeakArgs
   ) async throws -> SpeechUtteranceInfo {
-    try await reader.speak(args.text, uri: args.voice)
+    stop()
+    state = .starting(call.requestId)
+    // A stalled voice lookup must leave Stop and the next lookup free to run.
+    let selected = await Task.detached(priority: .userInitiated) {
+      AVSpeechSynthesisVoice(identifier: args.voice)
+    }.value
+    try Task.checkCancellation()
+    guard case .starting(call.requestId) = state else { throw CancellationError() }
+    guard let selected else {
+      throw ModuleCallError.invalidArgument(field: "voice", detail: "Choose an installed voice.")
+    }
+    let reading = try Reading(args.text, voice: selected)
+    state = .reading(reading)
+    voice.delegate = reading
+    voice.speak(reading.words)
+    return SpeechUtteranceInfo(id: reading.id)
   }
 
   func speechSynthesisEnd(
     context: CallContext, args: LocalSpeechSynthesis_SpeechSynthesisEndArgs
   ) async throws -> SpeechSynthesisEnd {
-    await reader.end(of: args.utterance)
+    guard case .reading(let reading) = state, reading.id == args.utterance else {
+      return SpeechSynthesisEnd(utterance: args.utterance, error: "interrupted")
+    }
+    return SpeechSynthesisEnd(utterance: reading.id, error: await reading.error.value)
   }
 
   func cancelSpeech(
     context: CallContext, args: LocalSpeechSynthesis_CancelSpeechArgs
   ) async throws {
-    reader.stop()
+    stop()
   }
 
   func speechSynthesisVoices(context: CallContext) -> AsyncStream<[SpeechSynthesisVoice]> {
@@ -42,95 +70,56 @@ final class SpeechSynthesisModule: ExactModule {
     }
   }
 
+  private func stop() {
+    if case .reading(let reading) = state {
+      voice.stopSpeaking(at: .immediate)
+      reading.end("interrupted")
+      // An interruption can leave the synthesizer paused, and then the next text stays silent.
+      if voice.isPaused { voice.continueSpeaking() }
+    }
+    state = .silent
+  }
+
   override func destroy() {
-    reader.stop()
+    stop()
   }
 }
 
-@MainActor
-private final class SpeechReader: NSObject, AVSpeechSynthesizerDelegate {
-  private struct Reading {
-    let id = UUID().uuidString
-    let words: AVSpeechUtterance
-    let hold: ExactAudioHold
-  }
+/// One text being read. It hears only about its own words, so late news of an earlier text is lost.
+private final class Reading: NSObject, AVSpeechSynthesizerDelegate, Sendable {
+  let id = UUID().uuidString
+  // Not changed once it is made, and then only compared by identity.
+  nonisolated(unsafe) let words: AVSpeechUtterance
+  /// Why the reading ended, or nil if it came to the end of the text.
+  let error: Task<String?, Never>
+  private let ending: AsyncStream<String?>.Continuation
+  private let hold: ExactAudioHold
 
-  // Made at the first Listen: this object exists from launch, when the app asks for the voices.
-  private lazy var voice = AVSpeechSynthesizer()
-  private var current: Reading?
-  private var waiting: [CheckedContinuation<SpeechSynthesisEnd, Never>] = []
-  /// The last text read to its end, for a caller that asks later.
-  private var finished = ""
-  private var request = 0
-
-  func speak(_ text: String, uri: String) async throws -> SpeechUtteranceInfo {
-    stop()
-    let request = request
-    // A stalled voice lookup must leave Stop and the next lookup free to run.
-    let selected = await Task.detached(priority: .userInitiated) {
-      AVSpeechSynthesisVoice(identifier: uri)
-    }.value
-    try Task.checkCancellation()
-    guard request == self.request else { throw CancellationError() }
-    guard let selected else {
-      throw ModuleCallError.invalidArgument(field: "voice", detail: "Choose an installed voice.")
-    }
-    let words = AVSpeechUtterance(string: text)
-    words.voice = selected
+  init(_ text: String, voice: AVSpeechSynthesisVoice) throws {
+    words = AVSpeechUtterance(string: text)
+    words.voice = voice
     // Plays in silent mode: the person pressed Listen and was told about headphones.
-    let reading = Reading(words: words, hold: try ExactAudioHold(.voicePrompt))
-    current = reading
-    voice.delegate = self
-    voice.speak(words)
-    return SpeechUtteranceInfo(id: reading.id)
-  }
-
-  func end(of id: String) async -> SpeechSynthesisEnd {
-    guard current?.id == id else {
-      return SpeechSynthesisEnd(utterance: id, error: id == finished ? nil : "interrupted")
-    }
-    return await withCheckedContinuation { waiting.append($0) }
-  }
-
-  func stop() {
-    request += 1
-    guard current != nil else { return }
-    voice.stopSpeaking(at: .immediate)
-    finish(error: "interrupted")
-    // An interruption can leave the synthesizer paused, and then the next text stays silent.
-    if voice.isPaused { voice.continueSpeaking() }
-  }
-
-  private func finish(error: String?) {
-    guard let reading = current else { return }
-    current = nil
-    reading.hold.end()
-    if error == nil { finished = reading.id }
-    let callers = waiting
-    waiting = []
-    for caller in callers {
-      caller.resume(returning: SpeechSynthesisEnd(utterance: reading.id, error: error))
+    hold = try ExactAudioHold(.voicePrompt)
+    let (endings, ending) = AsyncStream<String?>.makeStream()
+    self.ending = ending
+    error = Task {
+      for await error in endings { return error }
+      return "interrupted"
     }
   }
 
-  private nonisolated func ended(_ words: AVSpeechUtterance, error: String? = nil) {
-    // Only compared by identity. The capture keeps it alive, so its address cannot be reused.
-    nonisolated(unsafe) let words = words
-    DispatchQueue.main.async { [weak self] in
-      guard let self, current?.words === words else { return }
-      finish(error: error)
-    }
+  /// Only the first end counts.
+  func end(_ error: String?) {
+    hold.end()
+    ending.yield(error)
+    ending.finish()
   }
 
-  nonisolated func speechSynthesizer(
-    _ sender: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
-  ) {
-    ended(utterance)
+  func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    if utterance === words { end(nil) }
   }
 
-  nonisolated func speechSynthesizer(
-    _ sender: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
-  ) {
-    ended(utterance, error: "interrupted")
+  func speechSynthesizer(_: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    if utterance === words { end("interrupted") }
   }
 }

@@ -1,13 +1,13 @@
+// Only the first end counts.
+function finish(reading, error = null) {
+  reading.over = true;
+  reading.settle({utterance: reading.id, error});
+}
+
 export function implementation(context, host = globalThis) {
   const voice = host.speechSynthesis;
   let serial = 0;
   let current = null;
-
-  function finish(reading, error = null) {
-    if (reading.over) return;
-    reading.over = true;
-    reading.settle({utterance: reading.id, error});
-  }
 
   function cancelSpeech() {
     if (!current || current.over) return;
@@ -19,7 +19,7 @@ export function implementation(context, host = globalThis) {
   return {
     speak({text, lang, voice: uri}) {
       cancelSpeech();
-      const selected = voice?.getVoices().find(v => v.voiceURI === uri);
+      const selected = voice.getVoices().find(v => v.voiceURI === uri);
       if (!selected) throw Object.assign(Error("Choose an installed voice"), {code: "invalidArgument"});
       const words = new host.SpeechSynthesisUtterance(text);
       words.voice = selected;
@@ -27,7 +27,7 @@ export function implementation(context, host = globalThis) {
       const reading = {id: String(++serial), over: false};
       reading.end = new Promise(resolve => { reading.settle = resolve; });
       words.onend = () => finish(reading);
-      words.onerror = event => finish(reading, event.error || "synthesis-failed");
+      words.onerror = event => finish(reading, event.error);
       voice.speak(words);
       current = reading;
       return {id: reading.id};
@@ -37,7 +37,7 @@ export function implementation(context, host = globalThis) {
     },
     cancelSpeech,
     async *speechSynthesisVoices({signal}) {
-      if (!voice) throw Error("This browser has no voices");
+      if (!("speechSynthesis" in host)) throw Error("This browser has no voices");
       while (!signal.aborted) {
         // Listen before the list is read, so that no change is missed.
         const changed = new Promise(resolve => {
